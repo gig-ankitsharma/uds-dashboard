@@ -1,0 +1,243 @@
+[
+  {
+    "type": "basic-row",
+    "cols": [
+      {
+        "type": "stat-card",
+        "mappings": [
+          {
+            "key": "total_lapps",
+            "value": "Total Lapps",
+            "icon": "list"
+          },
+          {
+            "key": "published_to_live",
+            "value": "Published to live",
+            "icon": "listChecked"
+          },
+          {
+            "key": "active_lapps",
+            "value": "Active Lapps",
+            "icon": "active"
+          }
+        ],
+        "aggr": {},
+        "filters": {
+          "name": "r123",
+          "id": 0
+        },
+        "minWidth": "500px"
+      },
+      {
+        "type": "basic-donut",
+        "title": "Request Summary",
+        "icon": "donut",
+        "mappings": [
+          {
+            "key": "Success",
+            "color": "#189F3F"
+          },
+          {
+            "key": "Error",
+            "color": "#DE323B"
+          },
+          {
+            "key": "Queued",
+            "color": "#DC7A6E"
+          }
+        ],
+        "aggr": {},
+        "filters": {
+          "name": "r4",
+          "id": 0
+        },
+        "options": {
+          "label": "Total Requests"
+        }
+      }
+    ]
+  },
+  {
+    "type": "basic-row",
+    "cols": [
+      {
+        "type": "basic-donut",
+        "title": "Request Summary",
+        "mappings": [
+          {
+            "key": "suc",
+            "value": "Success"
+          },
+          {
+            "key": "err",
+            "value": "Error"
+          },
+          {
+            "key": "avg_time",
+            "value": "Average Time"
+          }
+        ],
+        "aggr": {},
+        "filters": {
+          "name": "r4",
+          "id": 0
+        }
+      },
+      {
+        "type": "basic-table",
+        "title": "Error Details per lapp",
+        "mappings": [],
+        "aggr": {},
+        "filters": {
+          "name": "r7",
+          "id": 1
+        }
+      }
+    ]
+  },
+  {
+    "type": "basic-row",
+    "cols": [
+      {
+        "title": "Top 15 Lapps Execution",
+        "icon": "trend",
+        "tabs": [
+          {
+            "type": "basic-bars",
+            "value": "View Bar Graph",
+            "isActive": true,
+            "mappings": [],
+            "aggr": {},
+            "filters": {
+              "name": "r5",
+              "id": 0
+            }
+          },
+          {
+            "type": "basic-table",
+            "value": "View Table Data",
+            "mappings": [],
+            "aggr": {},
+            "filters": {
+              "name": "r5",
+              "id": 1
+            }
+          }
+        ],
+        "minWidth": "800px"
+      }
+    ]
+  },
+  {
+    "type": "basic-row",
+    "cols": [
+      {
+        "title": "Request Trends",
+        "tabs": [
+          {
+            "type": "basic-histo",
+            "value": "All (1004)",
+            "isActive": true,
+            "mappings": [],
+            "aggr": {},
+            "filters": {
+              "name": "r6",
+              "id": 0
+            }
+          },
+          {
+            "type": "basic-histo",
+            "value": "Success (802)",
+            "mappings": [],
+            "aggr": {},
+            "filters": {
+              "name": "r6",
+              "id": 1
+            }
+          },
+          {
+            "type": "basic-histo",
+            "value": "Errors (202)",
+            "mappings": [],
+            "aggr": {},
+            "filters": {
+              "name": "r6",
+              "id": 2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "basic-row",
+    "cols": [
+      {
+        "type": "basic-donut",
+        "title": "Error Details per lapp",
+        "icon": "pieOutline",
+        "mappings": [
+          {
+            "key": "SystemError",
+            "value": "System Error",
+            "color": "#1F70B5"
+          },
+          {
+            "key": "CodeError",
+            "value": "Code Error",
+            "color": "#379FE7"
+          },
+          {
+            "key": "MemoryError",
+            "value": "Memory Error",
+            "color": "#DE323B"
+          },
+          {
+            "key": "NetworkError",
+            "value": "Network Error",
+            "color": "#90ECD3"
+          },
+          {
+            "key": "InvalidInvocation",
+            "value": "Invalid Invocation",
+            "color": "#E5A893"
+          },
+          {
+            "key": "OtherError",
+            "value": "Other Error",
+            "color": "#62D1D2"
+          }
+        ],
+        "aggr": {},
+        "filters": {
+          "name": "r7",
+          "id": 0
+        },
+        "minWidth": "500px",
+        "options": {
+          "label": "Errors"
+        }
+      },
+      {
+        "type": "basic-table",
+        "title": "Error Details per lapp",
+        "mappings": [],
+        "aggr": {},
+        "filters": {
+          "name": "r7",
+          "id": 1
+        },
+        "options": {
+          "filter": {
+            "enable": true,
+            "attr": "Error Type"
+          },
+          "search": {
+            "enable": true,
+            "attr": "Lapp Name"
+          }
+        }
+      }
+    ]
+  }
+]

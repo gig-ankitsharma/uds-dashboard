@@ -1,0 +1,35 @@
+.donut-chart {
+  & > ul {
+    display: flex;
+    .chart-section {
+      position: relative;
+      .chart-label {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        ul {
+          li {
+            text-align: center;
+          }
+        }
+      }
+    }
+    .chart-details-section {
+      & > ul {
+        display: flex;
+        flex-wrap: wrap;
+        ul.legend {
+          padding: 25px;
+          .color-box {
+            width: 50px;
+            height: 4px;
+          }
+          .value {
+            font-weight: 700;
+          }
+        }
+      }
+    }
+  }
+}

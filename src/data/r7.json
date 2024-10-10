@@ -1,0 +1,33 @@
+[
+  {
+    "series": [
+      {
+        "label": "InvalidInvocation",
+        "value": 2072
+      },
+      {
+        "label": "CodeError",
+        "value": 233
+      },
+      {
+        "label": "MemoryError",
+        "value": 3829
+      }
+    ]
+  },
+  {
+    "thead": ["Lapp Name", "Error Type", "Error Count"],
+    "tbody": [
+      {
+        "Lapp Name": "Get Users",
+        "Error Type": "Code Error",
+        "Error Count": "100"
+      },
+      {
+        "Lapp Name": "Get Leads",
+        "Error Type": "Memory Error",
+        "Error Count": "10"
+      }
+    ]
+  }
+]

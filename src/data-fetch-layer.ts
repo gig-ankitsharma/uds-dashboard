@@ -1,0 +1,83 @@
+import r123 from "./data/r123.json";
+import r4 from "./data/r4.json";
+import r5 from "./data/r5.json";
+import r6 from "./data/r6.json";
+import r7 from "./data/r7.json";
+
+import { API_DATA_TYPE, LABEL_MAPPING_TYPE } from "./common";
+import { STAT_ROW_DATA_TYPE } from "./stat-label/stat-label";
+
+const allData = {
+  r123,
+  r4,
+  r5,
+  r6,
+  r7,
+};
+
+export interface TABLE_DATA_TYPE {
+  thead?: string[];
+  tbody?: {
+    [key: string]: string;
+  }[];
+}
+
+export interface CHART_DATA_TYPE {
+  series: {
+    [key: string]: number | string;
+  }[];
+}
+
+// simulating api call
+export const apiHandler = {
+  GET: async (req: API_DATA_TYPE) => {
+    return new Promise<CHART_DATA_TYPE | TABLE_DATA_TYPE | STAT_ROW_DATA_TYPE>(
+      (res, rej) => {
+        setTimeout(() => {
+          if (req.payload.isTab) {
+            const apiRes =
+              // @ts-ignore
+              allData[req.payload.name as string].tabs[req.payload.id];
+            res(dataLabelMapper(apiRes, req.mappings));
+          } else {
+            // @ts-ignore
+            const apiRes = allData[req.payload.name as string][req.payload.id];
+            res(dataLabelMapper(apiRes, req.mappings));
+          }
+        }, 1000);
+      },
+    );
+  },
+  POST: async () => {
+    return new Promise((res, rej) => {
+      setTimeout(() => {
+        const apiRes = { ...r4 };
+        res(apiRes);
+      }, 1000);
+    });
+  },
+};
+
+function dataLabelMapper(
+  data: CHART_DATA_TYPE | TABLE_DATA_TYPE | STAT_ROW_DATA_TYPE,
+  mappings: LABEL_MAPPING_TYPE,
+) {
+  if (mappings) {
+    if ("series" in data) {
+      for (const curData of data.series) {
+        for (const key in curData) {
+          if (mappings[curData[key]]) {
+            const color = mappings[curData[key]].color;
+            const value = mappings[curData[key]].value;
+
+            if (color) curData.color = color;
+
+            if (value) curData.label = value;
+          }
+        }
+      }
+    }
+  }
+
+  return data;
+}

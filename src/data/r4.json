@@ -1,0 +1,14 @@
+[
+  {
+    "series": [
+      {
+        "label": "Success",
+        "value": 2072
+      },
+      {
+        "label": "Error",
+        "value": 1000
+      }
+    ]
+  }
+]

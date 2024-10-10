@@ -1,0 +1,147 @@
+import { useEffect, useState } from "react";
+import ReactApexChart from "react-apexcharts";
+import { createPortal } from "react-dom";
+
+import "./donut.css";
+
+import { CHART_DATA_TYPE } from "../data-fetch-layer";
+
+interface DonutChartType {
+  label: string;
+  data: CHART_DATA_TYPE;
+  callback: Function;
+}
+
+export function DonutChart({ label, data, callback }: DonutChartType) {
+  const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
+  const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
+  const options: ApexCharts.ApexOptions = {
+    chart: {
+      type: "donut",
+      events: {
+        mouseLeave: function (event, chartContext, opts) {
+          setShowTooltip({ ...defaultTooltipState });
+        },
+      },
+    },
+    stroke: {
+      show: false,
+      width: 0,
+    },
+    legend: {
+      show: false,
+    },
+    responsive: [
+      {
+        breakpoint: 480,
+        options: {
+          chart: {
+            width: 200,
+          },
+          legend: {
+            position: "bottom",
+          },
+        },
+      },
+    ],
+    tooltip: {
+      custom: function ({ series, seriesIndex, dataPointIndex, w }) {
+        setShowTooltip({
+          show: true,
+          series,
+          seriesIndex,
+        });
+        return "";
+      },
+    },
+    colors: [
+      // @ts-ignore
+      function ({ value, seriesIndex, w }) {
+        return data.series[seriesIndex].color;
+      },
+    ],
+  };
+
+  const rootContainer = document.querySelector("#root");
+  const withinPopupTooltipWrapper = document.createElement("div");
+  withinPopupTooltipWrapper.classList.add(
+    "within-popup-tooltip-portal-wrapper",
+  );
+  const tooltipTail = document.createElement("div");
+  tooltipTail.classList.add("tooltip-tail");
+  withinPopupTooltipWrapper.append(tooltipTail);
+
+  const Portal = () => {
+    useEffect(() => {
+      rootContainer?.appendChild(withinPopupTooltipWrapper);
+
+      return () => {
+        rootContainer?.removeChild(withinPopupTooltipWrapper);
+      };
+    });
+
+    return createPortal(
+      <section className="custom-donut-tooltip">
+        {callback(showTooltip.seriesIndex)}
+      </section>,
+      withinPopupTooltipWrapper,
+    );
+  };
+
+  let chartLabelText = "";
+  if (label) {
+    let sum = data.series.reduce(
+      (acc, cur) =>
+        (typeof cur.value === "number" ? cur.value : parseInt(cur.value)) + acc,
+      0,
+    );
+    chartLabelText = sum.toString();
+  }
+
+  return (
+    <section className="donut-chart">
+      <ul>
+        <li className="chart-section">
+          <section className="chart">
+            <ReactApexChart
+              options={options}
+              series={data.series.map((d) =>
+                typeof d.value === "string" ? parseInt(d.value) : d.value,
+              )}
+              type="donut"
+              height={350}
+            />
+          </section>
+          {label && (
+            <section className="chart-label">
+              <ul>
+                <li className="value text size-xl bold-xl">{chartLabelText}</li>
+                <li className="text">{label}</li>
+              </ul>
+            </section>
+          )}
+        </li>
+        <li className="chart-details-section">
+          <ul>
+            <li>
+              {data.series.map((s) => (
+                <ul className="legend" key={s.label}>
+                  <li>
+                    <section
+                      className="color-box"
+                      style={{ background: s.color }}
+                    ></section>
+                  </li>
+                  <li className="label">{s.label}</li>
+                  <li className="value">{s.value}</li>
+                </ul>
+              ))}
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      {showTooltip.show && <Portal />}
+    </section>
+  );
+}
