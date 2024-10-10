@@ -1,6 +1,6 @@
 import { useReducer } from "react";
 
-import "./lib.css";
+import "./index.css";
 
 import { arrayToObject, MASTER_INPUT_BASIC_ROW_TYPE } from "./common";
 import { StatCardDataType } from "./stat-label/stat-label";

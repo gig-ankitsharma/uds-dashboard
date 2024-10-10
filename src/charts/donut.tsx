@@ -115,8 +115,8 @@ export function DonutChart({ label, data, callback }: DonutChartType) {
           {label && (
             <section className="chart-label">
               <ul>
-                <li className="value text size-xl bold-xl">{chartLabelText}</li>
-                <li className="text">{label}</li>
+                <li className="text-2xl font-bold">{chartLabelText}</li>
+                <li className="text-sm text-gray-600">{label}</li>
               </ul>
             </section>
           )}
@@ -132,8 +132,8 @@ export function DonutChart({ label, data, callback }: DonutChartType) {
                       style={{ background: s.color }}
                     ></section>
                   </li>
-                  <li className="label">{s.label}</li>
-                  <li className="value">{s.value}</li>
+                  <li className="text-base text-gray-400">{s.label}</li>
+                  <li className="text-xl font-bold">{s.value}</li>
                 </ul>
               ))}
             </li>

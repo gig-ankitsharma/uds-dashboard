@@ -22,21 +22,24 @@ export function StatCard({ color, text, subText, iconName }: StatCardDataType) {
 
   return (
     <section style={style} className="stat-label">
-      <ul>
+      <ul className="flex items-center">
         <li>
           <section
             className="stat-color"
             style={{ background: color }}
           ></section>
         </li>
-        <li>
-          <ul className="stat-label-details">
+        <li className="w-full p-4">
+          <ul className="flex justify-between">
             <li>
               <p className="text-3xl font-bold">{text}</p>
-              {subText && <p className="text">{subText}</p>}
+              {subText && <p className="text-gray-400">{subText}</p>}
             </li>
             <li>
-              <section className="stat-icon-wrapper">
+              <section
+                className="size-14 grid place-content-center rounded-full"
+                style={{ backgroundColor: color + "33" }}
+              >
                 <StatIcon />
               </section>
             </li>

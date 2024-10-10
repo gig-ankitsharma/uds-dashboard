@@ -1,6 +1,6 @@
 import React, { Dispatch, ReactNode } from "react";
 
-import { DashboardCreaterAppType } from "../lib";
+import { DashboardCreaterAppType } from "..";
 import { ROWS_REDUCER_ACTIONS_DATA_TYPE } from "./rows.reducer";
 
 const initState: [

@@ -70,7 +70,7 @@ export interface RowType {
 
 export function Row({ id, cols }: RowType) {
   return (
-    <section key={id} className="row">
+    <section key={id} className="row flex flex-wrap items-center gap-4">
       {cols.map((input, i) => {
         // col is of tab type
         if ("tabs" in input) {
@@ -95,7 +95,7 @@ export function Row({ id, cols }: RowType) {
                 <li>
                   <ColIcon />
                 </li>
-                <li>{title}</li>
+                <li className="font-bold">{title}</li>
               </ul>
               <section className="tab">
                 <section className="tabs-buttons">
@@ -136,9 +136,11 @@ export function Row({ id, cols }: RowType) {
 
           return (
             <section key={i} className="col col-with-chart">
-              <ul className="title-section">
+              <ul className="flex font-bold items-center gap-2">
                 <li>
-                  <ColIcon />
+                  <section className="icon-wrapper grid place-content-center">
+                    <ColIcon fontSize="small" />
+                  </section>
                 </li>
                 <li>{input.title}</li>
               </ul>

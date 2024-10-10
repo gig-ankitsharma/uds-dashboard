@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
 
-import { LSQ_DASHBOARD_LIB } from "./lib";
+import { LSQ_DASHBOARD_LIB } from ".";
 
 test("renders learn react link", () => {
   render(
