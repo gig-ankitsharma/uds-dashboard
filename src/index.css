@@ -7,9 +7,7 @@
     Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif,
     BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
     sans-serif, SFProLocalRange;
-  --grey-sm: #eaeaea;
-  --pure-white: #f9f9f9;
 
   font-family: var(--font-family-default);
-  background: var(--grey-sm);
+  background: #f4f6f8;
 }

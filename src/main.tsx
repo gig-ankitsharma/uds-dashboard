@@ -1,6 +1,8 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 
+import "./main.css";
+
 // TODO: restore the strict mode
 // disabled due to 2 times rendering issue
 // createRoot(document.getElementById('root')!).render(
@@ -66,9 +68,9 @@ function App() {
 
   return (
     <section className="app">
-      <header className="app-header">Lapps Dasboard</header>
+      <header className="app-header p-6">LSQ Unified Dasboard - Demo</header>
       <main className="app-content">
-        <section className="filters">
+        <section className="filters px-6">
           <span>Range</span>
           &nbsp; &nbsp;
           <input
@@ -96,7 +98,7 @@ function App() {
           )}
         </section>
       </main>
-      <footer className="app-footer">Some footer content</footer>
+      <footer className="app-footer p-6">Some footer content</footer>
     </section>
   );
 }

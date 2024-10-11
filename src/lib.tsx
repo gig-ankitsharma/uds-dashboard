@@ -3,7 +3,7 @@ import { useReducer } from "react";
 import "./index.css";
 
 import { arrayToObject, MASTER_INPUT_BASIC_ROW_TYPE } from "./common";
-import { StatCardDataType } from "./stat-label/stat-label";
+import { STAT_CARD_DATA_TYPE } from "./row/stat-column/stat-column";
 import { Row, RowType } from "./row/row";
 import { rowsReducer } from "./reducer/rows.reducer";
 import { RowsStoreProvider } from "./reducer/rows.store";
@@ -108,7 +108,7 @@ export function LSQ_DASHBOARD_LIB({
 
             let autoColorIndex = 0;
             for (const key in colData.api.mappings) {
-              const statData: StatCardDataType = {
+              const statData: STAT_CARD_DATA_TYPE = {
                 text: "",
                 iconName: colData.api.mappings[key].icon,
                 subText: colData.api.mappings[key].value ?? "<empty text>",
@@ -135,15 +135,17 @@ export function LSQ_DASHBOARD_LIB({
 
   return (
     <RowsStoreProvider reducerData={[rows, dispatch]}>
-      {rows.map((r) => {
-        // check r is of type RowType
-        if ("cols" in r) {
-          return <Row key={r.id} id={r.id} cols={r.cols} />;
-        }
+      <section className="lib">
+        {rows.map((r) => {
+          // check r is of type RowType
+          if ("cols" in r) {
+            return <Row key={r.id} id={r.id} cols={r.cols} />;
+          }
 
-        // default case
-        return <>Row is empty</>;
-      })}
+          // default case
+          return <>Row is empty</>;
+        })}
+      </section>
     </RowsStoreProvider>
   );
 }

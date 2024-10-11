@@ -21,7 +21,7 @@ interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
 
 export interface STAT_COL {
   api: STAT_COL_API_DATA_TYPE;
-  stats: { [key: string]: StatCardDataType };
+  stats: { [key: string]: STAT_CARD_DATA_TYPE };
   minWidth?: string;
 }
 
@@ -31,14 +31,19 @@ export interface STAT_ROW_DATA_TYPE {
   };
 }
 
-export interface StatCardDataType {
+export interface STAT_CARD_DATA_TYPE {
   text: string;
   subText: string;
   iconName: string;
   color: string;
 }
 
-export function StatCard({ color, text, subText, iconName }: StatCardDataType) {
+export function StatCard({
+  color,
+  text,
+  subText,
+  iconName,
+}: STAT_CARD_DATA_TYPE) {
   const style = {};
 
   const StatIcon = icons[iconName] ?? icons.default;
@@ -52,7 +57,7 @@ export function StatCard({ color, text, subText, iconName }: StatCardDataType) {
             style={{ background: color }}
           ></section>
         </li>
-        <li className="w-full p-4">
+        <li className="w-full p-5">
           <ul className="flex justify-between">
             <li>
               <p className="text-3xl font-bold">{text}</p>
@@ -76,11 +81,11 @@ export function StatCard({ color, text, subText, iconName }: StatCardDataType) {
 interface RenderStatCardType {
   id: number;
   childId: number;
-  stats: { [key: string]: StatCardDataType };
+  stats: { [key: string]: STAT_CARD_DATA_TYPE };
   api: API_DATA_TYPE;
   minWidth?: string;
 }
-export function RenderStatCard({
+export function CardColumn({
   id,
   childId,
   stats,
@@ -108,7 +113,7 @@ export function RenderStatCard({
   };
 
   return (
-    <section style={style} className="stat-cards">
+    <section style={style} className="stat-cards bg-white shadow-md">
       {Object.keys(stats).map((s, i) => (
         <StatCard key={i} {...stats[s]}></StatCard>
       ))}

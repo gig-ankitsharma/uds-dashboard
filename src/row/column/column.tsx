@@ -276,7 +276,11 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
   const ColIcon = icons[input.iconName] ?? icons.default;
 
   return (
-    <section key={keyIndex} style={style} className="col col-with-tabs">
+    <section
+      key={keyIndex}
+      style={style}
+      className="col col-with-tabs p-20 bg-white shadow-lg"
+    >
       <ul className="title-section">
         <li>
           <ColIcon />
@@ -322,10 +326,13 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
   const ColIcon = icons[input.iconName] ?? icons.default;
 
   return (
-    <section key={keyIndex} className="col col-with-chart">
+    <section
+      key={keyIndex}
+      className="col col-with-chart bg-white shadow-md p-5"
+    >
       <ul className="flex font-bold items-center gap-2">
         <li>
-          <section className="icon-wrapper grid place-content-center">
+          <section className="icon-wrapper grid place-content-center size-9">
             <ColIcon fontSize="small" />
           </section>
         </li>

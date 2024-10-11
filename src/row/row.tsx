@@ -1,7 +1,7 @@
 import "./row.css";
 
 import { CHART_COL, Column, TAB_COL, TabColumn } from "./column/column";
-import { RenderStatCard, STAT_COL } from "./stat-column/stat-column";
+import { CardColumn, STAT_COL } from "./stat-column/stat-column";
 
 type COLS_DATA_TYPE = STAT_COL | CHART_COL | TAB_COL;
 
@@ -12,7 +12,7 @@ export interface RowType {
 
 export function Row({ id, cols }: RowType) {
   return (
-    <section key={id} className="row flex flex-wrap items-center gap-4">
+    <section key={id} className="row flex flex-wrap items-center">
       {cols.map((input, i) => {
         // col is of tab type
         if ("tabs" in input) {
@@ -20,7 +20,7 @@ export function Row({ id, cols }: RowType) {
         }
         // if col is stat type
         else if ("stats" in input) {
-          return <RenderStatCard key={i} id={id} childId={i} {...input} />;
+          return <CardColumn key={i} id={id} childId={i} {...input} />;
         }
         // otherwise its a simple level chart data
         else {

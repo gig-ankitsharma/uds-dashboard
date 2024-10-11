@@ -1,13 +1,8 @@
 .row {
   margin: 25px 0;
   .col {
-    background: var(--pure-white);
-    box-shadow: 0px 0px 10px 5px var(--grey-sm);
-    padding: 20px;
     .icon-wrapper {
       background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
-      width: 35px;
-      height: 35px;
     }
   }
 }
