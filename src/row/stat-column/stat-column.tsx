@@ -1,0 +1,117 @@
+import { CSSProperties } from "react";
+
+import "./stat-column.css";
+
+import {
+  STAT_COL_MAPPING_DETAILS_TYPE,
+  addAlphaToHex,
+  API_DATA_TYPE,
+} from "../../common";
+import { useRowsStore } from "../../reducer/rows.store";
+import { useInit } from "../../hooks/useInit";
+import { apiHandler, CHART_DATA_TYPE } from "../../data-fetch-layer";
+import { ROWS_REDUCER_ACTIONS } from "../../reducer/rows.reducer";
+import { icons } from "../../icons";
+
+interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
+  mappings: {
+    [key: string]: STAT_COL_MAPPING_DETAILS_TYPE;
+  };
+}
+
+export interface STAT_COL {
+  api: STAT_COL_API_DATA_TYPE;
+  stats: { [key: string]: StatCardDataType };
+  minWidth?: string;
+}
+
+export interface STAT_ROW_DATA_TYPE {
+  stats: {
+    [key: string]: string;
+  };
+}
+
+export interface StatCardDataType {
+  text: string;
+  subText: string;
+  iconName: string;
+  color: string;
+}
+
+export function StatCard({ color, text, subText, iconName }: StatCardDataType) {
+  const style = {};
+
+  const StatIcon = icons[iconName] ?? icons.default;
+
+  return (
+    <section style={style} className="stat-label">
+      <ul className="flex items-center">
+        <li>
+          <section
+            className="stat-color"
+            style={{ background: color }}
+          ></section>
+        </li>
+        <li className="w-full p-4">
+          <ul className="flex justify-between">
+            <li>
+              <p className="text-3xl font-bold">{text}</p>
+              {subText && <p className="text-gray-400">{subText}</p>}
+            </li>
+            <li>
+              <section
+                className="size-14 grid place-content-center rounded-full"
+                style={{ backgroundColor: addAlphaToHex(color, 20) }}
+              >
+                <StatIcon />
+              </section>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+interface RenderStatCardType {
+  id: number;
+  childId: number;
+  stats: { [key: string]: StatCardDataType };
+  api: API_DATA_TYPE;
+  minWidth?: string;
+}
+export function RenderStatCard({
+  id,
+  childId,
+  stats,
+  api,
+  minWidth,
+}: RenderStatCardType) {
+  const dispatch = useRowsStore()[1];
+
+  useInit(() => {
+    apiHandler
+      .GET(api)
+      .then((data) => {
+        dispatch({
+          data: data as CHART_DATA_TYPE,
+          parentId: id,
+          childId: childId,
+          type: ROWS_REDUCER_ACTIONS.SET_STAT_DATA,
+        });
+      })
+      .catch(console.error);
+  });
+
+  const style: CSSProperties = {
+    minWidth: minWidth,
+  };
+
+  return (
+    <section style={style} className="stat-cards">
+      {Object.keys(stats).map((s, i) => (
+        <StatCard key={i} {...stats[s]}></StatCard>
+      ))}
+    </section>
+  );
+}
