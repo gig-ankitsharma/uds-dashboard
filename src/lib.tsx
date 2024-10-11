@@ -4,17 +4,12 @@ import "./index.css";
 
 import { arrayToObject, MASTER_INPUT_BASIC_ROW_TYPE } from "./common";
 import { StatCardDataType } from "./stat-label/stat-label";
-import {
-  Row,
-  TAB_COL,
-  RowType,
-  STAT_COL,
-  CHART_COL,
-  TABS_TYPE,
-} from "./row/row";
+import { Row, RowType } from "./row/row";
 import { rowsReducer } from "./reducer/rows.reducer";
 import { RowsStoreProvider } from "./reducer/rows.store";
 import { colors } from "./theme";
+import { CHART_COL, TAB_COL, TABS_TYPE } from "./row/column/column";
+import { STAT_COL } from "./row/stat-column/stat-column";
 
 export type DashboardCreaterAppType = RowType[];
 
