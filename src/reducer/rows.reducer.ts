@@ -1,6 +1,6 @@
 import { CHART_DATA_TYPE, TABLE_DATA_TYPE } from "../data-fetch-layer";
 import { DashboardCreaterAppType } from "../lib";
-import { STAT_ROW_DATA_TYPE } from "../stat-label/stat-label";
+import { STAT_ROW_DATA_TYPE } from "../row/stat-column/stat-column";
 
 export enum ROWS_REDUCER_ACTIONS {
   SET_STAT_DATA = "set-stat-data",

@@ -156,7 +156,9 @@ function RenderChartComponent({
   selectedFilterOption,
   minWidth,
 }: RENDER_CHART_COMPONENT_TYPE) {
-  const style: CSSProperties = { minWidth };
+  // TODO: Add configured CSS
+  // const style: CSSProperties = { minWidth };
+  const style: CSSProperties = {};
 
   if (data) {
     if ("series" in data) {
@@ -164,32 +166,17 @@ function RenderChartComponent({
         <>
           {type === CHART_TYPE.BASIC_BARS && (
             <section key={id} style={style} className="basic-bars">
-              <BarChart data={[]} callback={() => {}} />
+              <BarChart data={data} />
             </section>
           )}
           {type === CHART_TYPE.BASIC_HISTOGRAM && (
             <section key={id} style={style} className="basic-histogram">
-              <HistogramChart data={[]} callback={() => {}} />
+              <HistogramChart data={data} />
             </section>
           )}
           {type === CHART_TYPE.BASIC_DONUT && (
             <section key={id} style={style} className="basic-donut">
-              <DonutChart
-                label={options?.label ?? ""}
-                callback={(selectedIndex: number) => {
-                  return (
-                    <section>
-                      <ul>
-                        <li>
-                          <b>{data.series[selectedIndex].label}</b>
-                        </li>
-                        <li>{data.series[selectedIndex].value}</li>
-                      </ul>
-                    </section>
-                  );
-                }}
-                data={data}
-              />
+              <DonutChart label={options?.label ?? ""} data={data} />
             </section>
           )}
         </>
@@ -269,9 +256,9 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
     }
   }
 
-  const style: CSSProperties = {
-    minWidth: input.minWidth,
-  };
+  // TODO: Add configured CSS
+  // const style: CSSProperties = { minWidth };
+  const style: CSSProperties = {};
 
   const ColIcon = icons[input.iconName] ?? icons.default;
 
@@ -279,21 +266,39 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
     <section
       key={keyIndex}
       style={style}
-      className="col col-with-tabs p-20 bg-white shadow-lg"
+      className="col col-with-tabs bg-white shadow-lg p-5"
     >
-      <ul className="title-section">
+      <ul className="flex font-bold items-center gap-2">
         <li>
-          <ColIcon />
+          <section className="icon-wrapper grid place-content-center size-9">
+            <ColIcon fontSize="small" />
+          </section>
         </li>
-        <li className="font-bold">{title}</li>
+        <li>{input.title}</li>
       </ul>
       <section className="tab">
-        <section className="tabs-buttons">
-          {tabs.map((t) => (
-            <button key={t.value} className="tab-buttons">
-              {t.value}
-            </button>
-          ))}
+        <section className="tabs-buttons py-4">
+          {tabs.map((t, index) => {
+            if (activeIndex === index) {
+              return (
+                <button
+                  key={t.value}
+                  className="tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
+                >
+                  {t.value}
+                </button>
+              );
+            } else {
+              return (
+                <button
+                  key={t.value}
+                  className="tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
+                >
+                  {t.value}
+                </button>
+              );
+            }
+          })}
         </section>
         <section className="tabs-outlet">
           <section className="tab">

@@ -49,7 +49,7 @@ export function StatCard({
   const StatIcon = icons[iconName] ?? icons.default;
 
   return (
-    <section style={style} className="stat-label">
+    <section style={style} className="stat-card bg-white shadow-md my-4">
       <ul className="flex items-center">
         <li>
           <section
@@ -68,7 +68,7 @@ export function StatCard({
                 className="size-14 grid place-content-center rounded-full"
                 style={{ backgroundColor: addAlphaToHex(color, 20) }}
               >
-                <StatIcon />
+                <StatIcon style={{ color }} />
               </section>
             </li>
           </ul>
@@ -108,12 +108,14 @@ export function CardColumn({
       .catch(console.error);
   });
 
-  const style: CSSProperties = {
-    minWidth: minWidth,
-  };
+  // TODO: Add configured CSS
+  // const style: CSSProperties = {
+  //   minWidth: minWidth,
+  // };
+  const style: CSSProperties = {};
 
   return (
-    <section style={style} className="stat-cards bg-white shadow-md">
+    <section style={style} className="col stat-cards">
       {Object.keys(stats).map((s, i) => (
         <StatCard key={i} {...stats[s]}></StatCard>
       ))}

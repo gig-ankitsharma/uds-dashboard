@@ -135,7 +135,7 @@ export function LSQ_DASHBOARD_LIB({
 
   return (
     <RowsStoreProvider reducerData={[rows, dispatch]}>
-      <section className="lib">
+      <section className="lib w-full px-6">
         {rows.map((r) => {
           // check r is of type RowType
           if ("cols" in r) {

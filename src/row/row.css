@@ -1,6 +1,7 @@
 .row {
   margin: 25px 0;
   .col {
+    height: 450px;
     .icon-wrapper {
       background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
     }

@@ -1,10 +1,17 @@
-.stat-label {
-  > ul {
-    height: 100px;
-    li {
-      .stat-color {
-        width: 5px;
-        height: 100px;
+.col.stat-cards {
+  overflow: auto;
+  .stat-card {
+    &:first-child,
+    &:last-child {
+      margin: 0;
+    }
+    > ul {
+      height: 100px;
+      li {
+        .stat-color {
+          width: 5px;
+          height: 100px;
+        }
       }
     }
   }

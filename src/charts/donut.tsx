@@ -9,10 +9,15 @@ import { CHART_DATA_TYPE } from "../data-fetch-layer";
 interface DonutChartType {
   label: string;
   data: CHART_DATA_TYPE;
-  callback: Function;
 }
 
-export function DonutChart({ label, data, callback }: DonutChartType) {
+interface DONUT_CHART_DATA_TYPE {
+  series: { [key: string]: string | number }[];
+}
+
+export function DonutChart({ label, data }: DonutChartType) {
+  const normalizedData = data as DONUT_CHART_DATA_TYPE;
+
   const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
   const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
   const options: ApexCharts.ApexOptions = {
@@ -57,7 +62,7 @@ export function DonutChart({ label, data, callback }: DonutChartType) {
     colors: [
       // @ts-ignore
       function ({ value, seriesIndex, w }) {
-        return data.series[seriesIndex].color;
+        return normalizedData.series[seriesIndex].color;
       },
     ],
   };
@@ -82,7 +87,14 @@ export function DonutChart({ label, data, callback }: DonutChartType) {
 
     return createPortal(
       <section className="custom-donut-tooltip">
-        {callback(showTooltip.seriesIndex)}
+        <ul>
+          <li>
+            <b>{normalizedData.series[showTooltip.seriesIndex].label}</b>
+          </li>
+          <li>
+            <b>{normalizedData.series[showTooltip.seriesIndex].value}</b>
+          </li>
+        </ul>
       </section>,
       withinPopupTooltipWrapper,
     );
@@ -90,7 +102,7 @@ export function DonutChart({ label, data, callback }: DonutChartType) {
 
   let chartLabelText = "";
   if (label) {
-    let sum = data.series.reduce(
+    let sum = normalizedData.series.reduce(
       (acc, cur) =>
         (typeof cur.value === "number" ? cur.value : parseInt(cur.value)) + acc,
       0,
@@ -105,7 +117,7 @@ export function DonutChart({ label, data, callback }: DonutChartType) {
           <section className="chart">
             <ReactApexChart
               options={options}
-              series={data.series.map((d) =>
+              series={normalizedData.series.map((d) =>
                 typeof d.value === "string" ? parseInt(d.value) : d.value,
               )}
               type="donut"
@@ -124,7 +136,7 @@ export function DonutChart({ label, data, callback }: DonutChartType) {
         <li className="chart-details-section">
           <ul>
             <li>
-              {data.series.map((s) => (
+              {normalizedData.series.map((s) => (
                 <ul className="legend" key={s.label}>
                   <li>
                     <section

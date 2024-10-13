@@ -19,6 +19,16 @@
             "key": "active_lapps",
             "value": "Active Lapps",
             "icon": "active"
+          },
+          {
+            "key": "inactive_lapps",
+            "value": "In Active Lapps",
+            "icon": "inactive"
+          },
+          {
+            "key": "test_lapps",
+            "value": "Test Lapps",
+            "icon": "listChecked"
           }
         ],
         "aggr": {},
@@ -106,7 +116,16 @@
             "type": "basic-bars",
             "value": "View Bar Graph",
             "isActive": true,
-            "mappings": [],
+            "mappings": [
+              {
+                "key": "Success",
+                "color": "#189F3F"
+              },
+              {
+                "key": "Error",
+                "color": "#DE323B"
+              }
+            ],
             "aggr": {},
             "filters": {
               "name": "r5",

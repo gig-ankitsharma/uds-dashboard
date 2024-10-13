@@ -3,13 +3,58 @@
     {
       "series": [
         {
-          "data": [44, 55, 41, 64, 22, 43, 21]
+          "label": "da_36272_c73a4737",
+          "value": [
+            {
+              "label": "Error",
+              "value": 7
+            },
+            {
+              "label": "Success",
+              "value": 10
+            }
+          ]
         },
         {
-          "data": [53, 32, 33, 52, 13, 44, 32]
+          "label": "da_35926_7c431089",
+          "value": [
+            {
+              "label": "Error",
+              "value": 5
+            },
+            {
+              "label": "Success",
+              "value": 8
+            }
+          ]
+        },
+        {
+          "label": "da_35466_6032c105",
+          "value": [
+            {
+              "label": "Error",
+              "value": 3
+            },
+            {
+              "label": "Success",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "label": "da_34601_2b73a73c",
+          "value": [
+            {
+              "label": "Error",
+              "value": 1
+            },
+            {
+              "label": "Success",
+              "value": 7
+            }
+          ]
         }
-      ],
-      "yaxis": [200, 400, 600, 800, 1000, 1200, 1400]
+      ]
     },
     {
       "thead": ["Lapp Name", "Error Type", "Error Count"],

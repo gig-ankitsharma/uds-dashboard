@@ -5,7 +5,7 @@ import r6 from "./data/r6.json";
 import r7 from "./data/r7.json";
 
 import { API_DATA_TYPE, LABEL_MAPPING_TYPE } from "./common";
-import { STAT_ROW_DATA_TYPE } from "./stat-label/stat-label";
+import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
 
 const allData = {
   r123,
@@ -22,10 +22,11 @@ export interface TABLE_DATA_TYPE {
   }[];
 }
 
+type CHART_DATA_VALUE_TYPE = {
+  [key: string]: number | string | CHART_DATA_VALUE_TYPE[];
+};
 export interface CHART_DATA_TYPE {
-  series: {
-    [key: string]: number | string;
-  }[];
+  series: CHART_DATA_VALUE_TYPE[];
 }
 
 // simulating api call
@@ -66,7 +67,7 @@ function dataLabelMapper(
     if ("series" in data) {
       for (const curData of data.series) {
         for (const key in curData) {
-          if (mappings[curData[key]]) {
+          if (typeof curData[key] === "string" && mappings[curData[key]]) {
             const color = mappings[curData[key]].color;
             const value = mappings[curData[key]].value;
 

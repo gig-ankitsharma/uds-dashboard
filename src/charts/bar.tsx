@@ -1,72 +1,207 @@
 import ReactApexChart from "react-apexcharts";
+import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 
-const options: ApexCharts.ApexOptions = {
-  chart: {
-    type: "bar",
-    height: 430,
-    toolbar: {
-      show: false,
-    },
-    zoom: {
-      enabled: false,
-    },
-  },
-  plotOptions: {
-    bar: {
-      horizontal: false,
-      dataLabels: {
-        position: "top",
-      },
-    },
-  },
-  dataLabels: {
-    enabled: true,
-    offsetX: -6,
-    style: {
-      fontSize: "12px",
-      colors: ["#fff"],
-    },
-  },
-  stroke: {
-    show: true,
-    width: 2,
-    colors: ["#fff"],
-  },
-  tooltip: {
-    shared: true,
-    intersect: false,
-  },
-  xaxis: {
-    categories: [],
-  },
-  yaxis: [
-    {
-      axisTicks: {
-        show: true,
-      },
-      axisBorder: {
-        show: true,
-        color: "#008FFB",
-      },
-      labels: {
-        style: {
-          colors: "#008FFB",
-        },
-      },
-      tooltip: {
-        enabled: true,
-      },
-    },
-  ],
-};
+import { CHART_DATA_TYPE } from "../data-fetch-layer";
 
 interface BarChartType {
-  data: { key: string; value: string }[];
-  callback: Function;
+  data: CHART_DATA_TYPE;
+}
+
+interface BAR_CHART_DATA_TYPE {
+  series: {
+    label: string;
+    value: {
+      label: string;
+      value: number;
+    }[];
+  }[];
+}
+
+// type gaurd for the BAR_CHART_DATA_TYPE
+function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
+  if (typeof data !== "object" || data === null) return false;
+
+  if ("series" in data) {
+    const { series } = data;
+
+    for (let i = 0; i < series; ++i) {
+      const curSeries = series[i];
+      if ("label" in curSeries || "value" in curSeries) {
+        if (!Array.isArray(curSeries.value)) {
+          return false;
+        }
+      }
+    }
+  }
+
+  return true;
 }
 
 export function BarChart({ data }: BarChartType) {
-  return (
-    <ReactApexChart options={options} series={[]} type="bar" height={350} />
-  );
+  if (isBarChartDataType(data)) {
+    const valueLabelSet = new Set<string>();
+    const xAxisLabelSet = new Set<string>();
+    for (let i = 0; i < data.series.length; ++i) {
+      const curSeries = data.series[i];
+      xAxisLabelSet.add(curSeries.label);
+
+      for (let j = 0; j < curSeries.value.length; ++j) {
+        const curLabel = curSeries.value[j].label;
+        if (typeof curLabel === "string") valueLabelSet.add(curLabel);
+      }
+    }
+
+    const chartSeriesData: ApexAxisChartSeries = [];
+    for (const label of valueLabelSet) {
+      const serializedData: number[] = [];
+      for (const curSeries of data.series) {
+        for (const curLabelData of curSeries.value) {
+          if (curLabelData.label === label) {
+            serializedData.push(curLabelData.value);
+          }
+        }
+      }
+
+      chartSeriesData.push({
+        name: label,
+        data: serializedData,
+      });
+    }
+
+    const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
+    const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
+    const options: ApexCharts.ApexOptions = {
+      chart: {
+        type: "bar",
+        toolbar: {
+          show: false,
+        },
+        zoom: {
+          enabled: false,
+        },
+        events: {
+          mouseLeave: function (event, chartContext, opts) {
+            setShowTooltip({ ...defaultTooltipState });
+          },
+        },
+      },
+      plotOptions: {
+        bar: {
+          horizontal: false,
+          dataLabels: {
+            position: "top",
+          },
+        },
+      },
+      dataLabels: {
+        enabled: true,
+        offsetX: -6,
+        style: {
+          fontSize: "12px",
+          colors: ["#fff"],
+        },
+      },
+      stroke: {
+        show: true,
+        width: 2,
+        colors: ["#fff"],
+      },
+      tooltip: {
+        shared: true,
+        intersect: false,
+        custom: function ({ series, seriesIndex, dataPointIndex, w }) {
+          setShowTooltip({
+            show: true,
+            series,
+            seriesIndex,
+          });
+          return "";
+        },
+      },
+      xaxis: {
+        categories: [...xAxisLabelSet],
+      },
+      yaxis: [
+        {
+          axisTicks: {
+            show: true,
+          },
+          axisBorder: {
+            show: true,
+            color: "#008FFB",
+          },
+          labels: {
+            style: {
+              colors: "#008FFB",
+            },
+          },
+          tooltip: {
+            enabled: true,
+          },
+        },
+      ],
+      colors: [
+        // @ts-ignore
+        function ({ value, seriesIndex, w }) {
+          // TODO: fix the color mapping for the bar chart
+          // @ts-ignore
+          return data.series[seriesIndex].color;
+        },
+      ],
+    };
+
+    const rootContainer = document.querySelector("#root");
+    const withinPopupTooltipWrapper = document.createElement("div");
+    withinPopupTooltipWrapper.classList.add(
+      "within-popup-tooltip-portal-wrapper",
+    );
+    const tooltipTail = document.createElement("div");
+    tooltipTail.classList.add("tooltip-tail");
+    withinPopupTooltipWrapper.append(tooltipTail);
+
+    const Portal = () => {
+      useEffect(() => {
+        rootContainer?.appendChild(withinPopupTooltipWrapper);
+
+        return () => {
+          rootContainer?.removeChild(withinPopupTooltipWrapper);
+        };
+      });
+
+      return createPortal(
+        <section className="custom-donut-tooltip">
+          <ul>
+            <li>
+              <b>{data.series[showTooltip.seriesIndex].label}</b>
+            </li>
+            <li>
+              {/* TODO: get the index of the data which is hovered and show the respective data  */}
+              {/* <b>{data.series[showTooltip.seriesIndex].value[0].label}</b> */}
+            </li>
+          </ul>
+        </section>,
+        withinPopupTooltipWrapper,
+      );
+    };
+
+    return (
+      <section className="donut-chart">
+        <ReactApexChart
+          options={options}
+          series={chartSeriesData}
+          type="bar"
+          height={280}
+          width={"100%"}
+        />
+        {showTooltip.show && <Portal />}
+      </section>
+    );
+  } else {
+    return (
+      <section className="donut-chart">
+        <p>Invalid Bar chart configuration</p>
+      </section>
+    );
+  }
 }

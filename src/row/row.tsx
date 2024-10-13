@@ -12,7 +12,10 @@ export interface RowType {
 
 export function Row({ id, cols }: RowType) {
   return (
-    <section key={id} className="row flex flex-wrap items-center">
+    <section
+      key={id}
+      className="row grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6"
+    >
       {cols.map((input, i) => {
         // col is of tab type
         if ("tabs" in input) {

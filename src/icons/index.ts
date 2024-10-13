@@ -6,6 +6,7 @@ import {
   FormatListBulleted,
   ChecklistRtl,
   Dvr,
+  CancelPresentation,
 } from "@mui/icons-material";
 
 interface ICON_TYPE {
@@ -20,4 +21,5 @@ export const icons: ICON_TYPE = {
   list: FormatListBulleted,
   listChecked: ChecklistRtl,
   active: Dvr,
+  inactive: CancelPresentation,
 };
