@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 
-interface BarChartType {
+interface BAR_CHART_PROP_TYPE {
   data: CHART_DATA_TYPE;
 }
 
@@ -14,6 +14,7 @@ interface BAR_CHART_DATA_TYPE {
     value: {
       label: string;
       value: number;
+      color: string;
     }[];
   }[];
 }
@@ -27,8 +28,18 @@ function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
 
     for (let i = 0; i < series; ++i) {
       const curSeries = series[i];
-      if ("label" in curSeries || "value" in curSeries) {
-        if (!Array.isArray(curSeries.value)) {
+      if (!("label" in curSeries) || !("value" in curSeries)) {
+        return false;
+      }
+
+      if (!Array.isArray(curSeries.value)) {
+        return false;
+      }
+
+      for (let j = 0; j < curSeries.value.length; ++j) {
+        const curSubSeries = curSeries.value[j];
+
+        if (!("label" in curSubSeries) || !("value" in curSubSeries)) {
           return false;
         }
       }
@@ -38,7 +49,7 @@ function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
   return true;
 }
 
-export function BarChart({ data }: BarChartType) {
+export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
   if (isBarChartDataType(data)) {
     const valueLabelSet = new Set<string>();
     const xAxisLabelSet = new Set<string>();
@@ -143,10 +154,15 @@ export function BarChart({ data }: BarChartType) {
       ],
       colors: [
         // @ts-ignore
-        function ({ value, seriesIndex, w }) {
-          // TODO: fix the color mapping for the bar chart
-          // @ts-ignore
-          return data.series[seriesIndex].color;
+        function (props) {
+          const { seriesIndex, dataPointIndex } = props;
+          const curSeriesVal = data.series[dataPointIndex].value;
+
+          if (curSeriesVal && curSeriesVal[seriesIndex]) {
+            return curSeriesVal[seriesIndex].color;
+          }
+
+          return "#000000";
         },
       ],
     };

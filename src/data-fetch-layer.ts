@@ -39,11 +39,11 @@ export const apiHandler = {
             const apiRes =
               // @ts-ignore
               allData[req.payload.name as string].tabs[req.payload.id];
-            res(dataLabelMapper(apiRes, req.mappings));
+            res(globalResponseDataMapper(apiRes, req.mappings));
           } else {
             // @ts-ignore
             const apiRes = allData[req.payload.name as string][req.payload.id];
-            res(dataLabelMapper(apiRes, req.mappings));
+            res(globalResponseDataMapper(apiRes, req.mappings));
           }
         }, 1000);
       },
@@ -59,23 +59,33 @@ export const apiHandler = {
   },
 };
 
-function dataLabelMapper(
+function globalResponseDataMapper(
   data: CHART_DATA_TYPE | TABLE_DATA_TYPE | STAT_ROW_DATA_TYPE,
   mappings: LABEL_MAPPING_TYPE,
 ) {
+  function dfsMapApiRes(curData: CHART_DATA_VALUE_TYPE) {
+    for (const key in curData) {
+      if (typeof curData[key] === "string" && mappings[curData[key]]) {
+        const color = mappings[curData[key]].color;
+        const value = mappings[curData[key]].value;
+
+        if (color) curData.color = color;
+
+        if (value) curData.label = value;
+      } else {
+        if (Array.isArray(curData[key])) {
+          for (const curSubData of curData[key]) {
+            dfsMapApiRes(curSubData);
+          }
+        }
+      }
+    }
+  }
+
   if (mappings) {
     if ("series" in data) {
       for (const curData of data.series) {
-        for (const key in curData) {
-          if (typeof curData[key] === "string" && mappings[curData[key]]) {
-            const color = mappings[curData[key]].color;
-            const value = mappings[curData[key]].value;
-
-            if (color) curData.color = color;
-
-            if (value) curData.label = value;
-          }
-        }
+        dfsMapApiRes(curData);
       }
     }
   }
