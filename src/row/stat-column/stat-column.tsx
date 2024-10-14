@@ -22,7 +22,7 @@ interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
 export interface STAT_COL {
   api: STAT_COL_API_DATA_TYPE;
   stats: { [key: string]: STAT_CARD_DATA_TYPE };
-  minWidth?: string;
+  span?: string;
 }
 
 export interface STAT_ROW_DATA_TYPE {
@@ -83,14 +83,14 @@ interface RenderStatCardType {
   childId: number;
   stats: { [key: string]: STAT_CARD_DATA_TYPE };
   api: API_DATA_TYPE;
-  minWidth?: string;
+  span?: string;
 }
 export function CardColumn({
   id,
   childId,
   stats,
   api,
-  minWidth,
+  span,
 }: RenderStatCardType) {
   const dispatch = useRowsStore()[1];
 
@@ -108,11 +108,9 @@ export function CardColumn({
       .catch(console.error);
   });
 
-  // TODO: Add configured CSS
-  // const style: CSSProperties = {
-  //   minWidth: minWidth,
-  // };
-  const style: CSSProperties = {};
+  const style: CSSProperties = {
+    gridColumn: "span " + (span ?? "1"),
+  };
 
   return (
     <section style={style} className="col stat-cards">

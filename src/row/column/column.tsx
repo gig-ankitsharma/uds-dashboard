@@ -13,12 +13,14 @@ import { BarChart } from "../../charts/bar";
 import { HistogramChart } from "../../charts/histogram";
 import { DonutChart } from "../../charts/donut";
 import { icons } from "../../icons";
+import { Input } from "../../components/input/input";
+import { Select } from "../../components/select/select";
 
 export interface TAB_COL {
   title: string;
   iconName: string;
   tabs: TABS_TYPE[];
-  minWidth?: string;
+  span?: string;
 }
 
 export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
@@ -33,7 +35,7 @@ interface INPUT_CHART_DATA_DETAILS_TYPE extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   data: CHART_DATA_TYPE | TABLE_DATA_TYPE | null;
   api: API_DATA_TYPE;
-  minWidth?: string;
+  span?: string;
 }
 
 export interface CHART_COL extends INPUT_CHART_DATA_DETAILS_TYPE {
@@ -59,7 +61,7 @@ function RenderCharts({
   childId,
   tabId,
   isTab,
-  input: { options, data, api, type, minWidth },
+  input: { options, data, api, type, span },
 }: RENDER_CHART_TYPE) {
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilterOption, setSelectedFilterOption] = useState("");
@@ -79,7 +81,6 @@ function RenderCharts({
           }
 
           const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
-          currentFilterInputs.push({ key: "", value: "Choose here" });
           filterMenuOptions.forEach((v) =>
             currentFilterInputs.push({ key: v, value: v }),
           );
@@ -103,26 +104,12 @@ function RenderCharts({
   return (
     <>
       {options && (
-        <section className="options">
+        <section className="options flex justify-between py-3">
           {options.search && options.search.enable && (
-            <input
-              type="text"
-              placeholder="Search"
-              onChange={(e) => setSearchInput(e.target.value)}
-            />
+            <Input callback={(e) => setSearchInput(e.currentTarget.value)} />
           )}
           {options.filter && options.filter.enable && (
-            <select
-              name=""
-              value={selectedFilterOption}
-              onChange={(e) => setSelectedFilterOption(e.target.value)}
-            >
-              {filterInputs.map((o) => (
-                <option key={o.key} value={o.key}>
-                  {o.value}
-                </option>
-              ))}
-            </select>
+            <Select dropdownOptions={filterInputs} onSelect={(e) => {}} />
           )}
         </section>
       )}
@@ -133,7 +120,7 @@ function RenderCharts({
         options={options}
         searchInput={searchInput}
         selectedFilterOption={selectedFilterOption}
-        minWidth={minWidth}
+        span={span}
       />
     </>
   );
@@ -145,7 +132,7 @@ interface RENDER_CHART_COMPONENT_TYPE extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   searchInput: string;
   selectedFilterOption: string;
-  minWidth?: string;
+  span?: string;
 }
 function RenderChartComponent({
   id,
@@ -154,11 +141,11 @@ function RenderChartComponent({
   options,
   searchInput,
   selectedFilterOption,
-  minWidth,
+  span,
 }: RENDER_CHART_COMPONENT_TYPE) {
-  // TODO: Add configured CSS
-  // const style: CSSProperties = { minWidth };
-  const style: CSSProperties = {};
+  const style: CSSProperties = {
+    gridColumn: "span " + (span ?? "1"),
+  };
 
   if (data) {
     if ("series" in data) {
@@ -199,26 +186,30 @@ function RenderChartComponent({
             );
           })
           .map((tb, i) => (
-            <tr key={i}>
+            <tr className="border-b border-gray-100 hover:bg-gray-100" key={i}>
               {thead.map((th) => (
-                <td key={tb[th]}>{tb[th]}</td>
+                <td className="py-3 px-6 text-left" key={tb[th]}>
+                  {tb[th]}
+                </td>
               ))}
             </tr>
           ));
 
         return (
           <section key={id} style={style} className="basic-table">
-            <table>
+            <table className="min-w-full bg-white border border-gray-200">
               <thead>
-                <tr>
+                <tr className="bg-gray-100 text-gray-600 text-sm leading-normal">
                   {thead.map((th) => (
-                    <th key={th}>{th}</th>
+                    <th className="py-3 px-6 text-left" key={th}>
+                      {th}
+                    </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="text-gray-600 text-sm font-light">
                 {curTableRows.length === 0 && (
-                  <tr>
+                  <tr className="border-b border-gray-200 hover:bg-gray-100">
                     <td colSpan={thead.length}>
                       No Data matching any filters...
                     </td>
@@ -247,7 +238,7 @@ interface TABS_COLUMN_TYPE {
 }
 
 export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
-  const { tabs, title } = input;
+  const { tabs, title, span, iconName } = input;
   let activeIndex = 0;
   for (let j = 1; j < tabs.length; ++j) {
     if (tabs[j].isActive) {
@@ -256,11 +247,11 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
     }
   }
 
-  // TODO: Add configured CSS
-  // const style: CSSProperties = { minWidth };
-  const style: CSSProperties = {};
+  const style: CSSProperties = {
+    gridColumn: "span " + (span ?? "1"),
+  };
 
-  const ColIcon = icons[input.iconName] ?? icons.default;
+  const ColIcon = icons[iconName] ?? icons.default;
 
   return (
     <section
@@ -274,7 +265,7 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
             <ColIcon fontSize="small" />
           </section>
         </li>
-        <li>{input.title}</li>
+        <li>{title}</li>
       </ul>
       <section className="tab">
         <section className="tabs-buttons py-4">
@@ -330,10 +321,15 @@ interface COLUMN_TYPE {
 export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
   const ColIcon = icons[input.iconName] ?? icons.default;
 
+  const style: CSSProperties = {
+    gridColumn: "span " + (input.span ?? "1"),
+  };
+
   return (
     <section
       key={keyIndex}
       className="col col-with-chart bg-white shadow-md p-5"
+      style={style}
     >
       <ul className="flex font-bold items-center gap-2">
         <li>

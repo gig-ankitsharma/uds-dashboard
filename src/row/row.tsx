@@ -14,7 +14,7 @@ export function Row({ id, cols }: RowType) {
   return (
     <section
       key={id}
-      className="row grid grid-cols-1 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6"
+      className="row grid sm:grid-cols-1 grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
     >
       {cols.map((input, i) => {
         // col is of tab type

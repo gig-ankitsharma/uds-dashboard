@@ -107,7 +107,8 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
       },
       dataLabels: {
         enabled: true,
-        offsetX: -6,
+        offsetX: 0,
+        offsetY: 5,
         style: {
           fontSize: "12px",
           colors: ["#fff"],
@@ -140,11 +141,11 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
           },
           axisBorder: {
             show: true,
-            color: "#008FFB",
+            color: "#929292",
           },
           labels: {
             style: {
-              colors: "#008FFB",
+              colors: "#929292",
             },
           },
           tooltip: {

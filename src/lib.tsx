@@ -45,7 +45,7 @@ export function LSQ_DASHBOARD_LIB({
             iconName: col.icon,
           };
 
-          if (col.minWidth) colData.minWidth = col.minWidth;
+          if (col.span) colData.span = col.span;
 
           for (const tab of col.tabs) {
             const curTabData: TABS_TYPE = {
@@ -85,7 +85,7 @@ export function LSQ_DASHBOARD_LIB({
               },
             };
 
-            if (col.minWidth) colData.minWidth = col.minWidth;
+            if (col.span) colData.span = col.span;
 
             if (col.options) {
               colData.options = col.options;
@@ -104,7 +104,7 @@ export function LSQ_DASHBOARD_LIB({
               stats: {},
             };
 
-            if (col.minWidth) colData.minWidth = col.minWidth;
+            if (col.span) colData.span = col.span;
 
             let autoColorIndex = 0;
             for (const key in colData.api.mappings) {

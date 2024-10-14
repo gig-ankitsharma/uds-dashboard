@@ -35,8 +35,7 @@
         "filters": {
           "name": "r123",
           "id": 0
-        },
-        "minWidth": "500px"
+        }
       },
       {
         "type": "basic-donut",
@@ -63,7 +62,8 @@
         },
         "options": {
           "label": "Total Requests"
-        }
+        },
+        "span": "2"
       }
     ]
   },
@@ -143,7 +143,7 @@
             }
           }
         ],
-        "minWidth": "800px"
+        "span": "3"
       }
     ]
   },
@@ -232,7 +232,6 @@
           "name": "r7",
           "id": 0
         },
-        "minWidth": "500px",
         "options": {
           "label": "Errors"
         }
@@ -255,7 +254,8 @@
             "enable": true,
             "attr": "Lapp Name"
           }
-        }
+        },
+        "span": "2"
       }
     ]
   }

@@ -42,7 +42,7 @@ interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   mappings: MAPPING_DETAILS_TYPE[];
   aggr: any;
   filters: any;
-  minWidth?: string;
+  span?: string;
 }
 
 interface CHART_COL extends PLAIN_CHART_DETAILS {
@@ -63,7 +63,7 @@ interface TAB_DETAILS extends PLAIN_CHART_DETAILS {
 interface TAB_COL {
   title: string;
   tabs: TAB_DETAILS[];
-  minWidth?: string;
+  span?: string;
   icon: string;
 }
 
