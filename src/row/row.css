@@ -6,4 +6,8 @@
       background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
     }
   }
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(1, minmax(auto, 1fr)) !important;
+  }
 }

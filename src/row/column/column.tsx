@@ -20,7 +20,6 @@ export interface TAB_COL {
   title: string;
   iconName: string;
   tabs: TABS_TYPE[];
-  span?: string;
 }
 
 export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
@@ -35,7 +34,6 @@ interface INPUT_CHART_DATA_DETAILS_TYPE extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   data: CHART_DATA_TYPE | TABLE_DATA_TYPE | null;
   api: API_DATA_TYPE;
-  span?: string;
 }
 
 export interface CHART_COL extends INPUT_CHART_DATA_DETAILS_TYPE {
@@ -61,7 +59,7 @@ function RenderCharts({
   childId,
   tabId,
   isTab,
-  input: { options, data, api, type, span },
+  input: { options, data, api, type },
 }: RENDER_CHART_TYPE) {
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilterOption, setSelectedFilterOption] = useState("");
@@ -128,7 +126,6 @@ function RenderCharts({
         options={options}
         searchInput={searchInput}
         selectedFilterOption={selectedFilterOption}
-        span={span}
       />
     </>
   );
@@ -140,7 +137,6 @@ interface RENDER_CHART_COMPONENT_TYPE extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   searchInput: string;
   selectedFilterOption: string;
-  span?: string;
 }
 function RenderChartComponent({
   id,
@@ -149,11 +145,8 @@ function RenderChartComponent({
   options,
   searchInput,
   selectedFilterOption,
-  span,
 }: RENDER_CHART_COMPONENT_TYPE) {
-  const style: CSSProperties = {
-    gridColumn: "span " + (span ?? "1"),
-  };
+  const style: CSSProperties = {};
 
   if (data) {
     if ("series" in data) {
@@ -246,7 +239,7 @@ interface TABS_COLUMN_TYPE {
 }
 
 export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
-  const { tabs, title, span, iconName } = input;
+  const { tabs, title, iconName } = input;
   let activeIndex = 0;
   for (let j = 1; j < tabs.length; ++j) {
     if (tabs[j].isActive) {
@@ -255,9 +248,7 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
     }
   }
 
-  const style: CSSProperties = {
-    gridColumn: "span " + (span ?? "1"),
-  };
+  const style: CSSProperties = {};
 
   const ColIcon = icons[iconName] ?? icons.default;
 
@@ -329,9 +320,7 @@ interface COLUMN_TYPE {
 export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
   const ColIcon = icons[input.iconName] ?? icons.default;
 
-  const style: CSSProperties = {
-    gridColumn: "span " + (input.span ?? "1"),
-  };
+  const style: CSSProperties = {};
 
   return (
     <section

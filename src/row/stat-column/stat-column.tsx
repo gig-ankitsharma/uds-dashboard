@@ -19,7 +19,6 @@ interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
 export interface STAT_COL {
   api: STAT_COL_API_DATA_TYPE;
   stats: { [key: string]: STAT_CARD_DATA_TYPE };
-  span?: string;
 }
 
 export interface STAT_ROW_DATA_TYPE {
@@ -57,8 +56,20 @@ export function StatCard({
         <li className="w-full p-5">
           <ul className="flex justify-between">
             <li>
-              <p className="text-3xl font-bold">{text}</p>
-              {subText && <p className="text-gray-400">{subText}</p>}
+              <p
+                className="text-3xl font-bold text-nowrap truncate w-40"
+                title={text}
+              >
+                {text}
+              </p>
+              {subText && (
+                <p
+                  className="text-gray-400 text-nowrap truncate w-40"
+                  title={subText}
+                >
+                  {subText}
+                </p>
+              )}
             </li>
             <li>
               <section
@@ -80,15 +91,8 @@ interface RenderStatCardType {
   childId: number;
   stats: { [key: string]: STAT_CARD_DATA_TYPE };
   api: API_DATA_TYPE;
-  span?: string;
 }
-export function CardColumn({
-  id,
-  childId,
-  stats,
-  api,
-  span,
-}: RenderStatCardType) {
+export function CardColumn({ id, childId, stats, api }: RenderStatCardType) {
   const dispatch = useRowsStore()[1];
 
   useInit(() => {
@@ -105,9 +109,7 @@ export function CardColumn({
       .catch(console.error);
   });
 
-  const style: CSSProperties = {
-    gridColumn: "span " + (span ?? "1"),
-  };
+  const style: CSSProperties = {};
 
   return (
     <section style={style} className="col stat-cards">

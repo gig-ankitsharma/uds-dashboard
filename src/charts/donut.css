@@ -1,5 +1,8 @@
 .donut-chart {
   & > ul {
+    .chart {
+      min-width: 400px;
+    }
     li.chart-details-section {
       & > ul {
         ul.legend {

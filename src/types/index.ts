@@ -22,7 +22,7 @@ export interface API_DATA_TYPE {
   mappings: LABEL_MAPPING_TYPE;
 }
 
-// CHART_OPTIONS_TYPE is used in row.tsx
+// CHART_OPTIONS_TYPE is used in /src/row/column/column.tsx
 export interface CHART_OPTIONS_TYPE {
   options?: {
     filter: {

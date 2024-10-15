@@ -13,6 +13,7 @@ interface ICON_TYPE {
   [key: string]: typeof Analytics;
 }
 
+// TODO: expose all mui icons
 export const icons: ICON_TYPE = {
   default: Analytics,
   donut: DataUsage,

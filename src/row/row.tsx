@@ -8,13 +8,15 @@ type COLS_DATA_TYPE = STAT_COL | CHART_COL | TAB_COL;
 export interface RowType {
   id: number;
   cols: COLS_DATA_TYPE[];
+  span: string;
 }
 
-export function Row({ id, cols }: RowType) {
+export function Row({ id, cols, span }: RowType) {
   return (
     <section
       key={id}
-      className="row grid sm:grid-cols-1 grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+      className="row grid gap-6 grid-cols-1"
+      style={{ gridTemplateColumns: span }}
     >
       {cols.map((input, i) => {
         // col is of tab type

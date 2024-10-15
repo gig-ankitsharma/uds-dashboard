@@ -1,5 +1,6 @@
 .col.stat-cards {
-  overflow: auto;
+  min-width: 300px;
+  overflow-y: auto;
   .stat-card {
     &:first-child,
     &:last-child {

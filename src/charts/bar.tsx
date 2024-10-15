@@ -120,8 +120,6 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
         colors: ["#fff"],
       },
       tooltip: {
-        shared: true,
-        intersect: false,
         custom: function ({ series, seriesIndex, dataPointIndex, w }) {
           setShowTooltip({
             show: true,
@@ -149,7 +147,7 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
             },
           },
           tooltip: {
-            enabled: true,
+            enabled: false,
           },
         },
       ],

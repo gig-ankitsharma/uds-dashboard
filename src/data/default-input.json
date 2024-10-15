@@ -63,7 +63,7 @@
         "options": {
           "label": "Total Requests"
         },
-        "span": "2"
+        "span": 2
       }
     ]
   },
@@ -142,8 +142,7 @@
               "id": 1
             }
           }
-        ],
-        "span": "3"
+        ]
       }
     ]
   },
@@ -254,8 +253,7 @@
             "enable": true,
             "attr": "Lapp Name"
           }
-        },
-        "span": "2"
+        }
       }
     ]
   }
