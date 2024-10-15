@@ -5,10 +5,13 @@
     }
     li.chart-details-section {
       & > ul {
-        ul.legend {
-          .color-box {
-            width: 50px;
-            height: 4px;
+        & > li {
+          grid-template-columns: repeat(2, minmax(auto, 1fr));
+          ul.legend {
+            .color-box {
+              width: 50px;
+              height: 4px;
+            }
           }
         }
       }

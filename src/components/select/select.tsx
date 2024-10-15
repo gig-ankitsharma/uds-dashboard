@@ -117,7 +117,7 @@ export function Select({
       className="relative px-4 py-2 border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
       onClick={(e) => setShowOptions(true)}
     >
-      <ul className="flex align-middle">
+      <ul className="flex items-center">
         <li>
           {isMulti && isMulti.enable && (
             <ul className="flex">
@@ -134,7 +134,7 @@ export function Select({
           )}
         </li>
         <li>
-          <ul className="flex align-middle">
+          <ul className="flex items-center">
             {selectedOptions[0].key && (
               <li>
                 <button

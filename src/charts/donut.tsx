@@ -112,7 +112,7 @@ export function DonutChart({ label, data }: DonutChartType) {
 
   return (
     <section className="donut-chart">
-      <ul className="flex">
+      <ul className="flex items-center">
         <li>
           <section className="chart relative">
             <ReactApexChart
@@ -134,8 +134,8 @@ export function DonutChart({ label, data }: DonutChartType) {
           </section>
         </li>
         <li className="chart-details-section">
-          <ul className="flex flex-wrap">
-            <li>
+          <ul>
+            <li className="grid">
               {normalizedData.series.map((s) => (
                 <ul className="legend p-4" key={s.label}>
                   <li>
