@@ -6,6 +6,7 @@ import r7 from "./data/r7.json";
 
 import { API_DATA_TYPE, LABEL_MAPPING_TYPE } from "./types";
 import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
+import { colors } from "./theme";
 
 const allData = {
   r123,
@@ -63,16 +64,25 @@ function globalResponseDataMapper(
   data: CHART_DATA_TYPE | TABLE_DATA_TYPE | STAT_ROW_DATA_TYPE,
   mappings: LABEL_MAPPING_TYPE,
 ) {
+  let autoColorIndex = 0;
   function dfsMapApiRes(curData: CHART_DATA_VALUE_TYPE) {
     for (const key in curData) {
       if (typeof curData[key] === "string" && mappings[curData[key]]) {
         const color = mappings[curData[key]].color;
         const value = mappings[curData[key]].value;
 
-        if (color) curData.color = color;
+        if (color) {
+          curData.color = color;
+        } else {
+          if (autoColorIndex == colors.length) autoColorIndex = 0;
+
+          curData.color = colors[autoColorIndex++] ?? "#379FE7";
+        }
 
         if (value) curData.label = value;
-      } else {
+      }
+      // TODO: remap the colors when the mapping is not provided
+      else {
         if (Array.isArray(curData[key])) {
           for (const curSubData of curData[key]) {
             dfsMapApiRes(curSubData);

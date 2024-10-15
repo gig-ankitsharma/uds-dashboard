@@ -3,7 +3,11 @@ import { useReducer } from "react";
 import "./index.css";
 
 import { arrayToObject } from "./common";
-import { MASTER_INPUT_BASIC_ROW_TYPE } from "./types";
+import {
+  LABEL_MAPPING_TYPE,
+  MASTER_INPUT_BASIC_ROW_TYPE,
+  STAT_COL_MAPPING_DETAILS_TYPE,
+} from "./types";
 import { STAT_CARD_DATA_TYPE } from "./row/stat-column/stat-column";
 import { Row, RowType } from "./row/row";
 import { rowsReducer } from "./reducer/rows.reducer";
@@ -66,6 +70,10 @@ export function LSQ_DASHBOARD_LIB({
               },
             };
 
+            curTabData.api.mappings = initializeColorsForMapping<
+              ReturnType<() => typeof curTabData.api.mappings>
+            >(curTabData.api.mappings);
+
             if (tab.options) {
               curTabData.options = tab.options;
             }
@@ -91,6 +99,10 @@ export function LSQ_DASHBOARD_LIB({
               },
             };
 
+            colData.api.mappings = initializeColorsForMapping<
+              ReturnType<() => typeof colData.api.mappings>
+            >(colData.api.mappings);
+
             if (col.span) {
               r.span += `${col.span}fr `;
             } else {
@@ -115,16 +127,17 @@ export function LSQ_DASHBOARD_LIB({
             };
 
             // hardcoding 300px as min width for statistics cards
-            r.span += "minmax(300px, auto) ";
+            r.span += "minmax(300px, 1fr) ";
 
-            let autoColorIndex = 0;
+            const colorsMap = initializeColorsForMapping<
+              ReturnType<() => typeof colData.api.mappings>
+            >(colData.api.mappings);
             for (const key in colData.api.mappings) {
               const statData: STAT_CARD_DATA_TYPE = {
                 text: "",
                 iconName: colData.api.mappings[key].icon,
                 subText: colData.api.mappings[key].value ?? "<empty text>",
-                color:
-                  colData.api.mappings[key].color ?? colors[autoColorIndex++],
+                color: colorsMap[key].color ?? colors[0],
               };
 
               colData.stats[key] = statData;
@@ -156,4 +169,20 @@ export function LSQ_DASHBOARD_LIB({
       </section>
     </RowsStoreProvider>
   );
+}
+
+function initializeColorsForMapping<
+  T extends
+    | LABEL_MAPPING_TYPE
+    | { [key: string]: STAT_COL_MAPPING_DETAILS_TYPE },
+>(mappings: T) {
+  let autoColorIndex = 0;
+
+  for (const key in mappings) {
+    if (!mappings[key].color) {
+      mappings[key].color = colors[++autoColorIndex];
+    }
+  }
+
+  return mappings;
 }

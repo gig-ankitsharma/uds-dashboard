@@ -53,6 +53,10 @@
           {
             "key": "Queued",
             "color": "#DC7A6E"
+          },
+          {
+            "key": "InProgress",
+            "value": "In Progress"
           }
         ],
         "aggr": {},

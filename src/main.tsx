@@ -23,7 +23,7 @@ enum InputDateType {
 }
 
 // /** ignore few config inputs
-defaultConfig.splice(1, 1);
+defaultConfig.splice(1, 4);
 defaultConfig.splice(2, 1);
 // defaultConfig[0].cols?.splice(1, 1000);
 // */
