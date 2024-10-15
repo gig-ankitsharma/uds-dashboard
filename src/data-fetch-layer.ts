@@ -6,7 +6,7 @@ import r7 from "./data/r7.json";
 
 import { API_DATA_TYPE, LABEL_MAPPING_TYPE } from "./types";
 import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
-import { colors } from "./theme";
+import { colors, defaultColor } from "./theme";
 
 const allData = {
   r123,
@@ -65,24 +65,41 @@ function globalResponseDataMapper(
   mappings: LABEL_MAPPING_TYPE,
 ) {
   let autoColorIndex = 0;
+  let currentDefaultColor = defaultColor;
+
+  function getColor() {
+    let color = "";
+    if (autoColorIndex < colors.length) {
+      color = colors[autoColorIndex++];
+    } else {
+      const hexToDec = parseInt(currentDefaultColor, 16);
+      color = currentDefaultColor = (hexToDec + 100)
+        .toString(16)
+        .padStart(6, "0");
+
+      color = "#" + color;
+    }
+
+    return color;
+  }
+
   function dfsMapApiRes(curData: CHART_DATA_VALUE_TYPE) {
     for (const key in curData) {
-      if (typeof curData[key] === "string" && mappings[curData[key]]) {
-        const color = mappings[curData[key]].color;
-        const value = mappings[curData[key]].value;
+      if (typeof curData[key] === "string") {
+        if (mappings[curData[key]]) {
+          const color = mappings[curData[key]].color;
+          const value = mappings[curData[key]].value;
 
-        if (color) {
-          curData.color = color;
-        } else {
-          if (autoColorIndex == colors.length) autoColorIndex = 0;
+          if (color) curData.color = color;
+          else curData.color = getColor();
 
-          curData.color = colors[autoColorIndex++] ?? "#379FE7";
+          if (value) curData.label = value;
         }
-
-        if (value) curData.label = value;
-      }
-      // TODO: remap the colors when the mapping is not provided
-      else {
+        // no mapping then directly add a default color
+        else {
+          curData.color = getColor();
+        }
+      } else {
         if (Array.isArray(curData[key])) {
           for (const curSubData of curData[key]) {
             dfsMapApiRes(curSubData);

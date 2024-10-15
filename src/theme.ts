@@ -10,3 +10,5 @@ export const colors = [
   "#7343B9",
   "#013E75",
 ];
+
+export const defaultColor = "#379FE7";

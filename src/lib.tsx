@@ -12,7 +12,7 @@ import { STAT_CARD_DATA_TYPE } from "./row/stat-column/stat-column";
 import { Row, RowType } from "./row/row";
 import { rowsReducer } from "./reducer/rows.reducer";
 import { RowsStoreProvider } from "./reducer/rows.store";
-import { colors } from "./theme";
+import { colors, defaultColor } from "./theme";
 import { CHART_COL, TAB_COL, TABS_TYPE } from "./row/column/column";
 import { STAT_COL } from "./row/stat-column/stat-column";
 
@@ -137,7 +137,7 @@ export function LSQ_DASHBOARD_LIB({
                 text: "",
                 iconName: colData.api.mappings[key].icon,
                 subText: colData.api.mappings[key].value ?? "<empty text>",
-                color: colorsMap[key].color ?? colors[0],
+                color: colorsMap[key].color ?? defaultColor,
               };
 
               colData.stats[key] = statData;
@@ -180,7 +180,7 @@ function initializeColorsForMapping<
 
   for (const key in mappings) {
     if (!mappings[key].color) {
-      mappings[key].color = colors[++autoColorIndex];
+      mappings[key].color = colors[autoColorIndex++];
     }
   }
 
