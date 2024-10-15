@@ -2,13 +2,19 @@ import { ArrowDropDown, ArrowDropUp, Cancel } from "@mui/icons-material";
 import { useRef, useState } from "react";
 
 import { useInit } from "../../hooks/useInit";
+import { ON_CLICK_HTML_ELEMENT_TYPE } from "../../types/events";
+
+interface OUTPUT_ON_SELECT_TYPE {
+  key: string;
+  value: string;
+}
 
 interface SELECT_TYPE {
   dropdownOptions: {
     key: string;
     value: string;
   }[];
-  onSelect: (e: React.MouseEvent<HTMLUListElement>) => void;
+  onSelect?: (data: OUTPUT_ON_SELECT_TYPE) => void;
   options?: {
     initialFilterOptionKey?: string;
     isSearchable?: {
@@ -24,7 +30,12 @@ interface SELECT_TYPE {
 
 export function Select({
   dropdownOptions,
-  options: { initialFilterOptionKey, isMulti, isSearchable } = {},
+  options: {
+    initialFilterOptionKey,
+    isMulti,
+    // TODO: implement search box to search in dropdown menu options
+    isSearchable,
+  } = {},
   onSelect,
 }: SELECT_TYPE) {
   const selectElemRef = useRef<HTMLElement>(null);
@@ -66,26 +77,65 @@ export function Select({
 
   const [selectedOptions, setSelectedOptions] = useState(initialSelectedOption);
 
+  const preOnSelect: ON_CLICK_HTML_ELEMENT_TYPE<HTMLUListElement> = (e) => {
+    // the event propagation should not reach above the UL element
+    e.stopPropagation();
+
+    const curOptionElem = e.target as HTMLLIElement;
+    const curSelectedOption = {
+      key: curOptionElem.dataset.key ?? "",
+      value: curOptionElem.innerText ?? "",
+    };
+
+    const selectedOptionsReplica = [...selectedOptions];
+
+    if (isMulti?.enable) {
+      // if there is nothing selected so far
+      if (!selectedOptionsReplica[0].key) {
+        selectedOptionsReplica.pop();
+      }
+
+      selectedOptionsReplica.push(curSelectedOption);
+    } else {
+      // replace the first selected value as this is NOT a multi select
+      // dropdown
+      selectedOptionsReplica[0] = curSelectedOption;
+
+      // close the dropdown upon selecting only one value
+      // if the dropdown is NOT of multi option type
+      setShowOptions(false);
+    }
+
+    setSelectedOptions(selectedOptionsReplica);
+
+    if (onSelect) onSelect(curSelectedOption);
+  };
+
   return (
     <section
       ref={selectElemRef}
       className="relative px-4 py-2 border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
       onClick={(e) => setShowOptions(true)}
     >
-      <ul className="flex">
+      <ul className="flex align-middle">
         <li>
-          {isMulti && (
-            <ul>
-              {selectedOptions.map((o) => (
-                <li>{o.value}</li>
-              ))}
+          {isMulti && isMulti.enable && (
+            <ul className="flex">
+              <li className="px-4">{selectedOptions[0].value}</li>
+              {selectedOptions.length > 1 && (
+                <li className="px-4 bg-slate-500 rounded-lg text-white">
+                  +{selectedOptions.length} more
+                </li>
+              )}
             </ul>
           )}
-          {!isMulti && <ul>{selectedOptions[0].value}</ul>}
+          {!isMulti && (
+            <label className="px-4">{selectedOptions[0].value}</label>
+          )}
         </li>
         <li>
-          <ul className="flex">
-            {selectedOptions.length > 1 && (
+          <ul className="flex align-middle">
+            {selectedOptions[0].key && (
               <li>
                 <button
                   className="border-none bg-none focus:outline-none"
@@ -109,13 +159,13 @@ export function Select({
       {showOptions && (
         <ul
           className="origin-top-right absolute border border-gray-300 right-0 mt-2 w-56 shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
-          onClick={onSelect}
+          onClick={preOnSelect}
         >
           {dropdownOptions.map((o) => (
             <li
               className={`${initialFilterOptionKey === o.key ? "selected" : ""} text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100`}
               key={o.key}
-              value={o.key}
+              data-key={o.key}
             >
               {o.value}
             </li>

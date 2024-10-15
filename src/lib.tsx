@@ -2,7 +2,8 @@ import { useReducer } from "react";
 
 import "./index.css";
 
-import { arrayToObject, MASTER_INPUT_BASIC_ROW_TYPE } from "./common";
+import { arrayToObject } from "./common";
+import { MASTER_INPUT_BASIC_ROW_TYPE } from "./types";
 import { STAT_CARD_DATA_TYPE } from "./row/stat-column/stat-column";
 import { Row, RowType } from "./row/row";
 import { rowsReducer } from "./reducer/rows.reducer";

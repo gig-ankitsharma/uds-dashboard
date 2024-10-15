@@ -4,7 +4,7 @@ import r5 from "./data/r5.json";
 import r6 from "./data/r6.json";
 import r7 from "./data/r7.json";
 
-import { API_DATA_TYPE, LABEL_MAPPING_TYPE } from "./common";
+import { API_DATA_TYPE, LABEL_MAPPING_TYPE } from "./types";
 import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
 
 const allData = {

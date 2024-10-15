@@ -2,11 +2,8 @@ import { CSSProperties } from "react";
 
 import "./stat-column.css";
 
-import {
-  STAT_COL_MAPPING_DETAILS_TYPE,
-  addAlphaToHex,
-  API_DATA_TYPE,
-} from "../../common";
+import { STAT_COL_MAPPING_DETAILS_TYPE, API_DATA_TYPE } from "../../types";
+import { addAlphaToHex } from "../../common";
 import { useRowsStore } from "../../reducer/rows.store";
 import { useInit } from "../../hooks/useInit";
 import { apiHandler, CHART_DATA_TYPE } from "../../data-fetch-layer";

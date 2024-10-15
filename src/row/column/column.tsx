@@ -1,6 +1,6 @@
 import { CSSProperties, useState } from "react";
 
-import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../common";
+import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
 import {
   apiHandler,
   CHART_DATA_TYPE,
@@ -109,7 +109,15 @@ function RenderCharts({
             <Input callback={(e) => setSearchInput(e.currentTarget.value)} />
           )}
           {options.filter && options.filter.enable && (
-            <Select dropdownOptions={filterInputs} onSelect={(e) => {}} />
+            <Select
+              dropdownOptions={filterInputs}
+              options={{
+                isMulti: {
+                  enable: true,
+                  multiSelectedOptionKeys: [],
+                },
+              }}
+            />
           )}
         </section>
       )}

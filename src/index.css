@@ -11,3 +11,7 @@
   font-family: var(--font-family-default);
   background: #f4f6f8;
 }
+
+.invisible-btn {
+  @apply border-none bg-none focus:outline-none;
+}
