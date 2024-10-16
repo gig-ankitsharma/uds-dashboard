@@ -1,12 +1,12 @@
 .donut-chart {
   & > ul {
     .chart {
+      min-height: 300px;
       min-width: 400px;
     }
     li.chart-details-section {
       & > ul {
         & > li {
-          grid-template-columns: repeat(2, minmax(auto, 1fr));
           ul.legend {
             .color-box {
               width: 50px;

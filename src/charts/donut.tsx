@@ -121,7 +121,8 @@ export function DonutChart({ label, data }: DonutChartType) {
                 typeof d.value === "string" ? parseInt(d.value) : d.value,
               )}
               type="donut"
-              height={350}
+              height={"100%"}
+              width={"100%"}
             />
             {label && (
               <section className="chart-label absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
@@ -135,7 +136,7 @@ export function DonutChart({ label, data }: DonutChartType) {
         </li>
         <li className="chart-details-section">
           <ul>
-            <li className="grid">
+            <li className="grid grid-rows-3 grid-flow-col auto-cols-[minmax(auto,_1fr)] gap-4">
               {normalizedData.series.map((s) => (
                 <ul className="legend p-4" key={s.label}>
                   <li>

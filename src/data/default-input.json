@@ -59,10 +59,15 @@
             "value": "In Progress"
           }
         ],
-        "aggr": {},
+        "aggr": {
+          "field": "RequestStatus",
+          "subAgg": {
+            "field": "ErrorReason"
+          }
+        },
         "filters": {
           "name": "r4",
-          "id": 0
+          "id": 1
         },
         "options": {
           "label": "Total Requests"

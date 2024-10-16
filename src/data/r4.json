@@ -50,5 +50,33 @@
         "value": 746
       }
     ]
+  },
+  {
+    "series": [
+      {
+        "label": "Success",
+        "value": 2072
+      },
+      {
+        "label": "Error",
+        "value": 1000
+      },
+      {
+        "label": "Queued",
+        "value": 628
+      },
+      {
+        "label": "Scheduled",
+        "value": 639
+      },
+      {
+        "label": "Deferred",
+        "value": 180
+      },
+      {
+        "label": "Awaiting",
+        "value": 746
+      }
+    ]
   }
 ]

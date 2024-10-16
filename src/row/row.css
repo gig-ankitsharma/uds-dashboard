@@ -1,13 +1,15 @@
 .row {
   margin: 25px 0;
+  display: flex;
+  flex-wrap: wrap;
   .col {
-    height: 450px;
+    flex-grow: 1;
     .icon-wrapper {
       background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
     }
   }
 
   @media (max-width: 1024px) {
-    grid-template-columns: repeat(1, minmax(auto, 1fr)) !important;
+    /* TODO implement css for smaller screens if any */
   }
 }

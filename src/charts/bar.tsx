@@ -206,7 +206,7 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
           options={options}
           series={chartSeriesData}
           type="bar"
-          height={280}
+          height={"100%"}
           width={"100%"}
         />
         {showTooltip.show && <Portal />}

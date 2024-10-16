@@ -9,7 +9,6 @@ interface HistogramChartType {
 export function HistogramChart({ data }: HistogramChartType) {
   const options: ApexCharts.ApexOptions = {
     chart: {
-      height: 350,
       type: "area",
       toolbar: {
         show: false,
@@ -44,6 +43,6 @@ export function HistogramChart({ data }: HistogramChartType) {
   };
 
   return (
-    <ReactApexChart options={options} series={[]} type="area" height={350} />
+    <ReactApexChart options={options} series={[]} type="area" height={"100%"} />
   );
 }

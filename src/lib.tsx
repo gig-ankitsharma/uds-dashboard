@@ -39,7 +39,6 @@ export function LSQ_DASHBOARD_LIB({
       const r: RowType = {
         id: i,
         cols: [],
-        span: "",
       };
 
       for (const col of rowData.cols) {
@@ -49,13 +48,8 @@ export function LSQ_DASHBOARD_LIB({
             title: col.title,
             tabs: [],
             iconName: col.icon,
+            span: col.span,
           };
-
-          if (col.span) {
-            r.span += `${col.span}fr `;
-          } else {
-            r.span += "1fr ";
-          }
 
           for (const tab of col.tabs) {
             const curTabData: TABS_TYPE = {
@@ -97,17 +91,12 @@ export function LSQ_DASHBOARD_LIB({
                 payload: col.filters,
                 mappings: arrayToObject(col.mappings, (item) => item.key),
               },
+              span: col.span,
             };
 
             colData.api.mappings = initializeColorsForMapping<
               ReturnType<() => typeof colData.api.mappings>
             >(colData.api.mappings);
-
-            if (col.span) {
-              r.span += `${col.span}fr `;
-            } else {
-              r.span += "1fr ";
-            }
 
             if (col.options) {
               colData.options = col.options;
@@ -125,9 +114,6 @@ export function LSQ_DASHBOARD_LIB({
               },
               stats: {},
             };
-
-            // hardcoding 300px as min width for statistics cards
-            r.span += "minmax(300px, 1fr) ";
 
             const colorsMap = initializeColorsForMapping<
               ReturnType<() => typeof colData.api.mappings>
@@ -161,10 +147,7 @@ export function LSQ_DASHBOARD_LIB({
     <RowsStoreProvider reducerData={[rows, dispatch]}>
       <section className="lib w-full px-6">
         {rows.map((r) => {
-          // remove the tralling white spaces
-          const rowSpan = r.span.trim();
-
-          return <Row key={r.id} id={r.id} cols={r.cols} span={rowSpan} />;
+          return <Row key={r.id} id={r.id} cols={r.cols} />;
         })}
       </section>
     </RowsStoreProvider>

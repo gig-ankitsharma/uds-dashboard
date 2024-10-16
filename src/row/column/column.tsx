@@ -16,18 +16,19 @@ import { icons } from "../../icons";
 import { Input } from "../../components/input/input";
 import { Select } from "../../components/select/select";
 
-export interface TAB_COL {
-  title: string;
-  iconName: string;
-  tabs: TABS_TYPE[];
-}
-
 export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
   value: string;
   isActive: boolean;
   type: CHART_TYPE;
   data: CHART_DATA_TYPE | TABLE_DATA_TYPE | null;
   api: API_DATA_TYPE;
+}
+
+export interface TAB_COL {
+  title: string;
+  iconName: string;
+  tabs: TABS_TYPE[];
+  span?: string;
 }
 
 interface INPUT_CHART_DATA_DETAILS_TYPE extends CHART_OPTIONS_TYPE {
@@ -39,6 +40,7 @@ interface INPUT_CHART_DATA_DETAILS_TYPE extends CHART_OPTIONS_TYPE {
 export interface CHART_COL extends INPUT_CHART_DATA_DETAILS_TYPE {
   title: string;
   iconName: string;
+  span?: string;
 }
 
 interface RENDER_CHART_TYPE {
@@ -239,7 +241,7 @@ interface TABS_COLUMN_TYPE {
 }
 
 export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
-  const { tabs, title, iconName } = input;
+  const { tabs, title, iconName, span } = input;
   let activeIndex = 0;
   for (let j = 1; j < tabs.length; ++j) {
     if (tabs[j].isActive) {
@@ -248,7 +250,9 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
     }
   }
 
-  const style: CSSProperties = {};
+  const style: CSSProperties = {
+    flexGrow: span,
+  };
 
   const ColIcon = icons[iconName] ?? icons.default;
 
@@ -318,9 +322,13 @@ interface COLUMN_TYPE {
   input: CHART_COL;
 }
 export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
-  const ColIcon = icons[input.iconName] ?? icons.default;
+  const { title, span, iconName } = input;
 
-  const style: CSSProperties = {};
+  const ColIcon = icons[iconName] ?? icons.default;
+
+  const style: CSSProperties = {
+    flexGrow: span,
+  };
 
   return (
     <section
@@ -334,7 +342,7 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
             <ColIcon fontSize="small" />
           </section>
         </li>
-        <li>{input.title}</li>
+        <li>{title}</li>
       </ul>
       <section className="chart">
         <RenderCharts id={id} childId={keyIndex} isTab={false} input={input} />
