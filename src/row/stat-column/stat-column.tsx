@@ -73,7 +73,7 @@ export function StatCard({
             </li>
             <li>
               <section
-                className="size-14 grid place-content-center rounded-full"
+                className="size-14 flex justify-center items-center rounded-full"
                 style={{ backgroundColor: addAlphaToHex(color, 20) }}
               >
                 <StatIcon style={{ color }} />
@@ -112,7 +112,7 @@ export function CardColumn({ id, childId, stats, api }: RenderStatCardType) {
   const style: CSSProperties = {};
 
   return (
-    <section style={style} className="col stat-cards">
+    <section style={style} className="col flex-grow stat-cards">
       {Object.keys(stats).map((s, i) => (
         <StatCard key={i} {...stats[s]}></StatCard>
       ))}

@@ -185,7 +185,7 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
       });
 
       return createPortal(
-        <section className="custom-donut-tooltip">
+        <section className="custom-bar-tooltip">
           <ul>
             <li>
               <b>{data.series[showTooltip.seriesIndex].label}</b>
@@ -201,20 +201,26 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
     };
 
     return (
-      <section className="donut-chart">
-        <ReactApexChart
-          options={options}
-          series={chartSeriesData}
-          type="bar"
-          height={"100%"}
-          width={"100%"}
-        />
+      <section className="chart-wrapper">
+        <ul>
+          <li className="chart">
+            {" "}
+            <ReactApexChart
+              options={options}
+              series={chartSeriesData}
+              type="bar"
+              height={"100%"}
+              width={"100%"}
+            />
+          </li>
+        </ul>
+
         {showTooltip.show && <Portal />}
       </section>
     );
   } else {
     return (
-      <section className="donut-chart">
+      <section className="bars-chart">
         <p>Invalid Bar chart configuration</p>
       </section>
     );

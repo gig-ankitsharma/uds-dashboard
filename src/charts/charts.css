@@ -1,0 +1,21 @@
+.chart-wrapper {
+  & > ul {
+    .chart {
+      min-height: 300px;
+      min-width: 400px;
+    }
+    li.chart-details-section {
+      & > ul {
+        & > li {
+          grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+          ul.legend {
+            .color-box {
+              width: 50px;
+              height: 4px;
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -111,7 +111,7 @@ export function DonutChart({ label, data }: DonutChartType) {
   }
 
   return (
-    <section className="donut-chart">
+    <section className="chart-wrapper">
       <ul className="flex items-center">
         <li>
           <section className="chart relative">
@@ -134,11 +134,11 @@ export function DonutChart({ label, data }: DonutChartType) {
             )}
           </section>
         </li>
-        <li className="chart-details-section">
+        <li className="chart-details-section flex-grow">
           <ul>
-            <li className="grid grid-rows-3 grid-flow-col auto-cols-[minmax(auto,_1fr)] gap-4">
+            <li className="grid gap-4">
               {normalizedData.series.map((s) => (
-                <ul className="legend p-4" key={s.label}>
+                <ul className="legend flex-shrink p-4" key={s.label}>
                   <li>
                     <section
                       className="color-box"

@@ -1,9 +1,6 @@
 .row {
   margin: 25px 0;
-  display: flex;
-  flex-wrap: wrap;
   .col {
-    flex-grow: 1;
     .icon-wrapper {
       background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
     }
@@ -11,5 +8,6 @@
 
   @media (max-width: 1024px) {
     /* TODO implement css for smaller screens if any */
+    /* flex-direction: column; */
   }
 }

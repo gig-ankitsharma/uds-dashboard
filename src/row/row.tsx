@@ -12,7 +12,7 @@ export interface RowType {
 
 export function Row({ id, cols }: RowType) {
   return (
-    <section key={id} className="row gap-6" style={{}}>
+    <section key={id} className="row flex flex-wrap gap-6" style={{}}>
       {cols.map((input, i) => {
         // col is of tab type
         if ("tabs" in input) {

@@ -9,9 +9,7 @@ import {
 import { useRowsStore } from "../../reducer/rows.store";
 import { useInit } from "../../hooks/useInit";
 import { ROWS_REDUCER_ACTIONS } from "../../reducer/rows.reducer";
-import { BarChart } from "../../charts/bar";
-import { HistogramChart } from "../../charts/histogram";
-import { DonutChart } from "../../charts/donut";
+import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
 import { Input } from "../../components/input/input";
 import { Select } from "../../components/select/select";
@@ -155,17 +153,17 @@ function RenderChartComponent({
       return (
         <>
           {type === CHART_TYPE.BASIC_BARS && (
-            <section key={id} style={style} className="basic-bars">
+            <section key={id} style={style} className="basic-bars pb-3">
               <BarChart data={data} />
             </section>
           )}
           {type === CHART_TYPE.BASIC_HISTOGRAM && (
-            <section key={id} style={style} className="basic-histogram">
+            <section key={id} style={style} className="basic-histogram pb-3">
               <HistogramChart data={data} />
             </section>
           )}
           {type === CHART_TYPE.BASIC_DONUT && (
-            <section key={id} style={style} className="basic-donut">
+            <section key={id} style={style} className="basic-donut pb-3">
               <DonutChart label={options?.label ?? ""} data={data} />
             </section>
           )}
@@ -260,11 +258,11 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
     <section
       key={keyIndex}
       style={style}
-      className="col col-with-tabs bg-white shadow-lg p-5"
+      className="col flex-grow col-with-tabs bg-white shadow-lg p-5"
     >
       <ul className="flex font-bold items-center gap-2">
         <li>
-          <section className="icon-wrapper grid place-content-center size-9">
+          <section className="icon-wrapper flex justify-center items-center size-9">
             <ColIcon fontSize="small" />
           </section>
         </li>
@@ -333,18 +331,18 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
   return (
     <section
       key={keyIndex}
-      className="col col-with-chart bg-white shadow-md p-5"
+      className="col flex-grow col-with-chart bg-white shadow-md p-5"
       style={style}
     >
       <ul className="flex font-bold items-center gap-2">
         <li>
-          <section className="icon-wrapper grid place-content-center size-9">
+          <section className="icon-wrapper flex justify-center items-center size-9">
             <ColIcon fontSize="small" />
           </section>
         </li>
         <li>{title}</li>
       </ul>
-      <section className="chart">
+      <section className="chart-section">
         <RenderCharts id={id} childId={keyIndex} isTab={false} input={input} />
       </section>
     </section>
