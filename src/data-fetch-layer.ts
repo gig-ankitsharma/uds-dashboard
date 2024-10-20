@@ -16,6 +16,12 @@ const allData = {
   r7,
 };
 
+interface RAW_TABULAR_DATA_TYPE {
+  data: {
+    [key: string]: string;
+  }[];
+}
+
 export interface TABLE_DATA_TYPE {
   thead?: string[];
   tbody?: {
@@ -40,6 +46,7 @@ export const apiHandler = {
             const apiRes =
               // @ts-ignore
               allData[req.payload.name as string].tabs[req.payload.id];
+
             res(globalResponseDataMapper(apiRes, req.mappings));
           } else {
             // @ts-ignore
@@ -60,8 +67,27 @@ export const apiHandler = {
   },
 };
 
+const tabularDataTransformer = (
+  res: RAW_TABULAR_DATA_TYPE,
+): TABLE_DATA_TYPE => {
+  if (res.data.length > 0) {
+    const thead = Object.keys(res.data[0]);
+    const tbody = res.data;
+
+    return {
+      tbody,
+      thead,
+    };
+  } else {
+    return {
+      tbody: [],
+      thead: [],
+    };
+  }
+};
+
 function globalResponseDataMapper(
-  data: CHART_DATA_TYPE | TABLE_DATA_TYPE | STAT_ROW_DATA_TYPE,
+  data: CHART_DATA_TYPE | RAW_TABULAR_DATA_TYPE | STAT_ROW_DATA_TYPE,
   mappings: LABEL_MAPPING_TYPE,
 ) {
   let autoColorIndex = 0;
@@ -109,13 +135,26 @@ function globalResponseDataMapper(
     }
   }
 
+  let normalizedData: CHART_DATA_TYPE | TABLE_DATA_TYPE | STAT_ROW_DATA_TYPE;
+  if ("data" in data) {
+    normalizedData = tabularDataTransformer(data);
+  } else {
+    normalizedData = data;
+  }
+
   if (mappings) {
     if ("series" in data) {
       for (const curData of data.series) {
         dfsMapApiRes(curData);
       }
     }
+
+    if ("tbody" in normalizedData && normalizedData.tbody) {
+      for (const curData of normalizedData.tbody) {
+        // TODO: do the mapping
+      }
+    }
   }
 
-  return data;
+  return normalizedData;
 }
