@@ -64,13 +64,14 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
         );
       })
       .map((tb, i) => (
-        <tr className="border-b border-gray-300 hover:bg-gray-100" key={i}>
+        <tr className="border-b border-gray-100 hover:bg-gray-50" key={i}>
           {thead.map((th) => (
             <td
               className="py-3 px-6 text-left column-name-wrapper"
               key={tb[th]}
+              title={tb[th]}
             >
-              <span>{tb[th]}</span>
+              <span className="whitespace-nowrap truncate">{tb[th]}</span>
             </td>
           ))}
         </tr>
@@ -79,24 +80,32 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
     return (
       <section key={id} style={style} className="chart-wrapper">
         {options && (
-          <section className="options flex justify-between py-3">
-            {options.search && options.search.enable && (
-              <Input callback={(e) => setSearchInput(e.currentTarget.value)} />
-            )}
-            {options.filter && options.filter.enable && (
-              <Select
-                dropdownOptions={filterInputs}
-                options={{
-                  isMulti: {
-                    enable: true,
-                    multiSelectedOptionKeys: [],
-                  },
-                }}
-              />
-            )}
+          <section className="options">
+            <ul className="flex justify-between py-3">
+              <li className="w-60">
+                {options.search && options.search.enable && (
+                  <Input
+                    callback={(e) => setSearchInput(e.currentTarget.value)}
+                  />
+                )}
+              </li>
+              <li className="w-60">
+                {options.filter && options.filter.enable && (
+                  <Select
+                    dropdownOptions={filterInputs}
+                    options={{
+                      isMulti: {
+                        enable: true,
+                        multiSelectedOptionKeys: [],
+                      },
+                    }}
+                  />
+                )}
+              </li>
+            </ul>
           </section>
         )}
-        <section className="chart table-chart overflow-x-auto border border-gray-300">
+        <section className="chart table-chart overflow-x-auto border border-gray-100">
           <table className="min-w-full bg-white table-auto">
             <thead className="sticky top-0 z-10">
               <tr className="bg-gray-100 text-gray-600 text-sm leading-normal">
@@ -109,7 +118,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
             </thead>
             <tbody className="text-gray-600 text-sm font-light">
               {curTableRows.length === 0 && (
-                <tr className="border-b border-gray-200 hover:bg-gray-100">
+                <tr className="border-b border-gray-100 hover:bg-gray-200">
                   <td colSpan={thead.length}>
                     No Data matching any filters...
                   </td>

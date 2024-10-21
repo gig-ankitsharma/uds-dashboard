@@ -10,9 +10,6 @@
           top: 0;
           left: 0;
           right: 0;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
 
           /* only for visualizing */
           padding: 1em;

@@ -114,26 +114,30 @@ export function Select({
   return (
     <section
       ref={selectElemRef}
-      className="relative px-4 py-2 border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-      onClick={(e) => setShowOptions(true)}
+      className="relative w-full py-2 border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+      onClick={() => setShowOptions(true)}
     >
-      <ul className="flex items-center">
-        <li>
+      <ul className="flex items-center justify-between">
+        <li className="w-4/5">
           {isMulti && isMulti.enable && (
             <ul className="flex">
-              <li className="px-4">{selectedOptions[0].value}</li>
+              <li className="px-4 text-sm truncate">
+                {selectedOptions[0].value}
+              </li>
               {selectedOptions.length > 1 && (
-                <li className="px-4 bg-slate-500 rounded-lg text-white">
-                  +{selectedOptions.length} more
+                <li className="px-4 text-sm bg-slate-500 rounded-lg text-white whitespace-nowrap">
+                  +{selectedOptions.length - 1} more
                 </li>
               )}
             </ul>
           )}
           {!isMulti && (
-            <label className="px-4">{selectedOptions[0].value}</label>
+            <label className="px-4 text-sm truncate">
+              {selectedOptions[0].value}
+            </label>
           )}
         </li>
-        <li>
+        <li className="w-1/5">
           <ul className="flex items-center">
             {selectedOptions[0].key && (
               <li>
@@ -158,7 +162,7 @@ export function Select({
       </ul>
       {showOptions && (
         <ul
-          className="z-50 origin-top-right absolute border border-gray-300 right-0 mt-2 w-56 shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
+          className="w-full z-50 origin-top-right absolute border border-gray-300 right-0 mt-2 shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
           onClick={preOnSelect}
         >
           {dropdownOptions.map((o) => (
