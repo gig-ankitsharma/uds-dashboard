@@ -118,7 +118,7 @@ export function Select({
       onClick={() => setShowOptions(true)}
     >
       <ul className="flex items-center justify-between">
-        <li className="w-4/5">
+        <li className="w-3/4">
           {isMulti && isMulti.enable && (
             <ul className="flex">
               <li className="px-4 text-sm truncate">
@@ -137,8 +137,8 @@ export function Select({
             </label>
           )}
         </li>
-        <li className="w-1/5">
-          <ul className="flex items-center">
+        <li className="w-1/4">
+          <ul className="flex items-center justify-end">
             {selectedOptions[0].key && (
               <li>
                 <button
@@ -153,7 +153,7 @@ export function Select({
                 </button>
               </li>
             )}
-            <li>
+            <li className="pr-2">
               {showOptions && <ArrowDropUp />}
               {!showOptions && <ArrowDropDown />}
             </li>

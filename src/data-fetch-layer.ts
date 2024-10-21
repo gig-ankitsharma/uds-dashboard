@@ -23,7 +23,10 @@ interface RAW_TABULAR_DATA_TYPE {
 }
 
 export interface TABLE_DATA_TYPE {
-  thead?: string[];
+  thead?: {
+    key: string;
+    mappedKey?: string;
+  }[];
   tbody?: {
     [key: string]: string;
   }[];
@@ -71,7 +74,10 @@ const tabularDataTransformer = (
   res: RAW_TABULAR_DATA_TYPE,
 ): TABLE_DATA_TYPE => {
   if (res.data.length > 0) {
-    const thead = Object.keys(res.data[0]);
+    const thead = Object.keys(res.data[0]).map((k) => ({
+      key: k,
+      mappedKey: "",
+    }));
     const tbody = res.data;
 
     return {
@@ -119,7 +125,9 @@ function globalResponseDataMapper(
           if (color) curData.color = color;
           else curData.color = getColor();
 
-          if (value) curData.label = value;
+          if (value) {
+            curData.mappedLabel = value;
+          }
         }
         // no mapping then directly add a default color
         else {
@@ -149,9 +157,12 @@ function globalResponseDataMapper(
       }
     }
 
-    if ("tbody" in normalizedData && normalizedData.tbody) {
-      for (const curData of normalizedData.tbody) {
-        // TODO: do the mapping
+    if ("thead" in normalizedData && normalizedData.thead) {
+      for (const curThead of normalizedData.thead) {
+        const mappingData = mappings[curThead.key];
+        if (mappingData && mappingData.value) {
+          curThead.mappedKey = mappingData.value;
+        }
       }
     }
   }

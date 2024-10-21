@@ -143,7 +143,9 @@ export function DonutChart({ label, data }: DonutChartType) {
                       style={{ background: s.color }}
                     ></section>
                   </li>
-                  <li className="text-base text-gray-400">{s.label}</li>
+                  <li className="whitespace-nowrap text-base text-gray-400">
+                    {s.mappedLabel || s.label}
+                  </li>
                   <li className="text-xl font-bold">{s.value}</li>
                 </ul>
               ))}

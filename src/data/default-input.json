@@ -247,7 +247,20 @@
       {
         "type": "basic-table",
         "title": "Error Details per lapp",
-        "mappings": [],
+        "mappings": [
+          {
+            "key": "ErrorReason",
+            "value": "Error Reason"
+          },
+          {
+            "key": "FunctionName",
+            "value": "Function Name"
+          },
+          {
+            "key": "value",
+            "value": "Error Count"
+          }
+        ],
         "aggr": {},
         "filters": {
           "name": "r7",

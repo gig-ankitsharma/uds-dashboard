@@ -23,9 +23,10 @@ enum InputDateType {
 }
 
 // /** ignore few config inputs
+// defaultConfig.splice(0, 4);
 defaultConfig.splice(1, 1);
 defaultConfig.splice(2, 1);
-// defaultConfig[0].cols?.splice(1, 1000);
+// defaultConfig[0].cols?.splice(0, 1);
 // */
 
 // a dummy application which shows some dashboard with

@@ -68,10 +68,10 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
           {thead.map((th) => (
             <td
               className="py-3 px-6 text-left column-name-wrapper"
-              key={tb[th]}
-              title={tb[th]}
+              key={tb[th.key]}
+              title={tb[th.key]}
             >
-              <span className="whitespace-nowrap truncate">{tb[th]}</span>
+              <span className="whitespace-nowrap truncate">{tb[th.key]}</span>
             </td>
           ))}
         </tr>
@@ -110,8 +110,8 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
             <thead className="sticky top-0 z-10">
               <tr className="bg-gray-100 text-gray-600 text-sm leading-normal">
                 {thead.map((th) => (
-                  <th className="py-3 px-4 text-left" key={th}>
-                    {th}
+                  <th className="py-3 px-4 text-left" key={th.key}>
+                    {th.mappedKey || th.key}
                   </th>
                 ))}
               </tr>
