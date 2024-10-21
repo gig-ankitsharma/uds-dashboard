@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
 
-import "./donut.css";
-
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 
 interface DonutChartType {
@@ -111,7 +109,7 @@ export function DonutChart({ label, data }: DonutChartType) {
   }
 
   return (
-    <section className="chart-wrapper">
+    <section className="chart-wrapper py-8">
       <ul className="flex items-center">
         <li>
           <section className="chart relative">

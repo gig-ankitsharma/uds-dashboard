@@ -71,6 +71,7 @@ export interface STAT_COL_MAPPING_DETAILS_TYPE extends MAPPING_DETAILS_TYPE {
   icon: string;
 }
 
+// this is a global type for the library master input data
 export interface MASTER_INPUT_BASIC_ROW_TYPE {
   type: string;
   minHeight: string; // in pixels (min screen height is 800px for the application)

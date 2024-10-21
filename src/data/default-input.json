@@ -256,11 +256,11 @@
         "options": {
           "filter": {
             "enable": true,
-            "attr": "Error Type"
+            "attr": "ErrorReason"
           },
           "search": {
             "enable": true,
-            "attr": "Lapp Name"
+            "attr": "FunctionName"
           }
         }
       }

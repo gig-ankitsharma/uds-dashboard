@@ -220,7 +220,7 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
     );
   } else {
     return (
-      <section className="bars-chart">
+      <section className="chart-wrapper">
         <p>Invalid Bar chart configuration</p>
       </section>
     );

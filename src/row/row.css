@@ -6,7 +6,7 @@
     }
   }
 
-  @media (max-width: 1024px) {
+  @media (max-width: var(--small-device-width)) {
     /* TODO implement css for smaller screens if any */
     /* flex-direction: column; */
   }

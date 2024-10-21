@@ -158,14 +158,15 @@ export function Select({
       </ul>
       {showOptions && (
         <ul
-          className="origin-top-right absolute border border-gray-300 right-0 mt-2 w-56 shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
+          className="z-50 origin-top-right absolute border border-gray-300 right-0 mt-2 w-56 shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
           onClick={preOnSelect}
         >
           {dropdownOptions.map((o) => (
             <li
-              className={`${initialFilterOptionKey === o.key ? "selected" : ""} text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100`}
+              className={`${initialFilterOptionKey === o.key ? "selected" : ""} text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 truncate`}
               key={o.key}
               data-key={o.key}
+              title={o.value}
             >
               {o.value}
             </li>
