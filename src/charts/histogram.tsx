@@ -1,12 +1,14 @@
 import ReactApexChart from "react-apexcharts";
+import { CSSProperties } from "react";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 
-interface HistogramChartType {
+interface HISTOGRAM_CHART_TYPE {
+  style: CSSProperties;
   data: CHART_DATA_TYPE;
 }
 
-export function HistogramChart({ data }: HistogramChartType) {
+export function HistogramChart({ data }: HISTOGRAM_CHART_TYPE) {
   const options: ApexCharts.ApexOptions = {
     chart: {
       type: "area",

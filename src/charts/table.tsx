@@ -78,7 +78,11 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
       ));
 
     return (
-      <section key={id} style={style} className="chart-wrapper">
+      <section
+        key={id}
+        style={style}
+        className="basic-table chart-wrapper flex flex-col"
+      >
         {options && (
           <section className="options">
             <ul className="flex justify-between py-3">
@@ -105,7 +109,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
             </ul>
           </section>
         )}
-        <section className="chart table-chart overflow-x-auto border border-gray-100">
+        <section className="chart table-chart flex-grow overflow-x-auto border border-gray-100">
           <table className="min-w-full bg-white table-auto">
             <thead className="sticky top-0 z-10">
               <tr className="bg-gray-100 text-gray-600 text-sm leading-normal">

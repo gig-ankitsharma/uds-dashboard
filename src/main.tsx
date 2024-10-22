@@ -1,21 +1,16 @@
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
+import axios from "axios";
 
 import "./main.css";
-
-// TODO: restore the strict mode
-// disabled due to 2 times rendering issue
-// createRoot(document.getElementById('root')!).render(
-//   <StrictMode>
-//     <App />
-//   </StrictMode>,
-// )
 
 // import/use/create default data of the dasboard
 import defaultConfig from "./data/default-input.json";
 
 // import the unified dashboard library and type in your applicaiton
 import { LSQ_DASHBOARD_LIB, MASTER_INPUT_BASIC_ROW_TYPE } from "./";
+import { useInit } from "./hooks/useInit";
+import { TABLE_DATA_TYPE } from "./data-fetch-layer";
 
 enum InputDateType {
   START = "start",
@@ -32,6 +27,27 @@ defaultConfig.splice(2, 1);
 // a dummy application which shows some dashboard with
 // a date range
 function App() {
+  const mapRowErrDetailsPerLapp = (data: TABLE_DATA_TYPE) => {
+    let config = {
+      method: "get",
+      url: "https://localhost:5002/api/DeveloperApp/RetrieveById?id=da_35361_4d0333ac_1",
+      headers: {
+        Authorization: import.meta.env.VITE_LAPP_API_KEY,
+      },
+    };
+
+    axios
+      .request(config)
+      .then((response) => {
+        const { data } = response;
+      })
+      .catch(console.error);
+  };
+
+  useInit(() => {
+    // mapRowErrDetailsPerLapp();
+  });
+
   const [config, setConfig] = useState(
     defaultConfig as MASTER_INPUT_BASIC_ROW_TYPE[],
   );
@@ -105,6 +121,12 @@ function App() {
   );
 }
 
-export default App;
-
 createRoot(document.getElementById("root")!).render(<App />);
+
+// TODO: restore the strict mode
+// disabled due to 2 times rendering issue
+// createRoot(document.getElementById('root')!).render(
+//   <StrictMode>
+//     <App />
+//   </StrictMode>,
+// )

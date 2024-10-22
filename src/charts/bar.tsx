@@ -1,10 +1,13 @@
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
-import { useEffect, useState } from "react";
+import { CSSProperties, useEffect, useState } from "react";
+
+import "./bar.css";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 
 interface BAR_CHART_PROP_TYPE {
+  style: CSSProperties;
   data: CHART_DATA_TYPE;
 }
 
@@ -19,7 +22,7 @@ interface BAR_CHART_DATA_TYPE {
   }[];
 }
 
-// type gaurd for the BAR_CHART_DATA_TYPE
+// type guard for the BAR_CHART_DATA_TYPE
 function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
   if (typeof data !== "object" || data === null) return false;
 
@@ -49,7 +52,7 @@ function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
   return true;
 }
 
-export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
+export function BarChart({ data, style }: BAR_CHART_PROP_TYPE) {
   if (isBarChartDataType(data)) {
     const valueLabelSet = new Set<string>();
     const xAxisLabelSet = new Set<string>();
@@ -201,17 +204,18 @@ export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
     };
 
     return (
-      <section className="chart-wrapper">
-        <ul>
-          <li className="chart">
-            {" "}
-            <ReactApexChart
-              options={options}
-              series={chartSeriesData}
-              type="bar"
-              height={"100%"}
-              width={"100%"}
-            />
+      <section className="basic-bar chart-wrapper py-8">
+        <ul className="flex items-center">
+          <li className="flex-grow">
+            <section className="chart">
+              <ReactApexChart
+                options={options}
+                series={chartSeriesData}
+                type="bar"
+                height={"100%"}
+                width={"100%"}
+              />
+            </section>
           </li>
         </ul>
 

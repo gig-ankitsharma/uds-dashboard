@@ -1,8 +1,17 @@
 .row {
+  --col-title-height: 36px;
   margin: 25px 0;
   .col {
-    .icon-wrapper {
-      background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
+    height: 500px;
+    ul {
+      li {
+        .icon-wrapper {
+          background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
+        }
+      }
+    }
+    .chart-wrapper {
+      height: calc(100% - var(--col-title-height));
     }
   }
 

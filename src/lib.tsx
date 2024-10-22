@@ -21,6 +21,10 @@ export type DashboardCreaterAppType = RowType[];
 export function LSQ_DASHBOARD_LIB({
   config,
   token,
+  env,
+  region,
+  url,
+  notifyTokenExpired,
 }: {
   config: MASTER_INPUT_BASIC_ROW_TYPE[];
   token: string;

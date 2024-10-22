@@ -20,3 +20,13 @@ npm run dev
 ```
 
 open http://localhost:5173/
+
+# local development
+
+## LAPP UI
+
+use the .env file for the lapp autorization
+
+```
+VITE_LAPP_API_KEY=64CdPWTP2uh8Eu52...uZnnVwr1sO71wHPY=
+```

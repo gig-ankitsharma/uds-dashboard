@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { CSSProperties, useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
 
+import "./donut.css";
+
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 
-interface DonutChartType {
+interface DONUT_CHART_TYPE {
+  style: CSSProperties;
   label: string;
   data: CHART_DATA_TYPE;
 }
@@ -13,7 +16,7 @@ interface DONUT_CHART_DATA_TYPE {
   series: { [key: string]: string | number }[];
 }
 
-export function DonutChart({ label, data }: DonutChartType) {
+export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
   const normalizedData = data as DONUT_CHART_DATA_TYPE;
 
   const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
@@ -109,8 +112,8 @@ export function DonutChart({ label, data }: DonutChartType) {
   }
 
   return (
-    <section className="chart-wrapper py-8">
-      <ul className="flex items-center">
+    <section className="basic-donut chart-wrapper py-8 flex items-center">
+      <ul className="flex items-center flex-grow">
         <li>
           <section className="chart relative">
             <ReactApexChart

@@ -2,11 +2,10 @@
   min-width: 300px;
 
   /* 
-   * Fix the auto height to enable scrolling for the statistics card
+   * TODO: Fix the auto height to enable scrolling for the statistics card
    * based on the other column's height
    */
   overflow-y: auto;
-  height: 400px;
   .stat-card {
     &:first-child,
     &:last-child {

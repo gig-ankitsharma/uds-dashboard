@@ -25,3 +25,5 @@ dist-ssr
 
 # misc
 package-lock.json
+.env
+.env.*

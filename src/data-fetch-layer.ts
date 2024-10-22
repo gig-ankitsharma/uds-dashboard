@@ -115,7 +115,7 @@ function globalResponseDataMapper(
     return color;
   }
 
-  function dfsMapApiRes(curData: CHART_DATA_VALUE_TYPE) {
+  function dfsMapNestedChartData(curData: CHART_DATA_VALUE_TYPE) {
     for (const key in curData) {
       if (typeof curData[key] === "string") {
         if (mappings[curData[key]]) {
@@ -136,8 +136,19 @@ function globalResponseDataMapper(
       } else {
         if (Array.isArray(curData[key])) {
           for (const curSubData of curData[key]) {
-            dfsMapApiRes(curSubData);
+            dfsMapNestedChartData(curSubData);
           }
+        }
+      }
+    }
+  }
+
+  function mapTableResData(curData: TABLE_DATA_TYPE) {
+    if (curData.thead) {
+      for (const curThead of curData.thead) {
+        const mappingData = mappings[curThead.key];
+        if (mappingData && mappingData.value) {
+          curThead.mappedKey = mappingData.value;
         }
       }
     }
@@ -151,19 +162,14 @@ function globalResponseDataMapper(
   }
 
   if (mappings) {
-    if ("series" in data) {
-      for (const curData of data.series) {
-        dfsMapApiRes(curData);
+    if ("series" in normalizedData) {
+      for (const curData of normalizedData.series) {
+        dfsMapNestedChartData(curData);
       }
     }
 
-    if ("thead" in normalizedData && normalizedData.thead) {
-      for (const curThead of normalizedData.thead) {
-        const mappingData = mappings[curThead.key];
-        if (mappingData && mappingData.value) {
-          curThead.mappedKey = mappingData.value;
-        }
-      }
+    if ("thead" in normalizedData) {
+      mapTableResData(normalizedData);
     }
   }
 

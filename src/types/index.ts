@@ -51,10 +51,6 @@ interface CHART_COL extends PLAIN_CHART_DETAILS {
   icon: string;
 }
 
-interface STAT_COL extends PLAIN_CHART_DETAILS {
-  mappings: STAT_COL_MAPPING_DETAILS_TYPE[];
-}
-
 interface TAB_DETAILS extends PLAIN_CHART_DETAILS {
   value: string;
   isActive?: boolean;
@@ -69,6 +65,9 @@ interface TAB_COL {
 
 export interface STAT_COL_MAPPING_DETAILS_TYPE extends MAPPING_DETAILS_TYPE {
   icon: string;
+}
+interface STAT_COL extends PLAIN_CHART_DETAILS {
+  mappings: STAT_COL_MAPPING_DETAILS_TYPE[];
 }
 
 // this is a global type for the library master input data

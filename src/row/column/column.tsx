@@ -80,19 +80,17 @@ function RenderCharts({
       return (
         <>
           {type === CHART_TYPE.BASIC_BARS && (
-            <section key={id} style={style} className="basic-bars">
-              <BarChart data={data} />
-            </section>
+            <BarChart data={data} style={style} />
           )}
           {type === CHART_TYPE.BASIC_HISTOGRAM && (
-            <section key={id} style={style} className="basic-histogram">
-              <HistogramChart data={data} />
-            </section>
+            <HistogramChart data={data} style={style} />
           )}
           {type === CHART_TYPE.BASIC_DONUT && (
-            <section key={id} style={style} className="basic-donut">
-              <DonutChart label={options?.label ?? ""} data={data} />
-            </section>
+            <DonutChart
+              label={options?.label ?? ""}
+              data={data}
+              style={style}
+            />
           )}
         </>
       );
@@ -218,9 +216,7 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         </li>
         <li>{title}</li>
       </ul>
-      <section className="chart-section">
-        <RenderCharts id={id} childId={keyIndex} isTab={false} input={input} />
-      </section>
+      <RenderCharts id={id} childId={keyIndex} isTab={false} input={input} />
     </section>
   );
 }
