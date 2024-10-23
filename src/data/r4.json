@@ -1,6 +1,6 @@
 [
   {
-    "series": [
+    "data": [
       {
         "label": "Success",
         "value": 2072
@@ -52,7 +52,7 @@
     ]
   },
   {
-    "series": [
+    "data": [
       {
         "label": "Success",
         "value": 2072

@@ -1,7 +1,7 @@
 {
   "tabs": [
     {
-      "series": [
+      "data": [
         {
           "name": "series1",
           "data": [109, 100]
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "series": [
+      "data": [
         {
           "name": "series1",
           "data": [31, 40, 28, 51, 42, 109, 100, 28, 51]
@@ -25,7 +25,7 @@
       ]
     },
     {
-      "series": [
+      "data": [
         {
           "name": "series1",
           "data": [31, 40, 42, 109, 100]

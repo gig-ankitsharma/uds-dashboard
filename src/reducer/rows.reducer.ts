@@ -1,4 +1,4 @@
-import { CHART_DATA_TYPE, TABLE_DATA_TYPE } from "../data-fetch-layer";
+import { CHART_DATA_TYPE } from "../data-fetch-layer";
 import { DashboardCreaterAppType } from "../lib";
 import { STAT_ROW_DATA_TYPE } from "../row/stat-column/stat-column";
 
@@ -13,7 +13,7 @@ export interface ROWS_REDUCER_ACTIONS_DATA_TYPE {
   parentId: number;
   childId: number;
   tabId?: number;
-  data: CHART_DATA_TYPE | STAT_ROW_DATA_TYPE | TABLE_DATA_TYPE;
+  data: CHART_DATA_TYPE | STAT_ROW_DATA_TYPE;
 }
 
 export function rowsReducer(
@@ -47,7 +47,7 @@ export function rowsReducer(
       if ("cols" in curRow) {
         const curCol = curRow.cols[childId];
         if ("data" in curCol) {
-          if ("series" in data || "thead" in data) {
+          if ("data" in data) {
             curCol.data = data;
           }
         }
@@ -64,7 +64,7 @@ export function rowsReducer(
       if ("cols" in curRow) {
         const curCol = curRow.cols[childId];
         if ("tabs" in curCol && typeof tabId === "number") {
-          if ("series" in data || "thead" in data) {
+          if ("data" in data) {
             curCol.tabs[tabId].data = data;
           }
         }

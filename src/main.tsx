@@ -10,7 +10,6 @@ import defaultConfig from "./data/default-input.json";
 // import the unified dashboard library and type in your applicaiton
 import { LSQ_DASHBOARD_LIB, MASTER_INPUT_BASIC_ROW_TYPE } from "./";
 import { useInit } from "./hooks/useInit";
-import { TABLE_DATA_TYPE } from "./data-fetch-layer";
 
 enum InputDateType {
   START = "start",
@@ -19,6 +18,7 @@ enum InputDateType {
 
 // /** ignore few config inputs
 // defaultConfig.splice(0, 4);
+// defaultConfig.splice(0, 2);
 defaultConfig.splice(1, 1);
 defaultConfig.splice(2, 1);
 // defaultConfig[0].cols?.splice(0, 1);
@@ -27,7 +27,7 @@ defaultConfig.splice(2, 1);
 // a dummy application which shows some dashboard with
 // a date range
 function App() {
-  const mapRowErrDetailsPerLapp = (data: TABLE_DATA_TYPE) => {
+  const mapRowErrDetailsPerLapp = (data: any) => {
     let config = {
       method: "get",
       url: "https://localhost:5002/api/DeveloperApp/RetrieveById?id=da_35361_4d0333ac_1",
@@ -45,7 +45,7 @@ function App() {
   };
 
   useInit(() => {
-    // mapRowErrDetailsPerLapp();
+    mapRowErrDetailsPerLapp({});
   });
 
   const [config, setConfig] = useState(

@@ -2,14 +2,30 @@ import { CSSProperties, useState } from "react";
 
 import "./table.css";
 
-import { TABLE_DATA_TYPE } from "../data-fetch-layer";
-import { CHART_OPTIONS_TYPE } from "../types";
+import {
+  CHART_OPTIONS_TYPE,
+  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
+  LABEL_MAPPING_TYPE,
+  TRANSFORMED_TABLE_DATA_TYPE,
+} from "../types";
 import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
 import { useInit } from "../hooks/useInit";
+import { CHART_DATA_TYPE } from "../data-fetch-layer";
+
+interface TABLE_DATA_TYPE {
+  thead?: {
+    key: string;
+    mappedKey?: string;
+  }[];
+  tbody?: {
+    [key: string]: string; // should support react element here
+  }[];
+}
 
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
-  data: TABLE_DATA_TYPE;
+  data: CHART_DATA_TYPE;
+  mappings?: LABEL_MAPPING_TYPE | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
 }
 
 interface TABLE_CHART_TYPE {
@@ -23,33 +39,104 @@ interface FILTER_INPUTS_TYPE {
   value: string;
 }
 
+const DEFAULT_TABLE_DATA_STATE = {
+  tbody: [],
+  thead: [],
+};
+const tabularDataTransformer = (
+  res: CHART_DATA_TYPE,
+): TRANSFORMED_TABLE_DATA_TYPE => {
+  if (res.data.length > 0) {
+    const thead = Object.keys(res.data[0]).map((k) => ({
+      key: k,
+      mappedKey: "",
+    }));
+    const tbody = res.data.map((d) => {
+      const curTableRowData: Record<
+        string,
+        { originalVal: string; transformedVal: string }
+      > = {};
+      for (const k in d) {
+        curTableRowData[k] = {
+          originalVal: d[k] as string,
+          transformedVal: "",
+        };
+      }
+
+      return curTableRowData;
+    });
+
+    return {
+      tbody,
+      thead,
+    };
+  } else {
+    return DEFAULT_TABLE_DATA_STATE;
+  }
+};
+
 export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
-  const {
-    options,
-    data: { thead, tbody },
-  } = input;
+  const { options, data, mappings } = input;
 
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilterOption, setSelectedFilterOption] = useState("");
   const [filterInputs, setFilterInputs] = useState<FILTER_INPUTS_TYPE[]>([]);
 
-  useInit(() => {
-    if (options?.filter?.enable && thead && tbody) {
-      const filterMenuOptions = new Set<string>();
-      for (const curTableRowData of tbody) {
-        filterMenuOptions.add(curTableRowData[options.filter.attr]);
+  const [normalizedTableData, setNormalizedTableData] =
+    useState<TRANSFORMED_TABLE_DATA_TYPE>(DEFAULT_TABLE_DATA_STATE);
+
+  useInit(async () => {
+    const curTransformedTableData = tabularDataTransformer(data);
+
+    if (curTransformedTableData.thead && curTransformedTableData.tbody) {
+      if (options?.filter?.enable) {
+        const filterMenuOptions = new Set<string>();
+        for (const curTableRowData of curTransformedTableData.tbody) {
+          filterMenuOptions.add(
+            curTableRowData[options.filter.attr].originalVal,
+          );
+        }
+
+        const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
+        filterMenuOptions.forEach((v) =>
+          currentFilterInputs.push({ key: v, value: v }),
+        );
+
+        setFilterInputs(currentFilterInputs);
       }
 
-      const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
-      filterMenuOptions.forEach((v) =>
-        currentFilterInputs.push({ key: v, value: v }),
-      );
+      if (mappings) {
+        // check if its a dynamic mapper function
+        if (typeof mappings === "function") {
+          // create a type guard to check if the function is of
+          // promise type or not
+          const mappedTableData = await mappings();
 
-      setFilterInputs(currentFilterInputs);
+          if (mappedTableData.tbody && mappedTableData.thead) {
+            curTransformedTableData.tbody = mappedTableData.tbody;
+            curTransformedTableData.thead = mappedTableData.thead;
+          }
+        }
+        // its a static mapping
+        else {
+          for (const curThead of curTransformedTableData.thead) {
+            const mappingData = mappings[curThead.key];
+            if (mappingData && mappingData.value) {
+              curThead.mappedKey = mappingData.value;
+            }
+          }
+        }
+      }
+
+      setNormalizedTableData({ ...curTransformedTableData });
     }
   });
 
-  if (thead && tbody) {
+  if (
+    normalizedTableData.thead.length > 0 &&
+    normalizedTableData.tbody.length > 0
+  ) {
+    const { tbody, thead } = normalizedTableData;
     const curTableRows = tbody
       .filter((curTbody) => {
         if (!options) return true;
@@ -57,23 +144,27 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
         if (!selectedFilterOption) return true;
 
         return (
-          curTbody[options.search.attr]
+          curTbody[options.search.attr].originalVal
             .toLowerCase()
             .indexOf(searchInput.toLowerCase()) > -1 &&
-          curTbody[options.filter.attr] === selectedFilterOption
+          curTbody[options.filter.attr].originalVal === selectedFilterOption
         );
       })
       .map((tb, i) => (
         <tr className="border-b border-gray-100 hover:bg-gray-50" key={i}>
-          {thead.map((th) => (
-            <td
-              className="py-3 px-6 text-left column-name-wrapper"
-              key={tb[th.key]}
-              title={tb[th.key]}
-            >
-              <span className="whitespace-nowrap truncate">{tb[th.key]}</span>
-            </td>
-          ))}
+          {thead.map((th) => {
+            return (
+              <td
+                className="py-3 px-6 text-left column-name-wrapper"
+                key={tb[th.key].originalVal}
+                title={tb[th.key].originalVal}
+              >
+                <span className="whitespace-nowrap truncate">
+                  {tb[th.key].transformedVal || tb[th.key].originalVal}
+                </span>
+              </td>
+            );
+          })}
         </tr>
       ));
 

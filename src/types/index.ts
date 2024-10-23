@@ -1,3 +1,5 @@
+import { ReactElement } from "react";
+
 export enum CHART_TYPE {
   STAT_CARD = "stat-card",
   BASIC_DONUT = "basic-donut",
@@ -19,7 +21,7 @@ export type LABEL_MAPPING_TYPE = {
 export interface API_DATA_TYPE {
   url: string;
   payload: any;
-  mappings: LABEL_MAPPING_TYPE;
+  mappings?: LABEL_MAPPING_TYPE;
 }
 
 // CHART_OPTIONS_TYPE is used in /src/row/column/column.tsx
@@ -37,9 +39,26 @@ export interface CHART_OPTIONS_TYPE {
   };
 }
 
+export interface TRANSFORMED_TABLE_DATA_TYPE {
+  thead: {
+    key: string;
+    mappedKey?: string;
+  }[];
+  tbody: {
+    [key: string]: {
+      originalVal: string;
+      transformedVal: string | ReactElement;
+    };
+  }[];
+}
+
+export type DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = () =>
+  | Promise<TRANSFORMED_TABLE_DATA_TYPE>
+  | TRANSFORMED_TABLE_DATA_TYPE;
+
 interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
-  mappings: MAPPING_DETAILS_TYPE[];
+  mappings: MAPPING_DETAILS_TYPE[] | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
   aggr: any;
   filters: any;
   span?: string;

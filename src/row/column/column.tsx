@@ -1,11 +1,7 @@
 import { CSSProperties } from "react";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
-import {
-  apiHandler,
-  CHART_DATA_TYPE,
-  TABLE_DATA_TYPE,
-} from "../../data-fetch-layer";
+import { apiHandler, CHART_DATA_TYPE } from "../../data-fetch-layer";
 import { useRowsStore } from "../../reducer/rows.store";
 import { useInit } from "../../hooks/useInit";
 import { ROWS_REDUCER_ACTIONS } from "../../reducer/rows.reducer";
@@ -17,7 +13,7 @@ export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
   value: string;
   isActive: boolean;
   type: CHART_TYPE;
-  data: CHART_DATA_TYPE | TABLE_DATA_TYPE | null;
+  data: CHART_DATA_TYPE | null;
   api: API_DATA_TYPE;
 }
 
@@ -30,7 +26,7 @@ export interface TAB_COL {
 
 interface INPUT_CHART_DATA_DETAILS_TYPE extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
-  data: CHART_DATA_TYPE | TABLE_DATA_TYPE | null;
+  data: CHART_DATA_TYPE | null;
   api: API_DATA_TYPE;
 }
 
@@ -76,27 +72,30 @@ function RenderCharts({
   });
 
   if (data) {
-    if ("series" in data) {
-      return (
-        <>
-          {type === CHART_TYPE.BASIC_BARS && (
-            <BarChart data={data} style={style} />
-          )}
-          {type === CHART_TYPE.BASIC_HISTOGRAM && (
-            <HistogramChart data={data} style={style} />
-          )}
-          {type === CHART_TYPE.BASIC_DONUT && (
-            <DonutChart
-              label={options?.label ?? ""}
-              data={data}
-              style={style}
-            />
-          )}
-        </>
-      );
-    } else if ("thead" in data && "tbody" in data) {
-      return <TableChart id={id} style={style} input={{ data, options }} />;
-    }
+    return (
+      <>
+        {type === CHART_TYPE.BASIC_BARS && (
+          <BarChart style={style} input={{ data, mappings: api.mappings }} />
+        )}
+        {type === CHART_TYPE.BASIC_HISTOGRAM && (
+          <HistogramChart data={data} style={style} />
+        )}
+        {type === CHART_TYPE.BASIC_DONUT && (
+          <DonutChart
+            label={options?.label ?? ""}
+            style={style}
+            input={{ mappings: api.mappings, data }}
+          />
+        )}
+        {type === CHART_TYPE.BASIC_TABLE && (
+          <TableChart
+            id={id}
+            style={style}
+            input={{ data, options, mappings: api.mappings }}
+          />
+        )}
+      </>
+    );
   }
 
   return (

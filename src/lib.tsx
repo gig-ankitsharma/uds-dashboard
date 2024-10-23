@@ -64,13 +64,26 @@ export function LSQ_DASHBOARD_LIB({
               api: {
                 url: "",
                 payload: { ...tab.filters, isTab: true },
-                mappings: arrayToObject(tab.mappings, (item) => item.key),
               },
             };
 
-            curTabData.api.mappings = initializeColorsForMapping<
-              ReturnType<() => typeof curTabData.api.mappings>
-            >(curTabData.api.mappings);
+            if (tab.mappings) {
+              if (typeof tab.mappings === "function") {
+              } else {
+                curTabData.api.mappings = arrayToObject(
+                  tab.mappings,
+                  (item) => item.key,
+                );
+              }
+
+              if (curTabData.api.mappings) {
+                const curMappings = curTabData.api.mappings;
+
+                curTabData.api.mappings = initializeColorsForMapping<
+                  ReturnType<() => typeof curMappings>
+                >(curTabData.api.mappings);
+              }
+            }
 
             if (tab.options) {
               curTabData.options = tab.options;
@@ -93,14 +106,27 @@ export function LSQ_DASHBOARD_LIB({
               api: {
                 url: "",
                 payload: col.filters,
-                mappings: arrayToObject(col.mappings, (item) => item.key),
               },
               span: col.span,
             };
 
-            colData.api.mappings = initializeColorsForMapping<
-              ReturnType<() => typeof colData.api.mappings>
-            >(colData.api.mappings);
+            if (col.mappings) {
+              if (typeof col.mappings === "function") {
+              } else {
+                colData.api.mappings = arrayToObject(
+                  col.mappings,
+                  (item) => item.key,
+                );
+              }
+
+              if (colData.api.mappings) {
+                const curMappings = colData.api.mappings;
+
+                colData.api.mappings = initializeColorsForMapping<
+                  ReturnType<() => typeof curMappings>
+                >(colData.api.mappings);
+              }
+            }
 
             if (col.options) {
               colData.options = col.options;

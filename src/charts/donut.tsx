@@ -5,23 +5,34 @@ import { createPortal } from "react-dom";
 import "./donut.css";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
+import { globalResponseDataMapper } from ".";
+import { CHART_OPTIONS_TYPE, LABEL_MAPPING_TYPE } from "../types";
+
+interface DONUT_INPUT_TYPE extends CHART_OPTIONS_TYPE {
+  data: CHART_DATA_TYPE;
+  mappings?: LABEL_MAPPING_TYPE;
+}
 
 interface DONUT_CHART_TYPE {
   style: CSSProperties;
   label: string;
-  data: CHART_DATA_TYPE;
+  input: DONUT_INPUT_TYPE;
 }
 
 interface DONUT_CHART_DATA_TYPE {
-  series: { [key: string]: string | number }[];
+  data: { [key: string]: string | number }[];
 }
 
-export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
-  const normalizedData = data as DONUT_CHART_DATA_TYPE;
+export function DonutChart({ label, input }: DONUT_CHART_TYPE) {
+  const { mappings, data, options } = input;
+  const normalizedData = globalResponseDataMapper(
+    data,
+    mappings,
+  ) as DONUT_CHART_DATA_TYPE;
 
   const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
   const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
-  const options: ApexCharts.ApexOptions = {
+  const chartConfigs: ApexCharts.ApexOptions = {
     chart: {
       type: "donut",
       events: {
@@ -61,9 +72,10 @@ export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
       },
     },
     colors: [
+      // TODO: bug donut color changes when hovered over the donut
       // @ts-ignore
       function ({ value, seriesIndex, w }) {
-        return normalizedData.series[seriesIndex].color;
+        return normalizedData.data[seriesIndex].color;
       },
     ],
   };
@@ -90,10 +102,10 @@ export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
       <section className="custom-donut-tooltip">
         <ul>
           <li>
-            <b>{normalizedData.series[showTooltip.seriesIndex].label}</b>
+            <b>{normalizedData.data[showTooltip.seriesIndex].label}</b>
           </li>
           <li>
-            <b>{normalizedData.series[showTooltip.seriesIndex].value}</b>
+            <b>{normalizedData.data[showTooltip.seriesIndex].value}</b>
           </li>
         </ul>
       </section>,
@@ -103,7 +115,7 @@ export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
 
   let chartLabelText = "";
   if (label) {
-    let sum = normalizedData.series.reduce(
+    let sum = normalizedData.data.reduce(
       (acc, cur) =>
         (typeof cur.value === "number" ? cur.value : parseInt(cur.value)) + acc,
       0,
@@ -117,8 +129,8 @@ export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
         <li>
           <section className="chart relative">
             <ReactApexChart
-              options={options}
-              series={normalizedData.series.map((d) =>
+              options={chartConfigs}
+              series={normalizedData.data.map((d) =>
                 typeof d.value === "string" ? parseInt(d.value) : d.value,
               )}
               type="donut"
@@ -138,7 +150,7 @@ export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
         <li className="chart-details-section flex-grow">
           <ul>
             <li className="grid gap-4">
-              {normalizedData.series.map((s) => (
+              {normalizedData.data.map((s) => (
                 <ul className="legend flex-shrink p-4" key={s.label}>
                   <li>
                     <section

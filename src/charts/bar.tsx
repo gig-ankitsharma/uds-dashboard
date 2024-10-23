@@ -5,14 +5,22 @@ import { CSSProperties, useEffect, useState } from "react";
 import "./bar.css";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
+import { globalResponseDataMapper } from ".";
+import { CHART_OPTIONS_TYPE, LABEL_MAPPING_TYPE } from "../types";
+import { useInit } from "../hooks/useInit";
+
+interface BAR_INPUT_TYPE extends CHART_OPTIONS_TYPE {
+  data: CHART_DATA_TYPE;
+  mappings?: LABEL_MAPPING_TYPE;
+}
 
 interface BAR_CHART_PROP_TYPE {
   style: CSSProperties;
-  data: CHART_DATA_TYPE;
+  input: BAR_INPUT_TYPE;
 }
 
 interface BAR_CHART_DATA_TYPE {
-  series: {
+  data: {
     label: string;
     value: {
       label: string;
@@ -26,8 +34,8 @@ interface BAR_CHART_DATA_TYPE {
 function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
   if (typeof data !== "object" || data === null) return false;
 
-  if ("series" in data) {
-    const { series } = data;
+  if ("data" in data) {
+    const { data: series } = data;
 
     for (let i = 0; i < series; ++i) {
       const curSeries = series[i];
@@ -52,12 +60,17 @@ function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
   return true;
 }
 
-export function BarChart({ data, style }: BAR_CHART_PROP_TYPE) {
-  if (isBarChartDataType(data)) {
+export function BarChart({ style, input }: BAR_CHART_PROP_TYPE) {
+  const { data, mappings } = input;
+  const normalizedBarData = globalResponseDataMapper(data, mappings);
+
+  if (isBarChartDataType(normalizedBarData)) {
+    const { data: series } = normalizedBarData;
+
     const valueLabelSet = new Set<string>();
     const xAxisLabelSet = new Set<string>();
-    for (let i = 0; i < data.series.length; ++i) {
-      const curSeries = data.series[i];
+    for (let i = 0; i < series.length; ++i) {
+      const curSeries = series[i];
       xAxisLabelSet.add(curSeries.label);
 
       for (let j = 0; j < curSeries.value.length; ++j) {
@@ -69,7 +82,7 @@ export function BarChart({ data, style }: BAR_CHART_PROP_TYPE) {
     const chartSeriesData: ApexAxisChartSeries = [];
     for (const label of valueLabelSet) {
       const serializedData: number[] = [];
-      for (const curSeries of data.series) {
+      for (const curSeries of series) {
         for (const curLabelData of curSeries.value) {
           if (curLabelData.label === label) {
             serializedData.push(curLabelData.value);
@@ -155,10 +168,11 @@ export function BarChart({ data, style }: BAR_CHART_PROP_TYPE) {
         },
       ],
       colors: [
+        // TODO: bug bar color changes when hovered over the bars
         // @ts-ignore
         function (props) {
           const { seriesIndex, dataPointIndex } = props;
-          const curSeriesVal = data.series[dataPointIndex].value;
+          const curSeriesVal = series[dataPointIndex].value;
 
           if (curSeriesVal && curSeriesVal[seriesIndex]) {
             return curSeriesVal[seriesIndex].color;
@@ -191,7 +205,7 @@ export function BarChart({ data, style }: BAR_CHART_PROP_TYPE) {
         <section className="custom-bar-tooltip">
           <ul>
             <li>
-              <b>{data.series[showTooltip.seriesIndex].label}</b>
+              <b>{series[showTooltip.seriesIndex].label}</b>
             </li>
             <li>
               {/* TODO: get the index of the data which is hovered and show the respective data  */}
