@@ -18,10 +18,14 @@ export type LABEL_MAPPING_TYPE = {
   [key: string]: MAPPING_DETAILS_TYPE;
 };
 
+export type CHART_MAPPING_TYPE =
+  | LABEL_MAPPING_TYPE
+  | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
+
 export interface API_DATA_TYPE {
   url: string;
   payload: any;
-  mappings?: LABEL_MAPPING_TYPE;
+  mappings?: CHART_MAPPING_TYPE;
 }
 
 // CHART_OPTIONS_TYPE is used in /src/row/column/column.tsx
@@ -52,9 +56,9 @@ export interface TRANSFORMED_TABLE_DATA_TYPE {
   }[];
 }
 
-export type DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = () =>
-  | Promise<TRANSFORMED_TABLE_DATA_TYPE>
-  | TRANSFORMED_TABLE_DATA_TYPE;
+export type DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = (
+  data: TRANSFORMED_TABLE_DATA_TYPE,
+) => Promise<TRANSFORMED_TABLE_DATA_TYPE> | TRANSFORMED_TABLE_DATA_TYPE;
 
 interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;

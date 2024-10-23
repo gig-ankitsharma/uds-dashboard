@@ -1,6 +1,6 @@
 import { CHART_DATA_TYPE, CHART_DATA_VALUE_TYPE } from "../data-fetch-layer";
 import { colors, defaultColor } from "../theme";
-import { LABEL_MAPPING_TYPE } from "../types";
+import { CHART_MAPPING_TYPE } from "../types";
 
 import "./charts.css";
 
@@ -10,7 +10,7 @@ export * from "./histogram";
 
 export function globalResponseDataMapper(
   data: CHART_DATA_TYPE,
-  mappings?: LABEL_MAPPING_TYPE,
+  mappings?: CHART_MAPPING_TYPE,
 ) {
   let autoColorIndex = 0;
   let currentDefaultColor = defaultColor;
@@ -32,7 +32,7 @@ export function globalResponseDataMapper(
   }
 
   function dfsMapNestedChartData(curData: CHART_DATA_VALUE_TYPE) {
-    if (mappings) {
+    if (mappings && typeof mappings === "object") {
       for (const key in curData) {
         if (typeof curData[key] === "string") {
           if (mappings[curData[key]]) {

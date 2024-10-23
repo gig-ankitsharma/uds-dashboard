@@ -6,11 +6,11 @@ import "./donut.css";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 import { globalResponseDataMapper } from ".";
-import { CHART_OPTIONS_TYPE, LABEL_MAPPING_TYPE } from "../types";
+import { CHART_MAPPING_TYPE, CHART_OPTIONS_TYPE } from "../types";
 
 interface DONUT_INPUT_TYPE extends CHART_OPTIONS_TYPE {
   data: CHART_DATA_TYPE;
-  mappings?: LABEL_MAPPING_TYPE;
+  mappings?: CHART_MAPPING_TYPE;
 }
 
 interface DONUT_CHART_TYPE {

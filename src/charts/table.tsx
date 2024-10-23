@@ -3,9 +3,8 @@ import { CSSProperties, useState } from "react";
 import "./table.css";
 
 import {
+  CHART_MAPPING_TYPE,
   CHART_OPTIONS_TYPE,
-  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
-  LABEL_MAPPING_TYPE,
   TRANSFORMED_TABLE_DATA_TYPE,
 } from "../types";
 import { Input } from "../components/input/input";
@@ -13,19 +12,9 @@ import { Select } from "../components/select/select";
 import { useInit } from "../hooks/useInit";
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 
-interface TABLE_DATA_TYPE {
-  thead?: {
-    key: string;
-    mappedKey?: string;
-  }[];
-  tbody?: {
-    [key: string]: string; // should support react element here
-  }[];
-}
-
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
   data: CHART_DATA_TYPE;
-  mappings?: LABEL_MAPPING_TYPE | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
+  mappings?: CHART_MAPPING_TYPE;
 }
 
 interface TABLE_CHART_TYPE {
@@ -110,7 +99,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
         if (typeof mappings === "function") {
           // create a type guard to check if the function is of
           // promise type or not
-          const mappedTableData = await mappings();
+          const mappedTableData = await mappings(curTransformedTableData);
 
           if (mappedTableData.tbody && mappedTableData.thead) {
             curTransformedTableData.tbody = mappedTableData.tbody;
