@@ -1,5 +1,3 @@
-import { ReactElement } from "react";
-
 export enum CHART_TYPE {
   STAT_CARD = "stat-card",
   BASIC_DONUT = "basic-donut",

@@ -122,7 +122,7 @@ export function LSQ_DASHBOARD_LIB({
                 );
               }
 
-              if (colData.api.mappings) {
+              if (typeof colData.api.mappings === "object") {
                 colData.api.mappings = initializeColorsForMapping(
                   colData.api.mappings,
                 );
@@ -146,11 +146,7 @@ export function LSQ_DASHBOARD_LIB({
               stats: {},
             };
 
-            const colorsMap = initializeColorsForMapping(
-              colData.api.mappings as {
-                [key: string]: STAT_COL_MAPPING_DETAILS_TYPE;
-              },
-            );
+            const colorsMap = initializeColorsForMapping(colData.api.mappings);
             for (const key in colData.api.mappings) {
               const statData: STAT_CARD_DATA_TYPE = {
                 text: "",
@@ -189,8 +185,7 @@ export function LSQ_DASHBOARD_LIB({
 
 function initializeColorsForMapping<
   T extends LABEL_MAPPING_TYPE | Record<string, STAT_COL_MAPPING_DETAILS_TYPE>,
-  K extends keyof string,
->(mappings: Record<K, T>) {
+>(mappings: T) {
   let autoColorIndex = 0;
 
   for (const key in mappings) {
@@ -199,5 +194,5 @@ function initializeColorsForMapping<
     }
   }
 
-  return mappings as Record<K, T>;
+  return mappings;
 }

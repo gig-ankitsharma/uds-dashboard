@@ -153,10 +153,10 @@ export function App() {
     defaultConfig[4].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // /** ignore few config inputs
-    // defaultConfig.splice(0, 4);
-    // defaultConfig.splice(0, 2);
+    defaultConfig.splice(1, 1);
+    defaultConfig.splice(2, 1);
     // defaultConfig.splice(1, 1);
-    defaultConfig.splice(0, 4);
+    // defaultConfig.splice(0, 4);
     // defaultConfig[0].cols?.splice(0, 1);
     // */
 
