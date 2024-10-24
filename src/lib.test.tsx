@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 
 import { LSQ_DASHBOARD_LIB } from ".";
 
-test("renders learn react link", () => {
+test("renders lsq unified dashboard library entry component", () => {
   render(
     <LSQ_DASHBOARD_LIB
       config={[]}

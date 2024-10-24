@@ -1,0 +1,41 @@
+.dummy-app {
+  .app-content {
+    .outlet {
+      width: 100%;
+      .basic-table {
+        table {
+          tbody {
+            td.error-reason-col {
+              position: relative;
+              height: 40px;
+              span {
+                position: absolute;
+                top: 50%;
+                left: 0;
+                transform: translate(0, -50%);
+                max-width: 100%;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                padding: 5px;
+                border-radius: 5px;
+                &.minor {
+                  background: #ac7c1a33;
+                  color: #ac7c1a;
+                }
+                &.major {
+                  background: #f5802a33;
+                  color: #f5802a;
+                }
+                &.severe {
+                  background: #de323b33;
+                  color: #de323b;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

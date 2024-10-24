@@ -1,6 +1,6 @@
 import { useReducer } from "react";
 
-import "./index.css";
+import "./lib.css";
 
 import { arrayToObject } from "./common";
 import {

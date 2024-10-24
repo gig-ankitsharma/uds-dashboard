@@ -5,16 +5,18 @@
         td.column-name-wrapper {
           position: relative;
           height: 40px;
-          span {
+          > span {
             position: absolute;
             top: 0;
             left: 0;
             right: 0;
-
-            /* only for visualizing */
             padding: 1em;
             height: 40px;
             line-height: 11px;
+
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
           }
         }
       }

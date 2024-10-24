@@ -51,7 +51,7 @@ export interface TRANSFORMED_TABLE_DATA_TYPE {
   tbody: {
     [key: string]: {
       originalVal: string;
-      transformedVal: string | ReactElement;
+      transformedVal: string | (() => JSX.Element);
     };
   }[];
 }
@@ -98,4 +98,10 @@ export interface MASTER_INPUT_BASIC_ROW_TYPE {
   type: string;
   minHeight: string; // in pixels (min screen height is 800px for the application)
   cols: (STAT_COL | CHART_COL | TAB_COL)[];
+}
+
+export class NetworkError extends Error {
+  constructor(public statusCode: number) {
+    super(`Network Error with status: ${statusCode}`);
+  }
 }

@@ -5,6 +5,7 @@ import "./table.css";
 import {
   CHART_MAPPING_TYPE,
   CHART_OPTIONS_TYPE,
+  NetworkError,
   TRANSFORMED_TABLE_DATA_TYPE,
 } from "../types";
 import { Input } from "../components/input/input";
@@ -67,6 +68,8 @@ const tabularDataTransformer = (
 export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
   const { options, data, mappings } = input;
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilterOption, setSelectedFilterOption] = useState("");
   const [filterInputs, setFilterInputs] = useState<FILTER_INPUTS_TYPE[]>([]);
@@ -75,50 +78,61 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
     useState<TRANSFORMED_TABLE_DATA_TYPE>(DEFAULT_TABLE_DATA_STATE);
 
   useInit(async () => {
-    const curTransformedTableData = tabularDataTransformer(data);
+    try {
+      const curTransformedTableData = tabularDataTransformer(data);
 
-    if (curTransformedTableData.thead && curTransformedTableData.tbody) {
-      if (options?.filter?.enable) {
-        const filterMenuOptions = new Set<string>();
-        for (const curTableRowData of curTransformedTableData.tbody) {
-          filterMenuOptions.add(
-            curTableRowData[options.filter.attr].originalVal,
-          );
-        }
-
-        const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
-        filterMenuOptions.forEach((v) =>
-          currentFilterInputs.push({ key: v, value: v }),
-        );
-
-        setFilterInputs(currentFilterInputs);
-      }
-
-      if (mappings) {
-        // check if its a dynamic mapper function
-        if (typeof mappings === "function") {
-          // create a type guard to check if the function is of
-          // promise type or not
-          const mappedTableData = await mappings(curTransformedTableData);
-
-          if (mappedTableData.tbody && mappedTableData.thead) {
-            curTransformedTableData.tbody = mappedTableData.tbody;
-            curTransformedTableData.thead = mappedTableData.thead;
+      if (curTransformedTableData.thead && curTransformedTableData.tbody) {
+        if (options?.filter?.enable) {
+          const filterMenuOptions = new Set<string>();
+          for (const curTableRowData of curTransformedTableData.tbody) {
+            filterMenuOptions.add(
+              curTableRowData[options.filter.attr].originalVal,
+            );
           }
+
+          const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
+          filterMenuOptions.forEach((v) =>
+            currentFilterInputs.push({ key: v, value: v }),
+          );
+
+          setFilterInputs(currentFilterInputs);
         }
-        // its a static mapping
-        else {
-          for (const curThead of curTransformedTableData.thead) {
-            const mappingData = mappings[curThead.key];
-            if (mappingData && mappingData.value) {
-              curThead.mappedKey = mappingData.value;
+
+        if (mappings) {
+          // check if its a dynamic mapper function
+          if (typeof mappings === "function") {
+            // create a type guard to check if the function is of
+            // promise type or not
+            const mappedTableData = await mappings(curTransformedTableData);
+
+            if (mappedTableData.tbody && mappedTableData.thead) {
+              curTransformedTableData.tbody = mappedTableData.tbody;
+              curTransformedTableData.thead = mappedTableData.thead;
+            }
+          }
+          // its a static mapping
+          else {
+            for (const curThead of curTransformedTableData.thead) {
+              const mappingData = mappings[curThead.key];
+              if (mappingData && mappingData.value) {
+                curThead.mappedKey = mappingData.value;
+              }
             }
           }
         }
-      }
 
-      setNormalizedTableData({ ...curTransformedTableData });
+        setNormalizedTableData({ ...curTransformedTableData });
+      }
+    } catch (e) {
+      if (e instanceof NetworkError) {
+        setError(`Network error with status: ${e.statusCode}`);
+      } else if (e instanceof Error) {
+        setError(`General error: ${e.message}`);
+      } else {
+        setError("Unknown error occurred");
+      }
     }
+    setLoading(false);
   });
 
   if (
@@ -141,17 +155,34 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
       })
       .map((tb, i) => (
         <tr className="border-b border-gray-100 hover:bg-gray-50" key={i}>
-          {thead.map((th) => {
+          {thead.map((th, j) => {
+            const RowValue = tb[th.key].transformedVal;
+
+            // TODO: fix the unique key issue
+            const key = `${tb[th.key].originalVal}-${i}-${j}`;
+
             return (
-              <td
-                className="py-3 px-6 text-left column-name-wrapper"
-                key={tb[th.key].originalVal}
-                title={tb[th.key].originalVal}
-              >
-                <span className="whitespace-nowrap truncate">
-                  {tb[th.key].transformedVal || tb[th.key].originalVal}
-                </span>
-              </td>
+              <>
+                {!RowValue && (
+                  <td
+                    className="py-3 px-6 text-left column-name-wrapper"
+                    key={key}
+                    title={tb[th.key].originalVal}
+                  >
+                    <span>{tb[th.key].originalVal}</span>
+                  </td>
+                )}
+                {typeof RowValue === "string" && RowValue && (
+                  <td
+                    className="py-3 px-6 text-left column-name-wrapper"
+                    key={key}
+                    title={tb[th.key].originalVal}
+                  >
+                    <span>{RowValue}</span>
+                  </td>
+                )}
+                {typeof RowValue != "string" && <RowValue key={key} />}
+              </>
             );
           })}
         </tr>
@@ -189,6 +220,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
             </ul>
           </section>
         )}
+
         <section className="chart table-chart flex-grow overflow-x-auto border border-gray-100">
           <table className="min-w-full bg-white table-auto">
             <thead className="sticky top-0 z-10">
@@ -215,10 +247,49 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
       </section>
     );
   } else {
+    if (loading) {
+      return <LoadingTableShimmer />;
+    }
+
+    if (error) {
+      return (
+        <section className="chart-wrapper">
+          <p>{error}</p>
+        </section>
+      );
+    }
     return (
       <section className="chart-wrapper">
         <p>Invalid Bar chart configuration</p>
       </section>
     );
   }
+}
+
+function LoadingTableShimmer() {
+  return (
+    <section className="animate-pulse">
+      <table className="min-w-full">
+        <thead>
+          <tr>
+            <th className="bg-gray-300 p-4"></th>
+            <th className="bg-gray-300 p-4"></th>
+            <th className="bg-gray-300 p-4"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td className="bg-gray-200 h-10 w-full p-4"></td>
+            <td className="bg-gray-200 h-10 w-full p-4"></td>
+            <td className="bg-gray-200 h-10 w-full p-4"></td>
+          </tr>
+          <tr>
+            <td className="bg-gray-200 h-10 w-full p-4"></td>
+            <td className="bg-gray-200 h-10 w-full p-4"></td>
+            <td className="bg-gray-200 h-10 w-full p-4"></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  );
 }
