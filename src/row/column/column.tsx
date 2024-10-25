@@ -54,21 +54,21 @@ function RenderCharts({
 
   const dispatch = useRowsStore()[1];
 
-  useInit(() => {
-    apiHandler
-      .GET(api)
-      .then((data) => {
-        dispatch({
-          data: data,
-          parentId: id,
-          childId: childId,
-          tabId,
-          type: isTab
-            ? ROWS_REDUCER_ACTIONS.SET_TABS_DATA
-            : ROWS_REDUCER_ACTIONS.SET_ROOT_DATA,
-        });
-      })
-      .catch(console.error);
+  useInit(async () => {
+    try {
+      const data = await apiHandler.GET(api);
+      dispatch({
+        data,
+        parentId: id,
+        childId: childId,
+        tabId,
+        type: isTab
+          ? ROWS_REDUCER_ACTIONS.SET_TABS_DATA
+          : ROWS_REDUCER_ACTIONS.SET_ROOT_DATA,
+      });
+    } catch (e) {
+      console.error(e);
+    }
   });
 
   if (data) {

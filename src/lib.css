@@ -11,6 +11,16 @@
 
   font-family: var(--font-family-default);
   background: #f4f6f8;
+
+  #lsq-unified-dashboard-root {
+    position: relative;
+    section.within-popup-tooltip-portal-wrapper {
+      position: absolute;
+      section.custom-tooltip {
+        width: 200px;
+      }
+    }
+  }
 }
 
 .invisible-btn {

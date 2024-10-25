@@ -2,7 +2,7 @@ import { useReducer } from "react";
 
 import "./lib.css";
 
-import { arrayToObject } from "./common";
+import { arrayToObject, LSQ_DASHBOARD_ROOT_ELEM_ID } from "./common";
 import {
   LABEL_MAPPING_TYPE,
   MASTER_INPUT_BASIC_ROW_TYPE,
@@ -174,7 +174,7 @@ export function LSQ_DASHBOARD_LIB({
 
   return (
     <RowsStoreProvider reducerData={[rows, dispatch]}>
-      <section className="lib w-full px-6">
+      <section id={LSQ_DASHBOARD_ROOT_ELEM_ID} className="lib w-full px-6">
         {rows.map((r) => {
           return <Row key={r.id} id={r.id} cols={r.cols} />;
         })}

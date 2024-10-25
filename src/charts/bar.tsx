@@ -7,6 +7,7 @@ import "./bar.css";
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 import { globalResponseDataMapper } from ".";
 import { CHART_MAPPING_TYPE, CHART_OPTIONS_TYPE } from "../types";
+import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 
 interface BAR_INPUT_TYPE extends CHART_OPTIONS_TYPE {
   data: CHART_DATA_TYPE;
@@ -182,12 +183,14 @@ export function BarChart({ style, input }: BAR_CHART_PROP_TYPE) {
       ],
     };
 
-    const rootContainer = document.querySelector("#root");
-    const withinPopupTooltipWrapper = document.createElement("div");
+    const rootContainer = document.querySelector(
+      `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
+    );
+    const withinPopupTooltipWrapper = document.createElement("section");
     withinPopupTooltipWrapper.classList.add(
       "within-popup-tooltip-portal-wrapper",
     );
-    const tooltipTail = document.createElement("div");
+    const tooltipTail = document.createElement("section");
     tooltipTail.classList.add("tooltip-tail");
     withinPopupTooltipWrapper.append(tooltipTail);
 
@@ -201,7 +204,7 @@ export function BarChart({ style, input }: BAR_CHART_PROP_TYPE) {
       });
 
       return createPortal(
-        <section className="custom-bar-tooltip">
+        <section className="custom-tooltip bar">
           <ul>
             <li>
               <b>{series[showTooltip.seriesIndex].label}</b>

@@ -1,3 +1,5 @@
+export const LSQ_DASHBOARD_ROOT_ELEM_ID = "lsq-unified-dashboard-root";
+
 export const arrayToObject = <T extends Record<K, any>, K extends keyof any>(
   array: T[] = [],
   getKey: (item: T) => K,
