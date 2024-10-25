@@ -56,7 +56,7 @@ export function DonutChart({ label, input }: DONUT_CHART_TYPE) {
       type: "donut",
       events: {
         mouseLeave: function (event, chartContext, opts) {
-          // setTooltipConfig({ ...defaultTooltipState });
+          setTooltipConfig({ ...defaultTooltipState });
         },
         dataPointMouseEnter: function (event, chartContext, config) {
           // Get the index of the hovered section
@@ -69,8 +69,6 @@ export function DonutChart({ label, input }: DONUT_CHART_TYPE) {
 
           if (hoveredPath) {
             const boundingRect = hoveredPath.getBoundingClientRect();
-
-            console.log(boundingRect);
 
             setTooltipConfig((curState) => ({
               ...curState,
