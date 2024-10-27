@@ -18,13 +18,14 @@ import { STAT_COL } from "./row/stat-column/stat-column";
 
 export type DashboardCreaterAppType = RowType[];
 
-export function LSQ_DASHBOARD_LIB({
+export default function LSQ_DASHBOARD_LIB({
   config,
-  token,
-  env,
-  region,
-  url,
-  notifyTokenExpired,
+  // TODO: use the below arguments
+  // token,
+  // env,
+  // region,
+  // url,
+  // notifyTokenExpired,
 }: {
   config: MASTER_INPUT_BASIC_ROW_TYPE[];
   token: string;

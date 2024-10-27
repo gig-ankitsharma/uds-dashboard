@@ -6,7 +6,6 @@ import r7 from "./data/r7.json";
 
 import { API_DATA_TYPE } from "./types";
 import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
-import axios from "axios";
 
 const allData = {
   r123,
@@ -24,59 +23,59 @@ export interface CHART_DATA_TYPE {
 }
 
 // TODO: integrate with the UdsApiHandler to call the UDS APIs
-const UdsApiHandler = () => {
-  let data = {
-    filters: [
-      {
-        key: "Client",
-        value: "System",
-        operator: "EQUAL",
-      },
-      {
-        key: "Stage",
-        value: "Closed",
-        operator: "EQUAL",
-      },
-      {
-        key: "RequestStatus",
-        value: "Error",
-        operator: "EQUAL",
-      },
-    ],
-    range: {
-      key: "@timestamp",
-      startDate: "2021-01-01T00:00:00.000Z",
-      endDate: "2024-12-08T06:30:00.544Z",
-    },
-    sortBy: [
-      {
-        key: "@timestamp",
-        order: "DESC",
-      },
-    ],
-    aggregation: {
-      field: "FunctionName",
-      subAgg: {
-        field: "ErrorReason",
-      },
-    },
-  };
+// const UdsApiHandler = () => {
+//   let data = {
+//     filters: [
+//       {
+//         key: "Client",
+//         value: "System",
+//         operator: "EQUAL",
+//       },
+//       {
+//         key: "Stage",
+//         value: "Closed",
+//         operator: "EQUAL",
+//       },
+//       {
+//         key: "RequestStatus",
+//         value: "Error",
+//         operator: "EQUAL",
+//       },
+//     ],
+//     range: {
+//       key: "@timestamp",
+//       startDate: "2021-01-01T00:00:00.000Z",
+//       endDate: "2024-12-08T06:30:00.544Z",
+//     },
+//     sortBy: [
+//       {
+//         key: "@timestamp",
+//         order: "DESC",
+//       },
+//     ],
+//     aggregation: {
+//       field: "FunctionName",
+//       subAgg: {
+//         field: "ErrorReason",
+//       },
+//     },
+//   };
 
-  return axios.post(
-    "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com/v1/es/dashboard/tabular",
-    data,
-    {
-      headers: {
-        Authorization: "eyJhbGciOiJSUzI1N...EO_xQuoA",
-      },
-    },
-  );
-};
+//   return axios.post(
+//     "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com/v1/es/dashboard/tabular",
+//     data,
+//     {
+//       headers: {
+//         Authorization: "eyJhbGciOiJSUzI1N...EO_xQuoA",
+//       },
+//     },
+//   );
+// };
 
 // simulating api call
 export const apiHandler = {
   GET: async (req: API_DATA_TYPE) => {
-    return new Promise<CHART_DATA_TYPE | STAT_ROW_DATA_TYPE>((res, rej) => {
+    return new Promise<CHART_DATA_TYPE | STAT_ROW_DATA_TYPE>((res) => {
       setTimeout(() => {
         if (req.payload.isTab) {
           const apiRes =
@@ -93,7 +92,7 @@ export const apiHandler = {
     });
   },
   POST: async () => {
-    return new Promise((res, rej) => {
+    return new Promise((res) => {
       setTimeout(() => {
         const apiRes = { ...r4 };
         res(apiRes);

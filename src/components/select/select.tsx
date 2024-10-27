@@ -34,7 +34,7 @@ export function Select({
     initialFilterOptionKey,
     isMulti,
     // TODO: implement search box to search in dropdown menu options
-    isSearchable,
+    // isSearchable,
   } = {},
   onSelect,
 }: SELECT_TYPE) {

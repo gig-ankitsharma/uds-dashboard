@@ -9,16 +9,17 @@ import defaultConfig from "../../data/default-input.json";
 // import the unified dashboard library and type in your applicaiton
 import {
   DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
-  LSQ_DASHBOARD_LIB,
+  // LSQ_DASHBOARD_LIB,
   MASTER_INPUT_BASIC_ROW_TYPE,
   TRANSFORMED_TABLE_DATA_TYPE,
 } from "../..";
 import { useInit } from "../../hooks/useInit";
+import TEST_LIB from "../../test-lib";
 
-enum InputDateType {
-  START = "start",
-  END = "end",
-}
+// enum InputDateType {
+//   START = "start",
+//   END = "end",
+// }
 
 // a dummy application which shows some dashboard with
 // a date range
@@ -111,7 +112,7 @@ export function App() {
 
             // Map the results back to an object where keys are the ids and values are the data
             const lappNames = results.reduce(
-              (acc, result, index) => {
+              (acc, result) => {
                 // check if the API call was successfull
                 if (
                   result.data &&
@@ -161,6 +162,8 @@ export function App() {
     // */
 
     setConfig(defaultConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
+
+    console.log(config);
   };
 
   useInit(() => {
@@ -169,71 +172,77 @@ export function App() {
 
   const [config, setConfig] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
 
-  const onDateChange = (
-    e: React.FormEvent<HTMLInputElement>,
-    dateType: InputDateType,
-  ) => {
-    setConfig([]);
+  // const onDateChange = (
+  //   e: React.FormEvent<HTMLInputElement>,
+  //   dateType: InputDateType,
+  // ) => {
+  //   setConfig([]);
 
-    const val = e.currentTarget.value;
+  //   const val = e.currentTarget.value;
 
-    const datePayload: { start?: string; end?: string } = {};
+  //   const datePayload: { start?: string; end?: string } = {};
 
-    if (dateType === InputDateType.START) datePayload.start = val;
+  //   if (dateType === InputDateType.START) datePayload.start = val;
 
-    if (dateType === InputDateType.END) datePayload.end = val;
+  //   if (dateType === InputDateType.END) datePayload.end = val;
 
-    const configReplica = [...config];
-    for (const curConfig of configReplica) {
-      for (const curCol of curConfig.cols) {
-        if ("tabs" in curCol) {
-          for (const curTab of curCol.tabs) {
-            curTab.filters = { ...curTab.filters, ...datePayload };
-          }
-        } else if ("stats" in curCol) {
-          curCol.filters = { ...curCol.filters, ...datePayload };
-        } else {
-          curCol.filters = { ...curCol.filters, ...datePayload };
-        }
-      }
-    }
+  //   const configReplica = [...config];
+  //   for (const curConfig of configReplica) {
+  //     for (const curCol of curConfig.cols) {
+  //       if ("tabs" in curCol) {
+  //         for (const curTab of curCol.tabs) {
+  //           curTab.filters = { ...curTab.filters, ...datePayload };
+  //         }
+  //       } else if ("stats" in curCol) {
+  //         curCol.filters = { ...curCol.filters, ...datePayload };
+  //       } else {
+  //         curCol.filters = { ...curCol.filters, ...datePayload };
+  //       }
+  //     }
+  //   }
 
-    setTimeout(() => setConfig(configReplica));
-  };
+  //   setTimeout(() => setConfig(configReplica));
+  // };
+
+  // return (
+  //   <section className="dummy-app">
+  //     <header className="app-header p-6">LSQ Unified Dasboard - Demo</header>
+  //     <main className="app-content">
+  //       <section className="filters px-6">
+  //         <span>Range</span>
+  //         &nbsp; &nbsp;
+  //         <input
+  //           type="date"
+  //           onChange={(e) => onDateChange(e, InputDateType.START)}
+  //         ></input>
+  //         &nbsp; &nbsp;
+  //         <input
+  //           type="date"
+  //           onChange={(e) => onDateChange(e, InputDateType.END)}
+  //         ></input>
+  //       </section>
+  //       <section className="outlet">
+  //         {config.length && (
+  //           <LSQ_DASHBOARD_LIB
+  //             config={config}
+  //             token={"some-token"}
+  //             env={"production"}
+  //             region={"ap-southeast-1"}
+  //             url={"some-third-party-url"}
+  //             notifyTokenExpired={() => {
+  //               // call the api to fetch the token again
+  //             }}
+  //           ></LSQ_DASHBOARD_LIB>
+  //         )}
+  //       </section>
+  //     </main>
+  //     <footer className="app-footer p-6">Some footer content</footer>
+  //   </section>
+  // );
 
   return (
-    <section className="dummy-app">
-      <header className="app-header p-6">LSQ Unified Dasboard - Demo</header>
-      <main className="app-content">
-        <section className="filters px-6">
-          <span>Range</span>
-          &nbsp; &nbsp;
-          <input
-            type="date"
-            onChange={(e) => onDateChange(e, InputDateType.START)}
-          ></input>
-          &nbsp; &nbsp;
-          <input
-            type="date"
-            onChange={(e) => onDateChange(e, InputDateType.END)}
-          ></input>
-        </section>
-        <section className="outlet">
-          {config.length && (
-            <LSQ_DASHBOARD_LIB
-              config={config}
-              token={"some-token"}
-              env={"production"}
-              region={"ap-southeast-1"}
-              url={"some-third-party-url"}
-              notifyTokenExpired={() => {
-                // call the api to fetch the token again
-              }}
-            ></LSQ_DASHBOARD_LIB>
-          )}
-        </section>
-      </main>
-      <footer className="app-footer p-6">Some footer content</footer>
+    <section className="test-app-wrapper">
+      <TEST_LIB />
     </section>
   );
 }

@@ -60,7 +60,7 @@ function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
   return true;
 }
 
-export function BarChart({ style, input }: BAR_CHART_PROP_TYPE) {
+export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
   const { data, mappings } = input;
   const normalizedBarData = globalResponseDataMapper(data, mappings);
 
@@ -108,7 +108,12 @@ export function BarChart({ style, input }: BAR_CHART_PROP_TYPE) {
           enabled: false,
         },
         events: {
-          mouseLeave: function (event, chartContext, opts) {
+          /**
+           * @param event
+           * @param chartContext
+           * @param opts
+           */
+          mouseLeave: function () {
             setShowTooltip({ ...defaultTooltipState });
           },
         },
@@ -136,7 +141,14 @@ export function BarChart({ style, input }: BAR_CHART_PROP_TYPE) {
         colors: ["#fff"],
       },
       tooltip: {
-        custom: function ({ series, seriesIndex, dataPointIndex, w }) {
+        /**
+         * @param series,
+         * @param seriesIndex,
+         * @param dataPointIndex,
+         * @param w
+         * @returns
+         */
+        custom: function ({ series, seriesIndex }) {
           setShowTooltip({
             show: true,
             series,

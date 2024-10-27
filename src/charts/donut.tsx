@@ -39,7 +39,7 @@ const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
 };
 
 export function DonutChart({ label, input }: DONUT_CHART_TYPE) {
-  const { mappings, data, options } = input;
+  const { mappings, data } = input;
   const normalizedData = globalResponseDataMapper(
     data,
     mappings,
@@ -55,10 +55,23 @@ export function DonutChart({ label, input }: DONUT_CHART_TYPE) {
     chart: {
       type: "donut",
       events: {
-        mouseLeave: function (event, chartContext, opts) {
+        /**
+         *
+         * @param event
+         * @param chartContext
+         * @param opts
+         */
+        mouseLeave: function () {
           setTooltipConfig({ ...defaultTooltipState });
         },
-        dataPointMouseEnter: function (event, chartContext, config) {
+        /**
+         *
+         * @param event
+         * @param chartContext
+         * @param config
+         */
+        // eslint-disable-next-line
+        dataPointMouseEnter: function ({}, {}, config) {
           // Get the index of the hovered section
           const hoveredIndex: number = config.dataPointIndex;
 

@@ -71,7 +71,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [selectedFilterOption, setSelectedFilterOption] = useState("");
+  const [selectedFilterOption] = useState("");
   const [filterInputs, setFilterInputs] = useState<FILTER_INPUTS_TYPE[]>([]);
 
   const [normalizedTableData, setNormalizedTableData] =

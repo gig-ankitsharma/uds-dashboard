@@ -8,7 +8,7 @@ interface HISTOGRAM_CHART_TYPE {
   data: CHART_DATA_TYPE;
 }
 
-export function HistogramChart({ data }: HISTOGRAM_CHART_TYPE) {
+export function HistogramChart({}: HISTOGRAM_CHART_TYPE) {
   const options: ApexCharts.ApexOptions = {
     chart: {
       type: "area",
