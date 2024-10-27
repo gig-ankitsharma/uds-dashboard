@@ -1,6 +1,7 @@
+// @ts-ignore
+import React, { CSSProperties, useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
-import { CSSProperties, useEffect, useState } from "react";
 
 import "./bar.css";
 
@@ -64,6 +65,9 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
   const { data, mappings } = input;
   const normalizedBarData = globalResponseDataMapper(data, mappings);
 
+  const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
+  const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
+
   if (isBarChartDataType(normalizedBarData)) {
     const { data: series } = normalizedBarData;
 
@@ -96,8 +100,6 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
       });
     }
 
-    const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
-    const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
     const options: ApexCharts.ApexOptions = {
       chart: {
         type: "bar",

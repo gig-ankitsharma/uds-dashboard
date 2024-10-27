@@ -1,4 +1,5 @@
-import { CSSProperties } from "react";
+// @ts-ignore
+import React, { CSSProperties } from "react";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
 import { apiHandler, CHART_DATA_TYPE } from "../../data-fetch-layer";

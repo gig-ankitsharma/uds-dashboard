@@ -1,4 +1,5 @@
-import { CSSProperties, useEffect } from "react";
+// @ts-ignore
+import React, { CSSProperties, useEffect } from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
 

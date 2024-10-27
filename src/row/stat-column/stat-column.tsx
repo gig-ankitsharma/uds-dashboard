@@ -1,4 +1,5 @@
-import { CSSProperties } from "react";
+// @ts-ignore
+import React, { CSSProperties } from "react";
 
 import "./stat-column.css";
 

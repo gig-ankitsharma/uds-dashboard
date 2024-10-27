@@ -1,3 +1,5 @@
+// @ts-ignore
+import React from "react";
 import { ArrowDropDown, ArrowDropUp, Cancel } from "@mui/icons-material";
 import { useRef, useState } from "react";
 

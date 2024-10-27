@@ -1,4 +1,5 @@
-import { CSSProperties, useState } from "react";
+// @ts-ignore
+import React, { CSSProperties, useState } from "react";
 
 import "./table.css";
 

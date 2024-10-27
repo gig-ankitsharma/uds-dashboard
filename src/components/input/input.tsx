@@ -1,3 +1,5 @@
+// @ts-ignore
+import React from "react";
 import { Search } from "@mui/icons-material";
 import { ON_CHNAGE_HTML_INPUT_TYPE } from "../../types/events";
 

@@ -4,29 +4,37 @@ import react from "@vitejs/plugin-react";
 import path from "path";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react({
+      jsxRuntime: "classic", // Ensures JSX isn't automatically transformed to `React.createElement`
+      babel: {
+        plugins: [],
+      },
+    }),
+  ],
+  esbuild: {
+    jsx: "preserve", // Tells esbuild to leave JSX intact
+  },
+  define: {
+    screen: "window.screen", // Define 'screen' as a global variable otherwise there is a error of unexpected use of 'screen'
+  },
   build: {
     lib: {
-      entry: path.resolve(__dirname, "src/lib.tsx"), // Path to your main component file
+      entry: path.resolve(__dirname, "src/lib.tsx"),
       name: "LSQ_DASHBOARD_LIB",
-      fileName: (format) => `LSQ_DASHBOARD_LIB.${format}.js`, // File name of the build output
+      fileName: "lsq-unified-dashboard", // Output filename
     },
-    // lib: {
-    //   entry: path.resolve(__dirname, "src/test-lib.tsx"), // Path to your main component file
-    //   name: "TEST_LIB",
-    //   fileName: (format) => `TEST_LIB.${format}.js`, // File name of the build output
-    // },
     rollupOptions: {
-      // Ensure dependencies like React are not bundled with your component library
       external: ["react", "react-dom"],
       output: {
         globals: {
           react: "React",
           "react-dom": "ReactDOM",
+          "react-apexcharts": "ReactApexChart",
         },
       },
     },
-    target: "es2015", // Ensures compatibility with ES6 syntax
-    minify: false,
+    target: "es2015",
+    minify: false, // Turn off minification to make it more readable if desired
   },
 });

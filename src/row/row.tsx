@@ -1,3 +1,6 @@
+// @ts-ignore
+import React from "react";
+
 import "./row.css";
 
 import { CHART_COL, Column, TAB_COL, TabColumn } from "./column/column";

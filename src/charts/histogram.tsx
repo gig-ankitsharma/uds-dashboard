@@ -1,5 +1,6 @@
+// @ts-ignore
+import React, { CSSProperties } from "react";
 import ReactApexChart from "react-apexcharts";
-import { CSSProperties } from "react";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
 

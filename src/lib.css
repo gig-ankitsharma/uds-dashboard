@@ -17,7 +17,11 @@
     section.within-popup-tooltip-portal-wrapper {
       position: absolute;
       section.custom-tooltip {
+        --light-light-greyish-color: #8b8b8b;
         width: 200px;
+        border-radius: 4px;
+        padding: 10px;
+        filter: drop-shadow(0px 0px 1px var(--light-light-greyish-color));
       }
     }
   }

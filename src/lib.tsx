@@ -1,4 +1,5 @@
-import { useReducer } from "react";
+// @ts-ignore
+import React, { useReducer } from "react";
 
 import "./lib.css";
 
