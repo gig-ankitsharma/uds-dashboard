@@ -63,7 +63,7 @@ export function App() {
                   method: "get",
                   url: `https://localhost:5002/api/DeveloperApp/RetrieveById?id=${curRow[colKey].originalVal}_1`,
                   headers: {
-                    Authorization: import.meta.env.VITE_LAPP_API_KEY,
+                    // Authorization: import.meta.env.VITE_LAPP_API_KEY,
                   },
                 };
 

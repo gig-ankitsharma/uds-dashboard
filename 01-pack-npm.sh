@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# Author : Vipul Dessai (1826)
+
+read version <<< $(node -v)
+
+if [ "$version:1:2" == "22" ]; then
+    echo "Please switch to Node.JS 22 using \`nvm use 22\`"
+fi
+
+if ! [ -d "./node_modules" ]; then
+    read -p "Do you want to proceed? (Y/n): " confirmNodeInstall
+    
+    if [ $confirmNodeInstall == "n" ]; then
+        exit 0
+    fi
+
+    npm i
+fi
+
+# clean up
+rm -rf dist
+
+npm run build
+
+if ls "./dist/main.js" 1> /dev/null 2>&1; then
+    cp -r ./dist-resources/* ./dist
+    cd ./dist
+    npm pack
+else 
+    exit 0
+fi
