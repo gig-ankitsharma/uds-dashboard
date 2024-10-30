@@ -1,35 +1,22 @@
+import { BundleAnalyzerPlugin } from "webpack-bundle-analyzer";
 import path from "path";
-import { glob } from "glob";
-import CopyWebpackPlugin from "copy-webpack-plugin";
-import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import { fileURLToPath } from "url";
+import MiniCssExtractPlugin from "mini-css-extract-plugin";
+import nodeExternals from "webpack-node-externals";
 
 const isProduction = process.env.NODE_ENV == "production";
-
-const stylesHandler = MiniCssExtractPlugin.loader;
 
 const __filename = fileURLToPath(import.meta.url); // get the resolved path to the file
 const __dirname = path.dirname(__filename); // get the name of the directory
 
 const config = {
-  // Use glob to find all .tsx and .ts files in the src directory
-  //   entry: glob.sync("./src/**/*.{ts,tsx}").reduce((entries, filePath) => {
-  //     // Ensure each entry starts with './' to indicate a relative path
-  //     const relativePath =
-  //       "./" + path.relative("src", filePath).replace(/\.tsx?$/, "");
-  //     entries[relativePath] = "./" + filePath;
-  //     return entries;
-  //   }, {}),
-  //   output: {
-  //     // Use a function to generate output file names based on original paths
-  //     filename: (pathData) => {
-  //       // Use .jsx for .tsx files and .js for .ts files
-  //       return pathData.chunk.name.endsWith(".tsx") ? "[name].jsx" : "[name].js";
-  //     },
-  //     path: path.resolve(__dirname, "dist"), // Output directory
-  //     clean: true, // Clean the output directory before emit
-  //   },
+  target: "node",
   entry: "./src/lib.tsx",
+  output: {
+    filename: "[name].[contenthash].js", // Output file naming pattern
+    path: path.resolve(__dirname, "dist"), // Output directory
+    clean: true, // Clean old build files on each build
+  },
   resolve: {
     extensions: [".ts", ".tsx", ".js", ".jsx", ".json"], // Resolve these extensions
   },
@@ -37,12 +24,12 @@ const config = {
     rules: [
       {
         test: /\.tsx?$/,
-        use: [path.resolve(__dirname, "./tsx-file-handler.js")],
+        use: ["ts-loader"],
         exclude: /node_modules/,
       },
       {
         test: /\.css$/, // Handle CSS files
-        use: ["style-loader", "css-loader"],
+        use: [MiniCssExtractPlugin.loader, "css-loader", "postcss-loader"],
         exclude: /node_modules/,
       },
       {
@@ -59,21 +46,38 @@ const config = {
       },
     ],
   },
-  plugins: [
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: "src/**/*.css", // Copy CSS files from `src`
-          to({ context, absoluteFilename }) {
-            // Preserve folder structure for CSS files in `dist`
-            return path.relative(context, absoluteFilename);
-            // .replace(/^src\//, "");
-          },
+  // Exclude React from the bundle
+  externals: [
+    {
+      "*.css": "null",
+    },
+    nodeExternals({
+      allowlist: [/^@mui\//], // Replace with any package you want to include
+    }),
+  ], // in order to ignore all modules in node_modules folder
+  externalsPresets: {
+    node: true, // in order to ignore built-in modules like path, fs, etc.
+  },
+  optimization: {
+    splitChunks: {
+      cacheGroups: {
+        vendor: {
+          test: /[\\/]node_modules[\\/](@mui)[\\/]/, // Only include @mui
+          name: "vendor", // Name of the vendor chunk
+          chunks: "all", // Create this chunk for all entry points
         },
-      ],
+      },
+    },
+  },
+  plugins: [
+    new BundleAnalyzerPlugin({
+      analyzerMode: "static",
+    }),
+    new MiniCssExtractPlugin({
+      filename: "styles.css", // Output CSS file name
     }),
   ],
-  //   devtool: "source-map", // Enable source maps for easier debugging
+  devtool: "source-map", // Enable source maps for easier debugging
 };
 
 export default () => {

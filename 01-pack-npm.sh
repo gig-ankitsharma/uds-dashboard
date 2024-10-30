@@ -21,9 +21,10 @@ fi
 # clean up
 rm -rf dist
 
-npm run build
+# npm run build:tsx
+npm run build:webpack
 
-if ls "./dist/main.js" 1> /dev/null 2>&1; then
+if ls ./dist/vendor.* 1> /dev/null 2>&1; then
     cp -r ./dist-resources/* ./dist
     cd ./dist
     npm pack
