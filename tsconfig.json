@@ -5,7 +5,7 @@
     "strict": true, // Enable strict type-checking
     "resolveJsonModule": true, // Allows importing JSON files
     "jsx": "react", // Supports JSX and the output file produces React.createElement, its needed as NPM package should be plain JS for CRA
-    "outDir": "./dist", // Output directory for compiled files
+    "outDir": "./dist/src", // Output directory for compiled files
     "skipLibCheck": true, // Skips type checking for library files
     "sourceMap": true, // Enables source maps for easier debugging
     "declaration": true, // Generate type declaration files

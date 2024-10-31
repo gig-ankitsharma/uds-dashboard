@@ -14,8 +14,13 @@ const config = {
   entry: "./src/lib.tsx",
   output: {
     filename: "[name].[contenthash].js", // Output file naming pattern
-    path: path.resolve(__dirname, "dist"), // Output directory
+    path: path.resolve(__dirname, "dist", "src"), // Output directory
     clean: true, // Clean old build files on each build
+    globalObject: "this",
+    library: {
+      name: "lsqUnifiedDashboard",
+      type: "umd",
+    },
   },
   resolve: {
     extensions: [".ts", ".tsx", ".js", ".jsx", ".json"], // Resolve these extensions
@@ -24,8 +29,17 @@ const config = {
     rules: [
       {
         test: /\.tsx?$/,
-        use: ["ts-loader"],
         exclude: /node_modules/,
+        use: {
+          loader: "babel-loader",
+          options: {
+            // Babel options can be included here, or in a .babelrc file
+            presets: [
+              "@babel/preset-typescript",
+              "@babel/preset-react", // Optional, if you're using React JSX
+            ],
+          },
+        },
       },
       {
         test: /\.css$/, // Handle CSS files
@@ -46,29 +60,39 @@ const config = {
       },
     ],
   },
+  externals: {
+    React: {
+      commonjs: "react",
+      commonjs2: "react",
+      amd: "react",
+      root: "react",
+    },
+  },
   // Exclude React from the bundle
-  externals: [
-    {
-      "*.css": "null",
-    },
-    nodeExternals({
-      allowlist: [/^@mui\//], // Replace with any package you want to include
-    }),
-  ], // in order to ignore all modules in node_modules folder
-  externalsPresets: {
-    node: true, // in order to ignore built-in modules like path, fs, etc.
-  },
-  optimization: {
-    splitChunks: {
-      cacheGroups: {
-        vendor: {
-          test: /[\\/]node_modules[\\/](@mui)[\\/]/, // Only include @mui
-          name: "vendor", // Name of the vendor chunk
-          chunks: "all", // Create this chunk for all entry points
-        },
-      },
-    },
-  },
+  // externals:
+  // [
+  // {
+  //   "*.css": "null",
+  // },
+  // nodeExternals({
+  //   allowlist: [/^@mui\//], // Replace with any package you want to include
+  // }),
+  // ],
+  // in order to ignore all modules in node_modules folder
+  // externalsPresets: {
+  //   node: true, // in order to ignore built-in modules like path, fs, etc.
+  // },
+  // optimization: {
+  //   splitChunks: {
+  //     cacheGroups: {
+  //       vendor: {
+  //         test: /[\\/]node_modules[\\/](@mui)[\\/]/, // Only include @mui
+  //         name: "vendor", // Name of the vendor chunk
+  //         chunks: "all", // Create this chunk for all entry points
+  //       },
+  //     },
+  //   },
+  // },
   plugins: [
     new BundleAnalyzerPlugin({
       analyzerMode: "static",

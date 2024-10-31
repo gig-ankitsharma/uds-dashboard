@@ -1,4 +1,5 @@
-import packages from "./vender.js";
-import lib from "./main.js";
+require("./src/styles.css");
 
-export default lib;
+const lib = require("./src/{{main-file-name}}");
+
+module.exports = lib;
