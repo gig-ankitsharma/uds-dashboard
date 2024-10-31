@@ -1,6 +1,6 @@
 // @ts-ignore
 import React from "react";
-import { ArrowDropDown, ArrowDropUp, Cancel } from "@mui/icons-material";
+// import { ArrowDropDown, ArrowDropUp, Cancel } from "@mui/icons-material";
 import { useRef, useState } from "react";
 
 import { useInit } from "../../hooks/useInit";
@@ -151,14 +151,15 @@ export function Select({
                     setShowOptions(false);
                   }}
                 >
-                  <Cancel />
+                  icon
+                  {/* <Cancel /> */}
                 </button>
               </li>
             )}
-            <li className="pr-2">
+            {/* <li className="pr-2">
               {showOptions && <ArrowDropUp />}
               {!showOptions && <ArrowDropDown />}
-            </li>
+            </li> */}
           </ul>
         </li>
       </ul>

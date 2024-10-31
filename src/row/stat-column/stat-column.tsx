@@ -77,7 +77,7 @@ export function StatCard({
                 className="size-14 flex justify-center items-center rounded-full"
                 style={{ backgroundColor: addAlphaToHex(color, 20) }}
               >
-                <StatIcon style={{ color }} />
+                {/* <StatIcon style={{ color }} /> */}
               </section>
             </li>
           </ul>

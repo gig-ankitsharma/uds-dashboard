@@ -17,6 +17,7 @@ const config = {
     path: path.resolve(__dirname, "dist", "src"), // Output directory
     clean: true, // Clean old build files on each build
     globalObject: "this",
+    // TODO: comment the below 'library' attribute to visualize all node_modules inside the main.*.js
     library: {
       name: "lsqUnifiedDashboard",
       type: "umd",
@@ -27,19 +28,24 @@ const config = {
   },
   module: {
     rules: [
+      // {
+      //   test: /\.tsx?$/,
+      //   exclude: /node_modules/,
+      //   use: {
+      //     loader: "babel-loader",
+      //     options: {
+      //       // Babel options can be included here, or in a .babelrc file
+      //       presets: [
+      //         "@babel/preset-typescript",
+      //         "@babel/preset-react", // Optional, if you're using React JSX
+      //       ],
+      //     },
+      //   },
+      // },
       {
         test: /\.tsx?$/,
+        use: "ts-loader",
         exclude: /node_modules/,
-        use: {
-          loader: "babel-loader",
-          options: {
-            // Babel options can be included here, or in a .babelrc file
-            presets: [
-              "@babel/preset-typescript",
-              "@babel/preset-react", // Optional, if you're using React JSX
-            ],
-          },
-        },
       },
       {
         test: /\.css$/, // Handle CSS files
@@ -60,25 +66,39 @@ const config = {
       },
     ],
   },
-  externals: {
-    React: {
-      commonjs: "react",
-      commonjs2: "react",
-      amd: "react",
-      root: "react",
-    },
-  },
-  // Exclude React from the bundle
-  // externals:
-  // [
-  // {
-  //   "*.css": "null",
+  // externals: {
+  //   React: {
+  //     commonjs: "react",
+  //     commonjs2: "react",
+  //     amd: "react",
+  //     root: "react",
+  //   },
+  //   ReactDOM: {
+  //     commonjs: "react-dom",
+  //     commonjs2: "react-dom",
+  //     amd: "react-dom",
+  //     root: "react-dom",
+  //   },
+  //   ReactApexChart: {
+  //     commonjs: "react-apexcharts",
+  //     commonjs2: "react-apexcharts",
+  //     amd: "react-apexcharts",
+  //     root: "react-apexcharts",
+  //   },
+  //   axios: {
+  //     commonjs: "axios",
+  //     commonjs2: "axios",
+  //     amd: "axios",
+  //     root: "axios",
+  //   },
   // },
-  // nodeExternals({
-  //   allowlist: [/^@mui\//], // Replace with any package you want to include
-  // }),
+  // Exclude React from the bundle
+  // externals: [
+  //   nodeExternals({
+  //     allowlist: [/^@mui\//], // Replace with any package you want to include
+  //   }),
   // ],
-  // in order to ignore all modules in node_modules folder
+  // // in order to ignore all modules in node_modules folder
   // externalsPresets: {
   //   node: true, // in order to ignore built-in modules like path, fs, etc.
   // },

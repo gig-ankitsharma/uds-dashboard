@@ -1,6 +1,6 @@
-import lib from "./lib";
+import { LSQ_DASHBOARD_LIB as importedLib } from "./lib";
 
-export const LSQ_DASHBOARD_LIB = lib;
+export const LSQ_DASHBOARD_LIB = importedLib;
 export type {
   DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
   MASTER_INPUT_BASIC_ROW_TYPE,
