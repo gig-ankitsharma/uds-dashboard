@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.1",
   "main": "index.js",
-  "types": "lib.d.ts",
+  "types": "index.d.ts",
   "exports": {
     ".": {
       "import": "./index.js"
@@ -14,14 +14,6 @@
     "src"
   ],
   "peerDependencies": {
-    "react": "^16.0.0"
-  },
-  "devDependencies": {
-    "@babel/preset-react": "^7.0.0",
-    "@babel/core": "^7.0.0",
-    "typescript": "^4.0.0"
-  },
-  "dependencies": {
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "apexcharts": "^3.53.0",

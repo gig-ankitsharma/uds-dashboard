@@ -1,23 +1,23 @@
 const fs = require("fs");
 
 const INDEX_FILE_NAME = "index.js";
-const INDEX_FILE_MAIN_NAME_HASH_REPLACE_PATTERN = "{{main-file-name}}";
+const INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN = "{{vendor-file-name}}";
 
 async function begin() {
   function updateIndexFileContent(curContent) {
     return new Promise((res, rej) => {
-      fs.readdir("./src", (err, files) => {
+      fs.readdir("./dist", (err, files) => {
         if (err) {
           rej(err);
         }
 
-        const mainFileNameWithHash = files
-          .find((f) => f.indexOf("main.") > -1)
+        const vendorFileNameWithHash = files
+          .find((f) => f.indexOf("vendor.") > -1)
           .replace(/.js$/, "");
 
         curContent = curContent.replace(
-          INDEX_FILE_MAIN_NAME_HASH_REPLACE_PATTERN,
-          mainFileNameWithHash,
+          INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN,
+          vendorFileNameWithHash,
         );
         res(curContent);
       });

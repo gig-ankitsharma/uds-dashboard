@@ -5,7 +5,7 @@ import axios, { AxiosResponse } from "axios";
 import "./app.css";
 
 // import/use/create default data of the dasboard
-import defaultConfig from "../../data/default-input.json";
+import defaultConfig from "../../src/data/default-input.json";
 
 // import the unified dashboard library and type in your applicaiton
 import {
@@ -13,8 +13,8 @@ import {
   LSQ_DASHBOARD_LIB,
   MASTER_INPUT_BASIC_ROW_TYPE,
   TRANSFORMED_TABLE_DATA_TYPE,
-} from "../..";
-import { useInit } from "../../hooks/useInit";
+} from "../../src";
+import { useInit } from "../../src/hooks/useInit";
 // import TEST_LIB from "../../test-lib";
 
 enum InputDateType {

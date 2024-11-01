@@ -21,13 +21,15 @@ fi
 # clean up
 rm -rf dist
 
-# npm run build:tsx
+npm run build:tsx
 npm run build:webpack
 
-if ls ./dist/src/main.* 1> /dev/null 2>&1; then
+if ls ./dist/src/lib.* 1> /dev/null 2>&1; then
     cp -r ./dist-resources/* ./dist
     cd ./dist
-    node post-build.js
+
+    node post-build.js    
+
     npm pack
 else 
     exit 0

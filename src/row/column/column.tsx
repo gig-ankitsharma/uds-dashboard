@@ -137,8 +137,7 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
       <ul className="flex font-bold items-center gap-2">
         <li>
           <section className="icon-wrapper flex justify-center items-center size-9">
-            icon
-            {/* <ColIcon fontSize="small" /> */}
+            <ColIcon fontSize="small" />
           </section>
         </li>
         <li>{title}</li>
@@ -212,8 +211,7 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
       <ul className="flex font-bold items-center gap-2">
         <li>
           <section className="icon-wrapper flex justify-center items-center size-9">
-            icon
-            {/* <ColIcon fontSize="small" /> */}
+            <ColIcon fontSize="small" />
           </section>
         </li>
         <li>{title}</li>
