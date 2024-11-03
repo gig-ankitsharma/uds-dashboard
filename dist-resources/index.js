@@ -1,6 +1,6 @@
 require("./dist/styles.css");
 
-require("./dist/{{vendor-file-name}}");
+// {{vendor-file-import}}
 
 const lib = require("./src/index");
 

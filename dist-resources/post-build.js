@@ -1,7 +1,7 @@
 const fs = require("fs");
 
 const INDEX_FILE_NAME = "index.js";
-const INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN = "{{vendor-file-name}}";
+const INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN = "// {{vendor-file-import}}";
 
 async function begin() {
   function updateIndexFileContent(curContent) {
@@ -11,14 +11,19 @@ async function begin() {
           rej(err);
         }
 
-        const vendorFileNameWithHash = files
-          .find((f) => f.indexOf("vendor.") > -1)
-          .replace(/.js$/, "");
+        const venderFile = files.find((f) => f.indexOf("vendor.") > -1);
 
-        curContent = curContent.replace(
-          INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN,
-          vendorFileNameWithHash,
-        );
+        if (venderFile) {
+          const venderfileNameWithoutExtention = venderFile.replace(/.js$/, "");
+
+          const importLineText = `require("./dist/${venderfileNameWithoutExtention}");`;
+
+          curContent = curContent.replace(
+            INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN,
+            importLineText,
+          );
+        }
+
         res(curContent);
       });
     });

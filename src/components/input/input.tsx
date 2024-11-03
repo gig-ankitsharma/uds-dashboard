@@ -1,6 +1,6 @@
 // @ts-ignore
 import React from "react";
-// import { Search } from "@mui/icons-material";
+import { Search } from "@mui/icons-material";
 import { ON_CHNAGE_HTML_INPUT_TYPE } from "../../types/events";
 
 interface INPUT_TYPE {
@@ -17,8 +17,7 @@ export function Input({ callback }: INPUT_TYPE) {
         onChange={callback}
       />
       <section className="absolute right-2 top-1/2 transform -translate-y-1/2">
-        icon
-        {/* <Search /> */}
+        <Search />
       </section>
     </section>
   );

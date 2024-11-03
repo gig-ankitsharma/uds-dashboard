@@ -73,27 +73,39 @@ const config = {
       },
     ],
   },
-  // Exclude React from the bundle
+  externalsType: "commonjs",
   externals: [
-    nodeExternals({
-      allowlist: [/^@mui\//], // Replace with any package you want to include
-    }),
-  ],
-  // in order to ignore all modules in node_modules folder
-  externalsPresets: {
-    node: true, // in order to ignore built-in modules like path, fs, etc.
-  },
-  optimization: {
-    splitChunks: {
-      cacheGroups: {
-        vendor: {
-          test: /[\\/]node_modules[\\/](@mui)[\\/]/, // Only include @mui
-          name: "vendor", // Name of the vendor chunk
-          chunks: "all", // Create this chunk for all entry points
-        },
-      },
+    {
+      react: "React",
+      "react-dom": "ReactDOM",
+      "react-apexcharts": "ReactApexChart",
+      axios: "axios",
+      "@mui/icons-material": "MUIIcons",
     },
-  },
+  ],
+  // TODO: if exclusion is needed uncomment the below code
+  // Exclude React from the bundle
+  // externals: [
+  //   nodeExternals({
+  //     allowlist: [/^@mui\//], // Replace with any package you want to include
+  //   }),
+  // ],
+  // in order to ignore all modules in node_modules folder
+  // externalsPresets: {
+  //   node: true, // in order to ignore built-in modules like path, fs, etc.
+  // },
+  // TODO: Later add the build optimizations
+  // optimization: {
+  //   splitChunks: {
+  //     cacheGroups: {
+  //       vendor: {
+  //         test: /[\\/]node_modules[\\/](@mui|@emotion|stylis)[\\/]/, // Only include @mui
+  //         name: "vendor", // Name of the vendor chunk
+  //         chunks: "all", // Create this chunk for all entry points
+  //       },
+  //     },
+  //   },
+  // },
   plugins: [
     new BundleAnalyzerPlugin({
       analyzerMode: "static",
