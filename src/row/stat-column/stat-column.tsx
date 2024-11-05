@@ -5,11 +5,12 @@ import "./stat-column.css";
 
 import { STAT_COL_MAPPING_DETAILS_TYPE, API_DATA_TYPE } from "../../types";
 import { addAlphaToHex } from "../../common";
-import { useRowsStore } from "../../reducer/rows.store";
 import { useInit } from "../../hooks/useInit";
-import { apiHandler, CHART_DATA_TYPE } from "../../data-fetch-layer";
-import { ROWS_REDUCER_ACTIONS } from "../../reducer/rows.reducer";
+import { apiHandler } from "../../data-fetch-layer";
 import { icons } from "../../icons";
+import { useDispatch, useSelector } from "react-redux";
+import { setData } from "../../reducer/rows.slice";
+import { ROOT_STORE_TYPE } from "../../reducer/store";
 
 interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
   mappings: {
@@ -93,30 +94,45 @@ interface RenderStatCardType {
   stats: { [key: string]: STAT_CARD_DATA_TYPE };
   api: API_DATA_TYPE;
 }
-export function CardColumn({ id, childId, stats, api }: RenderStatCardType) {
-  const dispatch = useRowsStore()[1];
+export function CardColumn({ id, childId, api }: RenderStatCardType) {
+  const dispatch = useDispatch();
+  const style: CSSProperties = {};
+
+  const stats = useSelector((state: ROOT_STORE_TYPE) => {
+    const curRow = state.row[id];
+
+    if (curRow) {
+      const curCol = curRow.cols[childId];
+
+      if ("stats" in curCol) {
+        return curCol.stats;
+      }
+    }
+
+    return null;
+  });
 
   useInit(() => {
     apiHandler
       .GET(api)
       .then((data) => {
-        dispatch({
-          data: data as CHART_DATA_TYPE,
-          parentId: id,
-          childId: childId,
-          type: ROWS_REDUCER_ACTIONS.SET_STAT_DATA,
-        });
+        dispatch(
+          setData({
+            data: data,
+            parentId: id,
+            childId: childId,
+          }),
+        );
       })
       .catch(console.error);
   });
 
-  const style: CSSProperties = {};
-
   return (
     <section style={style} className="col flex-grow stat-cards">
-      {Object.keys(stats).map((s, i) => (
-        <StatCard key={i} {...stats[s]}></StatCard>
-      ))}
+      {stats &&
+        Object.keys(stats).map((s, i) => (
+          <StatCard key={i} {...stats[s]}></StatCard>
+        ))}
     </section>
   );
 }

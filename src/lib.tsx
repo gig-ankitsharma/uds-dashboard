@@ -1,5 +1,7 @@
 // @ts-ignore
-import React, { useReducer } from "react";
+import React from "react";
+import { store } from "./reducer/store";
+import { Provider } from "react-redux";
 
 import "./lib.css";
 
@@ -10,14 +12,10 @@ import {
   STAT_COL_MAPPING_DETAILS_TYPE,
 } from "./types";
 import { STAT_CARD_DATA_TYPE } from "./row/stat-column/stat-column";
-import { Row, RowType } from "./row/row";
-import { rowsReducer } from "./reducer/rows.reducer";
-import { RowsStoreProvider } from "./reducer/rows.store";
+import { Rows, RowType } from "./row/row";
 import { colors, defaultColor } from "./theme";
 import { CHART_COL, TAB_COL, TABS_TYPE } from "./row/column/column";
 import { STAT_COL } from "./row/stat-column/stat-column";
-
-export type DashboardCreaterAppType = RowType[];
 
 export function LSQ_DASHBOARD_LIB({
   config,
@@ -169,19 +167,12 @@ export function LSQ_DASHBOARD_LIB({
     }
   }
 
-  const [rows, dispatch] = useReducer<typeof rowsReducer>(
-    rowsReducer,
-    normalizedConfig,
-  );
-
   return (
-    <RowsStoreProvider reducerData={[rows, dispatch]}>
+    <Provider store={store}>
       <section id={LSQ_DASHBOARD_ROOT_ELEM_ID} className="lib w-full px-6">
-        {rows.map((r) => {
-          return <Row key={r.id} id={r.id} cols={r.cols} />;
-        })}
+        <Rows rows={normalizedConfig} />
       </section>
-    </RowsStoreProvider>
+    </Provider>
   );
 }
 

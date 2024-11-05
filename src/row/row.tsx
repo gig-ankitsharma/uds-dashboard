@@ -1,10 +1,13 @@
 // @ts-ignore
 import React from "react";
+import { useDispatch } from "react-redux";
 
 import "./row.css";
 
 import { CHART_COL, Column, TAB_COL, TabColumn } from "./column/column";
 import { CardColumn, STAT_COL } from "./stat-column/stat-column";
+import { useInit } from "../hooks/useInit";
+import { init } from "../reducer/rows.slice";
 
 type COLS_DATA_TYPE = STAT_COL | CHART_COL | TAB_COL;
 
@@ -13,7 +16,7 @@ export interface RowType {
   cols: COLS_DATA_TYPE[];
 }
 
-export function Row({ id, cols }: RowType) {
+function Row({ id, cols }: RowType) {
   return (
     <section key={id} className="row flex flex-wrap gap-6" style={{}}>
       {cols.map((input, i) => {
@@ -31,5 +34,21 @@ export function Row({ id, cols }: RowType) {
         }
       })}
     </section>
+  );
+}
+
+export function Rows({ rows }: { rows: RowType[] }) {
+  const dispatch = useDispatch();
+
+  useInit(() => {
+    dispatch(init(rows));
+  });
+
+  return (
+    <>
+      {rows.map((r) => {
+        return <Row key={r.id} id={r.id} cols={r.cols} />;
+      })}
+    </>
   );
 }

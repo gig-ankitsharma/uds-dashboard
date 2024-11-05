@@ -1,14 +1,15 @@
 // @ts-ignore
 import React, { CSSProperties } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
 import { apiHandler, CHART_DATA_TYPE } from "../../data-fetch-layer";
-import { useRowsStore } from "../../reducer/rows.store";
 import { useInit } from "../../hooks/useInit";
-import { ROWS_REDUCER_ACTIONS } from "../../reducer/rows.reducer";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
 import { TableChart } from "../../charts/table";
+import { setData } from "../../reducer/rows.slice";
+import { ROOT_STORE_TYPE } from "../../reducer/store";
 
 export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
   value: string;
@@ -41,32 +42,42 @@ interface RENDER_CHART_TYPE {
   id: number;
   childId: number;
   tabId?: number;
-  isTab: boolean;
   input: INPUT_CHART_DATA_DETAILS_TYPE;
 }
 function RenderCharts({
   id,
   childId,
   tabId,
-  isTab,
-  input: { type, data, options, api },
+  input: { type, options, api },
 }: RENDER_CHART_TYPE) {
+  const dispatch = useDispatch();
   const style: CSSProperties = {};
 
-  const dispatch = useRowsStore()[1];
+  const data = useSelector((state: ROOT_STORE_TYPE) => {
+    const curRow = state.row[id];
+
+    if (curRow) {
+      const curCol = curRow.cols[childId];
+
+      if ("data" in curCol && curCol.data) {
+        return curCol.data;
+      }
+    }
+
+    return null;
+  });
 
   useInit(async () => {
     try {
       const data = await apiHandler.GET(api);
-      dispatch({
-        data,
-        parentId: id,
-        childId: childId,
-        tabId,
-        type: isTab
-          ? ROWS_REDUCER_ACTIONS.SET_TABS_DATA
-          : ROWS_REDUCER_ACTIONS.SET_ROOT_DATA,
-      });
+      dispatch(
+        setData({
+          parentId: id,
+          childId: childId,
+          tabId,
+          data,
+        }),
+      );
     } catch (e) {
       console.error(e);
     }
@@ -173,7 +184,6 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
                 id={id}
                 childId={keyIndex}
                 tabId={activeIndex}
-                isTab={true}
                 input={{
                   type: tabs[activeIndex].type,
                   data: tabs[activeIndex].data,
@@ -216,7 +226,7 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         </li>
         <li>{title}</li>
       </ul>
-      <RenderCharts id={id} childId={keyIndex} isTab={false} input={input} />
+      <RenderCharts id={id} childId={keyIndex} input={input} />
     </section>
   );
 }
