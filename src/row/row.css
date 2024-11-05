@@ -5,7 +5,7 @@
     height: 500px;
     ul {
       li {
-        .icon-wrapper {
+        .col-symbol {
           background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
         }
       }

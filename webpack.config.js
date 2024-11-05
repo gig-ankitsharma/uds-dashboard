@@ -2,8 +2,10 @@ import { BundleAnalyzerPlugin } from "webpack-bundle-analyzer";
 import path from "path";
 import { fileURLToPath } from "url";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
-import nodeExternals from "webpack-node-externals";
 import CopyWebpackPlugin from "copy-webpack-plugin";
+
+// TODO: include if vendor needs to be created seperately
+// import nodeExternals from "webpack-node-externals";
 
 const isProduction = process.env.NODE_ENV == "production";
 
@@ -29,6 +31,7 @@ const config = {
   },
   module: {
     rules: [
+      // process all the app source code files
       {
         test: /\.tsx?$/,
         exclude: /node_modules/,
@@ -49,16 +52,13 @@ const config = {
           },
         },
       },
-      // {
-      //   test: /\.tsx?$/,
-      //   use: "ts-loader",
-      //   exclude: /node_modules/,
-      // },
+      // process all the app source CSS code files
       {
         test: /\.css$/, // Handle CSS files
         use: [MiniCssExtractPlugin.loader, "css-loader", "postcss-loader"],
         exclude: /node_modules/,
       },
+      // process all the app others files
       {
         test: /\.(png|jpg|gif|svg|ttf|woff|woff2)$/, // Handle image and font files
         use: [
