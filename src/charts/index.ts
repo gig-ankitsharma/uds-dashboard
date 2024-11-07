@@ -31,6 +31,8 @@ export function globalResponseDataMapper(
     return color;
   }
 
+  // TODO: the curData comes from redux store and is immutable
+  // need to use dispatch
   function dfsMapNestedChartData(curData: CHART_DATA_VALUE_TYPE) {
     if (mappings && typeof mappings === "object") {
       for (const key in curData) {
@@ -39,16 +41,16 @@ export function globalResponseDataMapper(
             const color = mappings[curData[key]].color;
             const value = mappings[curData[key]].value;
 
-            if (color) curData.color = color;
-            else curData.color = getColor();
+            // if (color) curData.color = color;
+            // else curData.color = getColor();
 
             if (value) {
-              curData.mappedLabel = value;
+              // curData.mappedLabel = value;
             }
           }
           // no mapping then directly add a default color
           else {
-            curData.color = getColor();
+            // curData.color = getColor();
           }
         } else {
           if (Array.isArray(curData[key])) {

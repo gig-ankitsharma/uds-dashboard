@@ -21,7 +21,6 @@ export type CHART_MAPPING_TYPE =
   | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
 
 export interface API_DATA_TYPE {
-  url: string;
   payload: any;
   mappings?: CHART_MAPPING_TYPE;
 }

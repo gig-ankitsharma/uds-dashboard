@@ -6,11 +6,10 @@ import "./stat-column.css";
 import { STAT_COL_MAPPING_DETAILS_TYPE, API_DATA_TYPE } from "../../types";
 import { addAlphaToHex } from "../../common";
 import { useInit } from "../../hooks/useInit";
-import { apiHandler } from "../../data-fetch-layer";
 import { icons } from "../../icons";
 import { useDispatch, useSelector } from "react-redux";
-import { setData } from "../../reducer/rows.slice";
-import { ROOT_STORE_TYPE } from "../../reducer/store";
+import { fetchCol } from "../../reducer/rows.slice";
+import { ROOT_STORE_DISPATCH_TYPE, ROOT_STORE_TYPE } from "../../reducer/store";
 
 interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
   mappings: {
@@ -21,6 +20,8 @@ interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
 export interface STAT_COL {
   api: STAT_COL_API_DATA_TYPE;
   stats: { [key: string]: STAT_CARD_DATA_TYPE };
+  loading: boolean;
+  error: string;
 }
 
 export interface STAT_ROW_DATA_TYPE {
@@ -95,43 +96,35 @@ interface RenderStatCardType {
   api: API_DATA_TYPE;
 }
 export function CardColumn({ id, childId, api }: RenderStatCardType) {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const style: CSSProperties = {};
 
-  const stats = useSelector((state: ROOT_STORE_TYPE) => {
-    const curRow = state.row[id];
+  const curColData = useSelector((state: ROOT_STORE_TYPE) => {
+    const curCol = state.row[id].cols[childId];
 
-    if (curRow) {
-      const curCol = curRow.cols[childId];
-
-      if ("stats" in curCol) {
-        return curCol.stats;
-      }
+    // make sure the data is of STAT_COL
+    if ("stats" in curCol) {
+      return curCol;
     }
 
     return null;
   });
 
   useInit(() => {
-    apiHandler
-      .GET(api)
-      .then((data) => {
-        dispatch(
-          setData({
-            data: data,
-            parentId: id,
-            childId: childId,
-          }),
-        );
-      })
-      .catch(console.error);
+    if (curColData)
+      dispatch(
+        fetchCol({
+          payload: curColData.api.payload,
+          colIdIndexes: { parentId: id, childId },
+        }),
+      );
   });
 
   return (
     <section style={style} className="col flex-grow stat-cards">
-      {stats &&
-        Object.keys(stats).map((s, i) => (
-          <StatCard key={i} {...stats[s]}></StatCard>
+      {curColData &&
+        Object.keys(curColData.stats).map((s, i) => (
+          <StatCard key={i} {...curColData.stats[s]}></StatCard>
         ))}
     </section>
   );

@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
 export const useInit = (cb: Function, ...args: any) => {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useRef(false);
 
   useEffect(() => {
-    if (!mounted) {
-      setMounted(true);
+    if (!mounted.current) {
+      mounted.current = true;
       cb(...args);
     }
   }, [mounted, cb, args]);

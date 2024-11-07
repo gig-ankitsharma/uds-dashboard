@@ -3,13 +3,13 @@ import React, { CSSProperties } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
-import { apiHandler, CHART_DATA_TYPE } from "../../data-fetch-layer";
+import { CHART_DATA_TYPE, COL_INDEX_TYPE } from "../../data-fetch-layer";
 import { useInit } from "../../hooks/useInit";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
 import { TableChart } from "../../charts/table";
-import { setData } from "../../reducer/rows.slice";
-import { ROOT_STORE_TYPE } from "../../reducer/store";
+import { fetchCol } from "../../reducer/rows.slice";
+import { ROOT_STORE_TYPE, ROOT_STORE_DISPATCH_TYPE } from "../../reducer/store";
 
 export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
   value: string;
@@ -17,6 +17,8 @@ export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   data: CHART_DATA_TYPE | null;
   api: API_DATA_TYPE;
+  loading: boolean;
+  error: string;
 }
 
 export interface TAB_COL {
@@ -26,92 +28,77 @@ export interface TAB_COL {
   span?: string;
 }
 
-interface INPUT_CHART_DATA_DETAILS_TYPE extends CHART_OPTIONS_TYPE {
+export interface CHART_COL extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   data: CHART_DATA_TYPE | null;
   api: API_DATA_TYPE;
-}
-
-export interface CHART_COL extends INPUT_CHART_DATA_DETAILS_TYPE {
+  loading: boolean;
+  error: string;
   title: string;
   iconName: string;
   span?: string;
 }
 
-interface RENDER_CHART_TYPE {
-  id: number;
-  childId: number;
-  tabId?: number;
-  input: INPUT_CHART_DATA_DETAILS_TYPE;
-}
-function RenderCharts({
-  id,
-  childId,
-  tabId,
-  input: { type, options, api },
-}: RENDER_CHART_TYPE) {
-  const dispatch = useDispatch();
+function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
+  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const style: CSSProperties = {};
 
-  const data = useSelector((state: ROOT_STORE_TYPE) => {
-    const curRow = state.row[id];
+  const curColData = useSelector((state: ROOT_STORE_TYPE) => {
+    const curRow = state.row[parentId];
 
     if (curRow) {
       const curCol = curRow.cols[childId];
 
-      if ("data" in curCol && curCol.data) {
-        return curCol.data;
+      if ("data" in curCol) {
+        return curCol;
       }
     }
 
     return null;
   });
 
-  useInit(async () => {
-    try {
-      const data = await apiHandler.GET(api);
+  if (curColData) {
+    const { type, data, api, options } = curColData;
+
+    useInit(() => {
       dispatch(
-        setData({
-          parentId: id,
-          childId: childId,
-          tabId,
-          data,
+        fetchCol({
+          payload: api.payload,
+          colIdIndexes: { parentId, childId },
         }),
       );
-    } catch (e) {
-      console.error(e);
-    }
-  });
+    });
 
-  if (data) {
-    return (
-      <>
-        {type === CHART_TYPE.BASIC_BARS && (
-          <BarChart style={style} input={{ data, mappings: api.mappings }} />
-        )}
-        {type === CHART_TYPE.BASIC_HISTOGRAM && (
-          <HistogramChart data={data} style={style} />
-        )}
-        {type === CHART_TYPE.BASIC_DONUT && (
-          <DonutChart
-            label={options?.label ?? ""}
-            style={style}
-            input={{ mappings: api.mappings, data }}
-          />
-        )}
-        {type === CHART_TYPE.BASIC_TABLE && (
-          <TableChart
-            id={id}
-            style={style}
-            input={{ data, options, mappings: api.mappings }}
-          />
-        )}
-      </>
-    );
+    if (data) {
+      return (
+        <>
+          {type === CHART_TYPE.BASIC_BARS && (
+            <BarChart style={style} input={{ data, mappings: api.mappings }} />
+          )}
+          {type === CHART_TYPE.BASIC_HISTOGRAM && (
+            <HistogramChart data={data} style={style} />
+          )}
+          {type === CHART_TYPE.BASIC_DONUT && (
+            <DonutChart
+              label={options?.label ?? ""}
+              style={style}
+              input={{ mappings: api.mappings, data }}
+            />
+          )}
+          {type === CHART_TYPE.BASIC_TABLE && (
+            <TableChart
+              id={parentId}
+              style={style}
+              input={{ data, options, mappings: api.mappings }}
+            />
+          )}
+        </>
+      );
+    }
   }
 
   return (
-    <section key={id} className="loading-data">
+    <section key={parentId} className="loading-data">
       <p>Loading...</p>
     </section>
   );
@@ -181,14 +168,9 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
           <section className="tab">
             {tabs[activeIndex] && (
               <RenderCharts
-                id={id}
+                parentId={id}
                 childId={keyIndex}
                 tabId={activeIndex}
-                input={{
-                  type: tabs[activeIndex].type,
-                  data: tabs[activeIndex].data,
-                  api: tabs[activeIndex].api,
-                }}
               />
             )}
           </section>
@@ -226,7 +208,7 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         </li>
         <li>{title}</li>
       </ul>
-      <RenderCharts id={id} childId={keyIndex} input={input} />
+      <RenderCharts parentId={id} childId={keyIndex} />
     </section>
   );
 }

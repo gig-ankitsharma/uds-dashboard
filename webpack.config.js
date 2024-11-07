@@ -81,6 +81,9 @@ const config = {
       "react-apexcharts": "ReactApexChart",
       axios: "axios",
       "@mui/icons-material": "MUIIcons",
+      redux: "redux",
+      "react-redux": "react-redux",
+      "@reduxjs/toolkit": "@reduxjs/toolkit",
     },
   ],
   // TODO: if exclusion is needed uncomment the below code

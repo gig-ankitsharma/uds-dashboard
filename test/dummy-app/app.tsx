@@ -63,6 +63,7 @@ export function App() {
                   method: "get",
                   url: `https://localhost:5002/api/DeveloperApp/RetrieveById?id=${curRow[colKey].originalVal}_1`,
                   headers: {
+                    // @ts-ignore
                     Authorization: import.meta.env.VITE_LAPP_API_KEY,
                   },
                 };
@@ -159,7 +160,7 @@ export function App() {
     // defaultConfig.splice(2, 1);
     // defaultConfig.splice(1, 1);
     defaultConfig.splice(1, 4);
-    // defaultConfig[0].cols?.splice(1, 1);
+    // defaultConfig[0].cols?.splice(0, 1);
     // */
 
     setConfig(defaultConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
