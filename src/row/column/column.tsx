@@ -49,8 +49,14 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
     if (curRow) {
       const curCol = curRow.cols[childId];
 
-      if ("data" in curCol) {
-        return curCol;
+      if ("tabs" in curCol) {
+        if (typeof tabId === "number") {
+          return curCol.tabs[tabId];
+        }
+      } else {
+        if ("data" in curCol) {
+          return curCol;
+        }
       }
     }
 
@@ -64,7 +70,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
       dispatch(
         fetchCol({
           payload: api.payload,
-          colIdIndexes: { parentId, childId },
+          colIdIndexes: { parentId, childId, tabId },
         }),
       );
     });
@@ -73,7 +79,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
       return (
         <>
           {type === CHART_TYPE.BASIC_BARS && (
-            <BarChart style={style} input={{ data, mappings: api.mappings }} />
+            <BarChart style={style} data={data} />
           )}
           {type === CHART_TYPE.BASIC_HISTOGRAM && (
             <HistogramChart data={data} style={style} />
@@ -82,7 +88,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
             <DonutChart
               label={options?.label ?? ""}
               style={style}
-              input={{ mappings: api.mappings, data }}
+              data={data}
             />
           )}
           {type === CHART_TYPE.BASIC_TABLE && (

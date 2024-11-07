@@ -16,6 +16,7 @@ import { colors, defaultColor } from "../theme";
 import { CHART_COL, TAB_COL, TABS_TYPE } from "../row/column/column";
 import { arrayToObject } from "../common";
 import { STAT_CARD_DATA_TYPE, STAT_COL } from "../row/stat-column/stat-column";
+import { globalResponseDataMapper } from "../charts";
 
 const initialState: ROW_TYPE[] = [];
 
@@ -43,10 +44,13 @@ const setNestedData = (
       }
     } else if ("tabs" in column) {
       if (typeof tabId === "number" && "data" in data)
-        column.tabs[tabId].data = data;
+        column.tabs[tabId].data = globalResponseDataMapper(
+          data,
+          column.tabs[tabId].api.mappings,
+        );
     } else {
       if ("data" in data) {
-        column.data = data;
+        column.data = globalResponseDataMapper(data, column.api.mappings);
       }
     }
   }
@@ -258,6 +262,10 @@ export const rowsSlice = createSlice({
         }
       }
     },
+    updateColors: (
+      state,
+      action: PayloadAction<MASTER_INPUT_BASIC_ROW_TYPE[]>,
+    ) => {},
   },
   extraReducers: (builder) => {
     builder

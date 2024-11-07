@@ -6,24 +6,18 @@ import { createPortal } from "react-dom";
 import "./donut.css";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
-import { globalResponseDataMapper } from ".";
-import { CHART_MAPPING_TYPE, CHART_OPTIONS_TYPE } from "../types";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 import { useStateMemo } from "../hooks/useStateMemo";
-
-interface DONUT_INPUT_TYPE extends CHART_OPTIONS_TYPE {
-  data: CHART_DATA_TYPE;
-  mappings?: CHART_MAPPING_TYPE;
-}
 
 interface DONUT_CHART_TYPE {
   style: CSSProperties;
   label: string;
-  input: DONUT_INPUT_TYPE;
+  data: CHART_DATA_TYPE;
 }
-
-interface DONUT_CHART_DATA_TYPE {
-  data: { [key: string]: string | number }[];
+export interface DONUT_DATA_TYPE {
+  data: {
+    [key: string]: number | string;
+  }[];
 }
 
 interface TOOLTIP_CONFIG_STATE_TYPE {
@@ -39,13 +33,8 @@ const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
   y: 0,
 };
 
-export function DonutChart({ label, input }: DONUT_CHART_TYPE) {
-  const { mappings, data } = input;
-  const normalizedData = globalResponseDataMapper(
-    data,
-    mappings,
-  ) as DONUT_CHART_DATA_TYPE;
-
+export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
+  const normalizedData = data as DONUT_DATA_TYPE;
   const [tooltipConfig, setTooltipConfig] = useStateMemo(
     defaultTooltipState,
     (prevState, curState) => {

@@ -17,7 +17,7 @@ interface BAR_INPUT_TYPE extends CHART_OPTIONS_TYPE {
 
 interface BAR_CHART_PROP_TYPE {
   style: CSSProperties;
-  input: BAR_INPUT_TYPE;
+  data: CHART_DATA_TYPE;
 }
 
 interface BAR_CHART_DATA_TYPE {
@@ -61,15 +61,12 @@ function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
   return true;
 }
 
-export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
-  const { data, mappings } = input;
-  const normalizedBarData = globalResponseDataMapper(data, mappings);
-
+export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
   const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
   const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
 
-  if (isBarChartDataType(normalizedBarData)) {
-    const { data: series } = normalizedBarData;
+  if (isBarChartDataType(data)) {
+    const { data: series } = data;
 
     const valueLabelSet = new Set<string>();
     const xAxisLabelSet = new Set<string>();

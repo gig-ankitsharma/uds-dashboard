@@ -40,17 +40,21 @@ export interface CHART_OPTIONS_TYPE {
   };
 }
 
+export interface TRANSFORMED_TABLE_THEAD_DATA_TYPE {
+  key: string;
+  mappedKey?: string;
+}
+
+export interface TRANSFORMED_TABLE_TBODY_DATA_TYPE {
+  [key: string]: {
+    originalVal: string;
+    transformedVal: string | (() => JSX.Element);
+  };
+}
+
 export interface TRANSFORMED_TABLE_DATA_TYPE {
-  thead: {
-    key: string;
-    mappedKey?: string;
-  }[];
-  tbody: {
-    [key: string]: {
-      originalVal: string;
-      transformedVal: string | (() => JSX.Element);
-    };
-  }[];
+  thead: TRANSFORMED_TABLE_THEAD_DATA_TYPE[];
+  tbody: TRANSFORMED_TABLE_TBODY_DATA_TYPE[];
 }
 
 export type DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = (

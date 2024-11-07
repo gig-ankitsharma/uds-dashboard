@@ -8,6 +8,8 @@ import {
   CHART_OPTIONS_TYPE,
   NetworkError,
   TRANSFORMED_TABLE_DATA_TYPE,
+  TRANSFORMED_TABLE_TBODY_DATA_TYPE,
+  TRANSFORMED_TABLE_THEAD_DATA_TYPE,
 } from "../types";
 import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
@@ -155,38 +157,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
         );
       })
       .map((tb, i) => (
-        <tr className="border-b border-gray-100 hover:bg-gray-50" key={i}>
-          {thead.map((th, j) => {
-            const RowValue = tb[th.key].transformedVal;
-
-            // TODO: fix the unique key issue
-            const key = `${tb[th.key].originalVal}-${i}-${j}`;
-
-            return (
-              <>
-                {!RowValue && (
-                  <td
-                    className="py-3 px-6 text-left column-name-wrapper"
-                    key={key}
-                    title={tb[th.key].originalVal}
-                  >
-                    <span>{tb[th.key].originalVal}</span>
-                  </td>
-                )}
-                {typeof RowValue === "string" && RowValue && (
-                  <td
-                    className="py-3 px-6 text-left column-name-wrapper"
-                    key={key}
-                    title={tb[th.key].originalVal}
-                  >
-                    <span>{RowValue}</span>
-                  </td>
-                )}
-                {typeof RowValue != "string" && <RowValue key={key} />}
-              </>
-            );
-          })}
-        </tr>
+        <TableRow key={i} keyId={i.toString()} thead={thead} tb={tb} />
       ));
 
     return (
@@ -265,6 +236,64 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
       </section>
     );
   }
+}
+
+interface TABLE_COL_DATA_TYPE {
+  keyId: string;
+  RowValue: string | (() => JSX.Element);
+  th: TRANSFORMED_TABLE_THEAD_DATA_TYPE;
+  tb: TRANSFORMED_TABLE_TBODY_DATA_TYPE;
+}
+
+function TableCol({ keyId, RowValue, th, tb }: TABLE_COL_DATA_TYPE) {
+  return (
+    <>
+      {!RowValue && (
+        <td
+          className="py-3 px-6 text-left column-name-wrapper"
+          key={keyId}
+          title={tb[th.key].originalVal}
+        >
+          <span>{tb[th.key].originalVal}</span>
+        </td>
+      )}
+      {typeof RowValue === "string" && RowValue && (
+        <td
+          className="py-3 px-6 text-left column-name-wrapper"
+          key={keyId}
+          title={tb[th.key].originalVal}
+        >
+          <span>{RowValue}</span>
+        </td>
+      )}
+      {typeof RowValue != "string" && <RowValue key={keyId} />}
+    </>
+  );
+}
+
+interface TABLE_ROW_DATA_TYPE {
+  keyId: string;
+  thead: TRANSFORMED_TABLE_THEAD_DATA_TYPE[];
+  tb: TRANSFORMED_TABLE_TBODY_DATA_TYPE;
+}
+
+function TableRow({ keyId, thead, tb }: TABLE_ROW_DATA_TYPE) {
+  return (
+    <tr className="border-b border-gray-100 hover:bg-gray-50" key={keyId}>
+      {thead.map((th, j) => {
+        // TODO: fix the unique key issue
+        return (
+          <TableCol
+            key={`${tb[th.key].originalVal}-${keyId}-${j}`}
+            RowValue={tb[th.key].transformedVal}
+            keyId={`${tb[th.key].originalVal}-${keyId}-${j}`}
+            th={th}
+            tb={tb}
+          />
+        );
+      })}
+    </tr>
+  );
 }
 
 function LoadingTableShimmer() {
