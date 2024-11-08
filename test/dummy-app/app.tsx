@@ -5,11 +5,12 @@ import axios, { AxiosResponse } from "axios";
 import "./app.css";
 
 // import/use/create default data of the dasboard
-import defaultConfig from "../../src/data/default-input.json";
+import { inputConfig } from "../../src/data/default-input";
 
 // import the unified dashboard library and type in your applicaiton
 import {
   DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
+  ENV,
   LSQ_DASHBOARD_LIB,
   MASTER_INPUT_BASIC_ROW_TYPE,
   TRANSFORMED_TABLE_DATA_TYPE,
@@ -153,24 +154,31 @@ export function App() {
       };
 
     // @ts-ignore
-    // defaultConfig[4].cols[1].mappings = errorDetailsPerLappDataMapper;
+    // inputConfig[4].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // /** ignore few config inputs
-    defaultConfig.splice(0, 4);
-    // defaultConfig.splice(1, 2);
-    // defaultConfig.splice(1, 1);
-    // defaultConfig.splice(1, 4);
-    // defaultConfig[0].cols?.splice(0, 1);
+    // inputConfig.splice(1, 1);
+    // inputConfig.splice(2, 1);
+    // inputConfig.splice(1, 1);
+    inputConfig.splice(1, 4);
+    // inputConfig[0].cols?.splice(0, 1);
     // */
 
-    setConfig(defaultConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
+    setConfig(inputConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
+  };
+
+  const getToken = async () => {
+    const t = localStorage.getItem("uds-ess-query-api-auth-token");
+    if (t) setToken(t);
   };
 
   useInit(() => {
     mapRowErrDetailsPerLapp();
+    getToken();
   });
 
   const [config, setConfig] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
+  const [token, setToken] = useState("");
 
   const onDateChange = (
     e: React.FormEvent<HTMLInputElement>,
@@ -222,13 +230,13 @@ export function App() {
           ></input>
         </section>
         <section className="outlet">
-          {config.length && (
+          {config.length && token && (
             <LSQ_DASHBOARD_LIB
               config={config}
-              token={"some-token"}
-              env={"production"}
-              region={"ap-southeast-1"}
-              url={"some-third-party-url"}
+              token={token}
+              env={ENV.dev}
+              // region={"ap-southeast-1"}
+              // host={"some-third-party-url"}
               notifyTokenExpired={() => {
                 // call the api to fetch the token again
               }}

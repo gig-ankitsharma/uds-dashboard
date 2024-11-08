@@ -6,9 +6,8 @@ import "./row.css";
 
 import { CHART_COL, Column, TAB_COL, TabColumn } from "./column/column";
 import { CardColumn, STAT_COL } from "./stat-column/stat-column";
-import { useInit } from "../hooks/useInit";
-import { init } from "../reducer/rows.slice";
-import { ROOT_STORE_TYPE } from "../reducer/store";
+import { useInit } from "../hooks";
+import { ENV, init, initConfig, ROOT_STORE_TYPE } from "../reducer";
 import { MASTER_INPUT_BASIC_ROW_TYPE } from "../types";
 
 type COLS_DATA_TYPE = STAT_COL | CHART_COL | TAB_COL;
@@ -41,11 +40,19 @@ function Row({ id }: { id: number }) {
   );
 }
 
-export function Rows({ config }: { config: MASTER_INPUT_BASIC_ROW_TYPE[] }) {
+interface ROWS_INPUT_DATA_TYPE {
+  input: MASTER_INPUT_BASIC_ROW_TYPE[];
+  token: string;
+  env: ENV;
+  host?: string;
+}
+
+export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
   const dispatch = useDispatch();
 
   useInit(() => {
-    dispatch(init(config));
+    dispatch(init(input));
+    dispatch(initConfig({ env, host }));
   });
 
   // load the rows from the store

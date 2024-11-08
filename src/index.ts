@@ -6,3 +6,5 @@ export type {
   MASTER_INPUT_BASIC_ROW_TYPE,
   TRANSFORMED_TABLE_DATA_TYPE,
 } from "./types";
+
+export { ENV } from "./reducer/config.slice";

@@ -1,0 +1,6 @@
+{
+  "dev": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
+  "test": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
+  "stage": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
+  "prod": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com"
+}
