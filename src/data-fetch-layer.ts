@@ -28,50 +28,45 @@ export interface API_AGGREGATION_TYPE {
   subAgg?: API_AGGREGATION_TYPE;
 }
 
-type API_FILTER_TYPE = {
+export type API_FILTER_TYPE = {
   key: string;
   value: string;
   operator: string;
 }[];
 
-interface API_PAYLOAD_TYPE {
-  token: string;
-  url: string;
+export type API_RANGE_TYPE = {
+  key: string;
+  startDate: string;
+  endDate: string;
+};
+
+export interface API_PAYLOAD_DATA_TYPE {
   filters: API_FILTER_TYPE;
-  range?: {
-    key: string;
-    startDate: string;
-    endDate: string;
-  };
+  range?: API_RANGE_TYPE;
   aggregations: API_AGGREGATION_TYPE;
 }
 
-export interface COL_INDEX_TYPE {
-  parentId: number;
-  childId: number;
-  tabId?: number;
-}
-
-export interface API_REQUEST_TYPE {
-  colIdIndexes: COL_INDEX_TYPE;
-  payload: API_PAYLOAD_TYPE;
+interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
+  token: string;
+  url: string;
 }
 
 export const apiHandler = {
-  GET: async (req: API_PAYLOAD_TYPE) => {
+  GET: async (req: API_HANDLER_REQUEST_DATA_TYPE) => {
     if (localStorage.getItem("use-dummy-uds-apis") === "true") {
       return new Promise<CHART_DATA_TYPE | STAT_ROW_DATA_TYPE>((res) => {
         setTimeout(() => {
+          const apiReqData = req.filters[0];
           // @ts-ignore
-          if (req.filters.isTab) {
+          if (apiReqData.isTab) {
             const apiRes =
               // @ts-ignore
-              allData[req.filters.name as string].tabs[req.filters.id];
+              allData[apiReqData.name as string].tabs[apiReqData.id];
 
             res(apiRes);
           } else {
             // @ts-ignore
-            const apiRes = allData[req.filters.name as string][req.filters.id];
+            const apiRes = allData[apiReqData.name as string][apiReqData.id];
             res(apiRes);
           }
         }, 1000);

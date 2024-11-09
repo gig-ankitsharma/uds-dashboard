@@ -7,4 +7,4 @@ export type {
   TRANSFORMED_TABLE_DATA_TYPE,
 } from "./types";
 
-export { ENV } from "./reducer/config.slice";
+export { ENV } from "./reducer";

@@ -52,7 +52,7 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
 
   useInit(() => {
     dispatch(init(input));
-    dispatch(initConfig({ env, host }));
+    dispatch(initConfig({ env, host, token }));
   });
 
   // load the rows from the store

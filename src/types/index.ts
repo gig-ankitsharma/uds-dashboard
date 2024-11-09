@@ -1,3 +1,10 @@
+import {
+  API_AGGREGATION_TYPE,
+  API_FILTER_TYPE,
+  API_PAYLOAD_DATA_TYPE,
+  API_RANGE_TYPE,
+} from "../data-fetch-layer";
+
 export enum CHART_TYPE {
   STAT_CARD = "stat-card",
   BASIC_DONUT = "basic-donut",
@@ -21,22 +28,22 @@ export type CHART_MAPPING_TYPE =
   | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
 
 export interface API_DATA_TYPE {
-  payload: any;
+  payload: API_PAYLOAD_DATA_TYPE;
   mappings?: CHART_MAPPING_TYPE;
 }
 
 // CHART_OPTIONS_TYPE is used in /src/row/column/column.tsx
 export interface CHART_OPTIONS_TYPE {
   options?: {
-    filter: {
+    filter?: {
       enable: boolean;
       attr: string;
     };
-    search: {
+    search?: {
       enable: boolean;
       attr: string;
     };
-    label: string;
+    label?: string;
   };
 }
 
@@ -64,9 +71,12 @@ export type DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = (
 interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   mappings: MAPPING_DETAILS_TYPE[] | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
-  aggr: any;
-  filters: any;
-  span?: string;
+  range?: API_RANGE_TYPE;
+  aggr: API_AGGREGATION_TYPE;
+  filters: API_FILTER_TYPE;
+  mockFilters: API_FILTER_TYPE; // in case the localStorage.getItem("use-dummy-uds-apis") is "true"
+  span?: number;
+  endpoint: string;
 }
 
 interface CHART_COL extends PLAIN_CHART_DETAILS {
@@ -83,7 +93,7 @@ interface TAB_DETAILS extends PLAIN_CHART_DETAILS {
 interface TAB_COL {
   title: string;
   tabs: TAB_DETAILS[];
-  span?: string;
+  span?: number;
   icon: string;
 }
 
@@ -97,7 +107,6 @@ interface STAT_COL extends PLAIN_CHART_DETAILS {
 // this is a global type for the library master input data
 export interface MASTER_INPUT_BASIC_ROW_TYPE {
   type: string;
-  minHeight: string; // in pixels (min screen height is 800px for the application)
   cols: (STAT_COL | CHART_COL | TAB_COL)[];
 }
 

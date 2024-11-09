@@ -3,40 +3,43 @@ import React, { CSSProperties } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
-import { CHART_DATA_TYPE, COL_INDEX_TYPE } from "../../data-fetch-layer";
+import { CHART_DATA_TYPE } from "../../data-fetch-layer";
 import { useInit } from "../../hooks/useInit";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
 import { TableChart } from "../../charts/table";
-import { fetchCol } from "../../reducer/rows.slice";
-import { ROOT_STORE_TYPE, ROOT_STORE_DISPATCH_TYPE } from "../../reducer/store";
+import {
+  ROOT_STORE_TYPE,
+  ROOT_STORE_DISPATCH_TYPE,
+  COL_INDEX_TYPE,
+  fetchCol,
+} from "../../reducer";
 
-export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
-  value: string;
-  isActive: boolean;
+interface BASIC_CHART_DATA_TYPE {
   type: CHART_TYPE;
   data: CHART_DATA_TYPE | null;
   api: API_DATA_TYPE;
   loading: boolean;
   error: string;
+  endpoint: string;
+}
+
+export interface TABS_TYPE extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
+  value: string;
+  isActive: boolean;
 }
 
 export interface TAB_COL {
   title: string;
   iconName: string;
   tabs: TABS_TYPE[];
-  span?: string;
+  span?: number;
 }
 
-export interface CHART_COL extends CHART_OPTIONS_TYPE {
-  type: CHART_TYPE;
-  data: CHART_DATA_TYPE | null;
-  api: API_DATA_TYPE;
-  loading: boolean;
-  error: string;
+export interface CHART_COL extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
   title: string;
   iconName: string;
-  span?: string;
+  span?: number;
 }
 
 function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
@@ -64,16 +67,21 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   });
 
   if (curColData) {
-    const { type, data, api, options } = curColData;
+    const { type, data, api, options, endpoint, loading, error } = curColData;
 
     useInit(() => {
       dispatch(
         fetchCol({
           payload: api.payload,
           colIdIndexes: { parentId, childId, tabId },
+          endpoint,
         }),
       );
     });
+
+    if (loading) {
+      return <LoadingTableShimmer />;
+    }
 
     if (data) {
       return (
@@ -101,11 +109,19 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
         </>
       );
     }
+
+    if (error) {
+      return (
+        <section key={parentId} className="error py-4">
+          <p>{error}</p>
+        </section>
+      );
+    }
   }
 
   return (
-    <section key={parentId} className="loading-data">
-      <p>Loading...</p>
+    <section key={parentId} className="invalid-configs">
+      <p>Invalid Configs</p>
     </section>
   );
 }
@@ -147,7 +163,7 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
         <li>{title}</li>
       </ul>
       <section className="tab">
-        <section className="tabs-buttons py-4">
+        <section className="tabs-buttons pt-4">
           {tabs.map((t, index) => {
             if (activeIndex === index) {
               return (
@@ -215,6 +231,33 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         <li>{title}</li>
       </ul>
       <RenderCharts parentId={id} childId={keyIndex} />
+    </section>
+  );
+}
+
+function LoadingTableShimmer() {
+  const rows: JSX.Element[] = [];
+  for (let i = 0; i < 7; i++) {
+    rows.push(
+      <tr>
+        <td className="bg-gray-200 h-10 w-full p-4"></td>
+        <td className="bg-gray-200 h-10 w-full p-4"></td>
+        <td className="bg-gray-200 h-10 w-full p-4"></td>
+      </tr>,
+    );
+  }
+  return (
+    <section className="animate-pulse py-4">
+      <table className="min-w-full">
+        <thead>
+          <tr>
+            <th className="bg-gray-300 p-4"></th>
+            <th className="bg-gray-300 p-4"></th>
+            <th className="bg-gray-300 p-4"></th>
+          </tr>
+        </thead>
+        <tbody>{rows}</tbody>
+      </table>
     </section>
   );
 }

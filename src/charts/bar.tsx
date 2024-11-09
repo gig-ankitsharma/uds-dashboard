@@ -6,14 +6,7 @@ import { createPortal } from "react-dom";
 import "./bar.css";
 
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
-import { globalResponseDataMapper } from ".";
-import { CHART_MAPPING_TYPE, CHART_OPTIONS_TYPE } from "../types";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
-
-interface BAR_INPUT_TYPE extends CHART_OPTIONS_TYPE {
-  data: CHART_DATA_TYPE;
-  mappings?: CHART_MAPPING_TYPE;
-}
 
 interface BAR_CHART_PROP_TYPE {
   style: CSSProperties;

@@ -2,11 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
 import { ROW_TYPE } from "../row/row";
-import {
-  API_REQUEST_TYPE,
-  apiHandler,
-  COL_INDEX_TYPE,
-} from "../data-fetch-layer";
+import { API_PAYLOAD_DATA_TYPE, apiHandler } from "../data-fetch-layer";
 import {
   LABEL_MAPPING_TYPE,
   MASTER_INPUT_BASIC_ROW_TYPE,
@@ -17,13 +13,34 @@ import { CHART_COL, TAB_COL, TABS_TYPE } from "../row/column/column";
 import { arrayToObject } from "../common";
 import { STAT_CARD_DATA_TYPE, STAT_COL } from "../row/stat-column/stat-column";
 import { globalResponseDataMapper } from "../charts";
+import { ROOT_STORE_TYPE } from "./store";
 
-const initialState: ROW_TYPE[] = [];
+// a temperary logic to use mock APIs
+const filterKey =
+  localStorage.getItem("use-dummy-uds-apis") === "true"
+    ? "mockFilters"
+    : "filters";
+
+export interface COL_INDEX_TYPE {
+  parentId: number;
+  childId: number;
+  tabId?: number;
+}
+
+interface API_REQUEST_TYPE {
+  colIdIndexes: COL_INDEX_TYPE;
+  payload: API_PAYLOAD_DATA_TYPE;
+  endpoint: string;
+}
 
 export const fetchCol = createAsyncThunk(
   "rows/fetchCol",
-  async (req: API_REQUEST_TYPE, thunkAPI) => {
-    return await apiHandler.GET(req.payload);
+  async (req: API_REQUEST_TYPE, { getState }) => {
+    const globalState = getState() as ROOT_STORE_TYPE;
+    const { host, token } = globalState.config;
+
+    const url = host + req.endpoint;
+    return await apiHandler.GET({ ...req.payload, url, token });
   },
 );
 
@@ -109,6 +126,8 @@ function initializeColorsForMapping<
   return mappings;
 }
 
+const initialState: ROW_TYPE[] = [];
+
 export const rowsSlice = createSlice({
   name: "rows",
   initialState,
@@ -144,10 +163,12 @@ export const rowsSlice = createSlice({
                   data: null,
                   api: {
                     payload: {
-                      filters: tab.filters,
+                      range: tab.range,
+                      filters: tab[filterKey],
                       aggregations: tab.aggr,
                     },
                   },
+                  endpoint: tab.endpoint,
                   loading: true,
                   error: "",
                 };
@@ -192,10 +213,12 @@ export const rowsSlice = createSlice({
                   iconName: col.icon,
                   api: {
                     payload: {
-                      filters: col.filters,
+                      range: col.range,
+                      filters: col[filterKey],
                       aggregations: col.aggr,
                     },
                   },
+                  endpoint: col.endpoint,
                   span: col.span,
                   loading: true,
                   error: "",
@@ -227,9 +250,11 @@ export const rowsSlice = createSlice({
               // stat column
               else {
                 const colData: STAT_COL = {
+                  endpoint: col.endpoint,
                   api: {
                     payload: {
-                      filters: col.filters,
+                      range: col.range,
+                      filters: col[filterKey],
                       aggregations: col.aggr,
                     },
                     mappings: arrayToObject(col.mappings, (item) => item.key),

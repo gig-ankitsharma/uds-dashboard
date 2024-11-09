@@ -1,6 +1,6 @@
 // @ts-ignore
 import React from "react";
-import { store } from "./reducer/store";
+import { store, ENV } from "./reducer";
 import { Provider } from "react-redux";
 
 import "./lib.css";
@@ -8,7 +8,6 @@ import "./lib.css";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "./common";
 import { MASTER_INPUT_BASIC_ROW_TYPE } from "./types";
 import { Rows } from "./row/row";
-import { ENV } from "./reducer";
 
 export function LSQ_DASHBOARD_LIB({
   config,
@@ -24,7 +23,7 @@ export function LSQ_DASHBOARD_LIB({
   env: ENV;
   host?: string; // optional otherwise use lookup for url
   // region: string;
-  notifyTokenExpired: () => void;
+  // notifyTokenExpired: () => void;
 }) {
   return (
     <Provider store={store}>

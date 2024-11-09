@@ -8,8 +8,11 @@ import { addAlphaToHex } from "../../common";
 import { useInit } from "../../hooks/useInit";
 import { icons } from "../../icons";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchCol } from "../../reducer/rows.slice";
-import { ROOT_STORE_DISPATCH_TYPE, ROOT_STORE_TYPE } from "../../reducer/store";
+import {
+  ROOT_STORE_DISPATCH_TYPE,
+  ROOT_STORE_TYPE,
+  fetchCol,
+} from "../../reducer";
 
 interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
   mappings: {
@@ -22,6 +25,7 @@ export interface STAT_COL {
   stats: { [key: string]: STAT_CARD_DATA_TYPE };
   loading: boolean;
   error: string;
+  endpoint: string;
 }
 
 export interface STAT_ROW_DATA_TYPE {
@@ -116,6 +120,7 @@ export function CardColumn({ id, childId, api }: RenderStatCardType) {
         fetchCol({
           payload: curColData.api.payload,
           colIdIndexes: { parentId: id, childId },
+          endpoint: curColData.endpoint,
         }),
       );
   });

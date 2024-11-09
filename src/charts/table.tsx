@@ -149,12 +149,17 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
 
         if (!selectedFilterOption) return true;
 
-        return (
-          curTbody[options.search.attr].originalVal
-            .toLowerCase()
-            .indexOf(searchInput.toLowerCase()) > -1 &&
-          curTbody[options.filter.attr].originalVal === selectedFilterOption
-        );
+        const { search, filter } = options;
+        if (search && filter) {
+          return (
+            curTbody[search.attr].originalVal
+              .toLowerCase()
+              .indexOf(searchInput.toLowerCase()) > -1 &&
+            curTbody[filter.attr].originalVal === selectedFilterOption
+          );
+        } else {
+          return true;
+        }
       })
       .map((tb, i) => (
         <TableRow key={i} keyId={i.toString()} thead={thead} tb={tb} />

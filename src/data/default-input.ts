@@ -31,11 +31,24 @@ export const inputConfig = [
             icon: "listChecked",
           },
         ],
+        endpoint: "/v1/es/dashboard/chart",
         aggr: {},
+        mockFilters: [
+          {
+            name: "r4",
+            id: 1,
+            key: "Client",
+            value: "System",
+            operator: "EQUAL",
+          },
+        ],
         filters: [
           {
             name: "r123",
             id: 0,
+            key: "Client",
+            value: "System",
+            operator: "EQUAL",
           },
         ],
       },
@@ -61,16 +74,22 @@ export const inputConfig = [
             value: "In Progress",
           },
         ],
+        endpoint: "/v1/es/dashboard/chart",
         aggr: {
           field: "RequestStatus",
           subAgg: {
             field: "ErrorReason",
           },
         },
-        // filters: [{
-        //   name: "r4",
-        //   id: 1,
-        // }],
+        mockFilters: [
+          {
+            name: "r4",
+            id: 1,
+            key: "Client",
+            value: "System",
+            operator: "EQUAL",
+          },
+        ],
         filters: [
           {
             key: "Client",
@@ -153,7 +172,15 @@ export const inputConfig = [
                 color: "#DE323B",
               },
             ],
+            endpoint: "/v1/es/dashboard/chart",
             aggr: {},
+            mockFilters: [
+              {
+                name: "r5",
+                id: 0,
+                isTab: true,
+              },
+            ],
             filters: [
               {
                 name: "r5",
@@ -166,7 +193,15 @@ export const inputConfig = [
             type: "basic-table",
             value: "View Table Data",
             mappings: [],
+            endpoint: "/v1/es/dashboard/chart",
             aggr: {},
+            mockFilters: [
+              {
+                name: "r5",
+                id: 1,
+                isTab: true,
+              },
+            ],
             filters: [
               {
                 name: "r5",
@@ -236,6 +271,7 @@ export const inputConfig = [
         type: "basic-donut",
         title: "Error Details per lapp",
         icon: "pieOutline",
+        endpoint: "/v1/es/dashboard/chart",
         mappings: [
           {
             key: "SystemError",
@@ -269,6 +305,12 @@ export const inputConfig = [
           },
         ],
         aggr: {},
+        mockFilters: [
+          {
+            name: "r7",
+            id: 0,
+          },
+        ],
         filters: [
           {
             name: "r7",
@@ -283,6 +325,13 @@ export const inputConfig = [
         type: "basic-table",
         title: "Error Details per lapp",
         aggr: {},
+        endpoint: "/v1/es/dashboard/chart",
+        mockFilters: [
+          {
+            name: "r7",
+            id: 1,
+          },
+        ],
         filters: [
           {
             name: "r7",
