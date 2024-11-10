@@ -1,16 +1,18 @@
 import React, { render, screen } from "@testing-library/react";
 
-import { LSQ_DASHBOARD_LIB } from ".";
+import { ENV, LSQ_DASHBOARD_LIB } from ".";
 
 test("renders lsq unified dashboard library entry component", () => {
   render(
     <LSQ_DASHBOARD_LIB
       config={[]}
-      env=""
-      notifyTokenExpired={() => {}}
-      region=""
+      env={ENV.dev}
+      notifyTokenExpired={() => {
+        return new Promise((res) => res(""));
+      }}
+      // region=""
       token=""
-      url=""
+      host=""
     />,
   );
   const headerElem = screen.getByText(/Lapps Dasboard/i);
