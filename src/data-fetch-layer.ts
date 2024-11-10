@@ -7,6 +7,7 @@ import r6 from "./data/r6.json";
 import r7 from "./data/r7.json";
 
 import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
+import { globalCommunicator } from "./inter-module-communicator";
 
 const allData = {
   r123,
@@ -94,3 +95,54 @@ export const apiHandler = {
     });
   },
 };
+
+// Add a request interceptor
+axios.interceptors.request.use(
+  function (config) {
+    // Do something before request is sent
+    return config;
+  },
+  function (error) {
+    // Do something with request error
+    return Promise.reject(error);
+  },
+);
+
+// Add a response interceptor
+axios.interceptors.response.use(
+  function (response) {
+    // Any status code that lie within the range of 2xx cause this function to trigger
+    // Do something with response data
+    return response;
+  },
+  async function (error) {
+    // Any status codes that falls outside the range of 2xx cause this function to trigger
+    // Do something with response error
+    const originalRequest = error.config;
+
+    // TODO: check if axios is giving error response
+    // Check if it's a 403 status and if it hasn't been retried yet
+    if (
+      error.response &&
+      error.response.status === 403 &&
+      !originalRequest._retry
+    ) {
+      originalRequest._retry = true; // Mark the request as retried to avoid infinite loops
+
+      try {
+        // Reattempt the get auth token request again
+        if (globalCommunicator.notifyTokenExpired) {
+          originalRequest.headers.Authorization =
+            await globalCommunicator.notifyTokenExpired();
+          return await axios(originalRequest);
+        }
+      } catch (retryError) {
+        // Handle retry error if needed
+        return Promise.reject(retryError);
+      }
+    }
+
+    // For other errors or if already retried, reject the promise with the error
+    return Promise.reject(error);
+  },
+);

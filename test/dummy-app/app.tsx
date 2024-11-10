@@ -237,8 +237,13 @@ export function App() {
               env={ENV.dev}
               // region={"ap-southeast-1"}
               // host={"some-third-party-url"}
-              notifyTokenExpired={() => {
+              notifyTokenExpired={async () => {
                 // call the api to fetch the token again
+                return await new Promise((res) => {
+                  setTimeout(() => {
+                    res("new token");
+                  }, 1000);
+                });
               }}
             ></LSQ_DASHBOARD_LIB>
           )}
