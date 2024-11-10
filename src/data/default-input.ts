@@ -35,8 +35,8 @@ export const inputConfig = [
         aggr: {},
         mockFilters: [
           {
-            name: "r4",
-            id: 1,
+            name: "r123",
+            id: 0,
             key: "Client",
             value: "System",
             operator: "EQUAL",
