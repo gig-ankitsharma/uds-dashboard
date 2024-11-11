@@ -168,6 +168,12 @@ export function App() {
   };
 
   const getToken = async () => {
+    if (localStorage.getItem("use-dummy-uds-apis") === "true") {
+      const dummyToken = "dummy token";
+      setToken(dummyToken);
+      return dummyToken;
+    }
+
     try {
       let config = {
         method: "get",

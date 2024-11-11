@@ -47,27 +47,31 @@ export const fetchCol = createAsyncThunk(
 const setNestedData = (
   state: ROW_TYPE[],
   { parentId, childId, tabId }: COL_INDEX_TYPE,
-  data: any,
+  data: any[],
 ) => {
   const row = state[parentId];
   if (row) {
     const column = row.cols[childId];
 
     if ("stats" in column) {
-      if ("stats" in data) {
-        for (const key in data.stats) {
-          column.stats[key].text = data.stats[key];
+      // TODO: use the stat card mapping function to set the data in the cards
+      // for (let i = 0; i < data.length; i++) {
+      //   const curDataPerAggr = data[i];
+      // }
+      if ("stats" in data[0]) {
+        for (const key in data[0].stats) {
+          column.stats[key].text = data[0].stats[key];
         }
       }
     } else if ("tabs" in column) {
       if (typeof tabId === "number" && "data" in data)
         column.tabs[tabId].data = globalResponseDataMapper(
-          data,
+          data[0],
           column.tabs[tabId].api.mappings,
         );
     } else {
       if ("data" in data) {
-        column.data = globalResponseDataMapper(data, column.api.mappings);
+        column.data = globalResponseDataMapper(data[0], column.api.mappings);
       }
     }
   }

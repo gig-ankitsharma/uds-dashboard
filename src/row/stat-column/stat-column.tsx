@@ -41,12 +41,7 @@ export interface STAT_CARD_DATA_TYPE {
   color: string;
 }
 
-export function StatCard({
-  color,
-  text,
-  subText,
-  iconName,
-}: STAT_CARD_DATA_TYPE) {
+function StatCard({ color, text, subText, iconName }: STAT_CARD_DATA_TYPE) {
   const style = {};
 
   const StatIcon = icons[iconName] ?? icons.default;

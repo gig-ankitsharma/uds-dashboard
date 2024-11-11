@@ -72,7 +72,7 @@ interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   mappings: MAPPING_DETAILS_TYPE[] | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
   range?: API_RANGE_TYPE;
-  aggr: API_AGGREGATION_TYPE;
+  aggr: API_AGGREGATION_TYPE[];
   filters: API_FILTER_TYPE;
   mockFilters: API_FILTER_TYPE; // in case the localStorage.getItem("use-dummy-uds-apis") is "true"
   span?: number;

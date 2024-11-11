@@ -31,11 +31,18 @@ export const inputConfig = [
             icon: "listChecked",
           },
         ],
-        endpoint: "/v1/es/dashboard/chart",
-        aggr: {},
+        endpoint: "/v1/es/dashboard/tabular",
+        aggr: [
+          {
+            field: "FunctionName",
+          },
+          {
+            field: "Environment",
+          },
+        ],
         mockFilters: [
           {
-            name: "r123",
+            name: "r1",
             id: 0,
             key: "Client",
             value: "System",
@@ -44,7 +51,7 @@ export const inputConfig = [
         ],
         filters: [
           {
-            name: "r123",
+            name: "r1",
             id: 0,
             key: "Client",
             value: "System",
@@ -75,15 +82,17 @@ export const inputConfig = [
           },
         ],
         endpoint: "/v1/es/dashboard/chart",
-        aggr: {
-          field: "RequestStatus",
-          subAgg: {
-            field: "ErrorReason",
+        aggr: [
+          {
+            field: "RequestStatus",
+            subAgg: {
+              field: "ErrorReason",
+            },
           },
-        },
+        ],
         mockFilters: [
           {
-            name: "r4",
+            name: "r1",
             id: 1,
             key: "Client",
             value: "System",
@@ -113,48 +122,6 @@ export const inputConfig = [
     type: "basic-row",
     cols: [
       {
-        type: "basic-donut",
-        title: "Request Summary",
-        mappings: [
-          {
-            key: "suc",
-            value: "Success",
-          },
-          {
-            key: "err",
-            value: "Error",
-          },
-          {
-            key: "avg_time",
-            value: "Average Time",
-          },
-        ],
-        aggr: {},
-        filters: [
-          {
-            name: "r4",
-            id: 0,
-          },
-        ],
-      },
-      {
-        type: "basic-table",
-        title: "Error Details per lapp",
-        mappings: [],
-        aggr: {},
-        filters: [
-          {
-            name: "r7",
-            id: 1,
-          },
-        ],
-      },
-    ],
-  },
-  {
-    type: "basic-row",
-    cols: [
-      {
         title: "Top 15 Lapps Execution",
         icon: "trend",
         tabs: [
@@ -173,7 +140,7 @@ export const inputConfig = [
               },
             ],
             endpoint: "/v1/es/dashboard/chart",
-            aggr: {},
+            aggr: [],
             mockFilters: [
               {
                 name: "r5",
@@ -194,7 +161,7 @@ export const inputConfig = [
             value: "View Table Data",
             mappings: [],
             endpoint: "/v1/es/dashboard/chart",
-            aggr: {},
+            aggr: [],
             mockFilters: [
               {
                 name: "r5",
@@ -206,56 +173,6 @@ export const inputConfig = [
               {
                 name: "r5",
                 id: 1,
-                isTab: true,
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    type: "basic-row",
-    cols: [
-      {
-        title: "Request Trends",
-        tabs: [
-          {
-            type: "basic-histo",
-            value: "All (1004)",
-            isActive: true,
-            mappings: [],
-            aggr: {},
-            filters: [
-              {
-                name: "r6",
-                id: 0,
-                isTab: true,
-              },
-            ],
-          },
-          {
-            type: "basic-histo",
-            value: "Success (802)",
-            mappings: [],
-            aggr: {},
-            filters: [
-              {
-                name: "r6",
-                id: 1,
-                isTab: true,
-              },
-            ],
-          },
-          {
-            type: "basic-histo",
-            value: "Errors (202)",
-            mappings: [],
-            aggr: {},
-            filters: [
-              {
-                name: "r6",
-                id: 2,
                 isTab: true,
               },
             ],
@@ -304,7 +221,7 @@ export const inputConfig = [
             color: "#62D1D2",
           },
         ],
-        aggr: {},
+        aggr: [],
         mockFilters: [
           {
             name: "r7",
@@ -324,7 +241,7 @@ export const inputConfig = [
       {
         type: "basic-table",
         title: "Error Details per lapp",
-        aggr: {},
+        aggr: [],
         endpoint: "/v1/es/dashboard/chart",
         mockFilters: [
           {
@@ -348,6 +265,57 @@ export const inputConfig = [
             attr: "FunctionName",
           },
         },
+      },
+    ],
+  },
+  // histogram widget config
+  {
+    type: "basic-row",
+    cols: [
+      {
+        title: "Request Trends",
+        tabs: [
+          {
+            type: "basic-histo",
+            value: "All (1004)",
+            isActive: true,
+            mappings: [],
+            aggr: [],
+            filters: [
+              {
+                name: "r6",
+                id: 0,
+                isTab: true,
+              },
+            ],
+          },
+          {
+            type: "basic-histo",
+            value: "Success (802)",
+            mappings: [],
+            aggr: [],
+            filters: [
+              {
+                name: "r6",
+                id: 1,
+                isTab: true,
+              },
+            ],
+          },
+          {
+            type: "basic-histo",
+            value: "Errors (202)",
+            mappings: [],
+            aggr: [],
+            filters: [
+              {
+                name: "r6",
+                id: 2,
+                isTab: true,
+              },
+            ],
+          },
+        ],
       },
     ],
   },

@@ -1,7 +1,6 @@
 import axios from "axios";
 
-import r123 from "./data/r123.json";
-import r4 from "./data/r4.json";
+import r1 from "./data/r1.json";
 import r5 from "./data/r5.json";
 import r6 from "./data/r6.json";
 import r7 from "./data/r7.json";
@@ -10,8 +9,7 @@ import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
 import { globalCommunicator } from "./inter-module-communicator";
 
 const allData = {
-  r123,
-  r4,
+  r1,
   r5,
   r6,
   r7,
@@ -26,7 +24,7 @@ export interface CHART_DATA_TYPE {
 
 export interface API_AGGREGATION_TYPE {
   field: string;
-  subAgg?: API_AGGREGATION_TYPE;
+  subAgg?: API_AGGREGATION_TYPE[];
 }
 
 export type API_FILTER_TYPE = {
@@ -44,7 +42,13 @@ export type API_RANGE_TYPE = {
 export interface API_PAYLOAD_DATA_TYPE {
   filters: API_FILTER_TYPE;
   range?: API_RANGE_TYPE;
-  aggregations: API_AGGREGATION_TYPE;
+  aggregations: API_AGGREGATION_TYPE[];
+}
+
+interface POST_BODY_TYPE {
+  filters: API_FILTER_TYPE;
+  range?: API_RANGE_TYPE;
+  aggregation: API_AGGREGATION_TYPE;
 }
 
 interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
@@ -52,46 +56,65 @@ interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
   url: string;
 }
 
+const fakeAxios = {
+  post: (aggrResIndex: number, postBody: POST_BODY_TYPE) => {
+    return new Promise<CHART_DATA_TYPE | STAT_ROW_DATA_TYPE>((res) => {
+      setTimeout(() => {
+        const apiReqData = postBody.filters[0];
+        // @ts-ignore
+        if (apiReqData.isTab) {
+          const apiRes =
+            // @ts-ignore
+            allData[apiReqData.name as string].tabs[apiReqData.id];
+
+          res(apiRes);
+        } else {
+          const apiRes =
+            // @ts-ignore
+            allData[apiReqData.name as string][apiReqData.id].aggr[
+              aggrResIndex
+            ];
+          res(apiRes);
+        }
+      }, 1000);
+    });
+  },
+};
+
 export const apiHandler = {
   GET: async (req: API_HANDLER_REQUEST_DATA_TYPE) => {
-    if (localStorage.getItem("use-dummy-uds-apis") === "true") {
-      return new Promise<CHART_DATA_TYPE | STAT_ROW_DATA_TYPE>((res) => {
-        setTimeout(() => {
-          const apiReqData = req.filters[0];
-          // @ts-ignore
-          if (apiReqData.isTab) {
-            const apiRes =
-              // @ts-ignore
-              allData[apiReqData.name as string].tabs[apiReqData.id];
+    const aggr = req.aggregations;
 
-            res(apiRes);
-          } else {
-            // @ts-ignore
-            const apiRes = allData[apiReqData.name as string][apiReqData.id];
-            res(apiRes);
-          }
-        }, 1000);
-      });
-    } else {
+    const allRes: any[] = [];
+    for (let i = 0; i < aggr.length; ++i) {
+      const curAggr = aggr[i];
       const postBody = {
         filters: req.filters,
         range: req.range,
-        aggregation: req.aggregations,
+        aggregation: curAggr,
       };
 
-      const res = await axios.post(req.url, postBody, {
-        headers: {
-          Authorization: req.token,
-        },
-      });
+      if (localStorage.getItem("use-dummy-uds-apis") === "true") {
+        const res = await fakeAxios.post(i, postBody);
 
-      return res.data;
+        allRes.push(res);
+      } else {
+        const res = await axios.post(req.url, postBody, {
+          headers: {
+            Authorization: req.token,
+          },
+        });
+
+        allRes.push(res.data);
+      }
     }
+
+    return allRes;
   },
   POST: async () => {
     return new Promise((res) => {
       setTimeout(() => {
-        const apiRes = { ...r4 };
+        const apiRes = { ...r1 };
         res(apiRes);
       }, 1000);
     });
