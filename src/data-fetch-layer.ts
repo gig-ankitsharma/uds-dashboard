@@ -79,11 +79,13 @@ export const apiHandler = {
         aggregation: req.aggregations,
       };
 
-      return axios.post(req.url, postBody, {
+      const res = await axios.post(req.url, postBody, {
         headers: {
           Authorization: req.token,
         },
       });
+
+      return res.data;
     }
   },
   POST: async () => {

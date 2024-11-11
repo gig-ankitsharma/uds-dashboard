@@ -239,7 +239,7 @@ function LoadingTableShimmer() {
   const rows: JSX.Element[] = [];
   for (let i = 0; i < 7; i++) {
     rows.push(
-      <tr>
+      <tr key={i}>
         <td className="bg-gray-200 h-10 w-full p-4"></td>
         <td className="bg-gray-200 h-10 w-full p-4"></td>
         <td className="bg-gray-200 h-10 w-full p-4"></td>

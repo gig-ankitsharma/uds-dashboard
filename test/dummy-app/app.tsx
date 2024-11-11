@@ -157,10 +157,10 @@ export function App() {
     // inputConfig[4].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // /** ignore few config inputs
-    inputConfig.splice(1, 1);
-    inputConfig.splice(2, 1);
     // inputConfig.splice(1, 1);
-    // inputConfig.splice(1, 4);
+    // inputConfig.splice(2, 1);
+    // inputConfig.splice(1, 1);
+    inputConfig.splice(1, 4);
     // inputConfig[0].cols?.splice(0, 1);
     // */
 
@@ -168,8 +168,24 @@ export function App() {
   };
 
   const getToken = async () => {
-    const t = localStorage.getItem("uds-ess-query-api-auth-token");
-    if (t) setToken(t);
+    try {
+      let config = {
+        method: "get",
+        maxBodyLength: Infinity,
+        url: "https://localhost:5002/api/DeveloperApp/GetDashboardAuthToken",
+        headers: {
+          // @ts-ignore
+          Authorization: import.meta.env.VITE_LAPP_API_KEY,
+        },
+      };
+
+      const res = await axios.request(config);
+      setToken(res.data.Data.Token);
+
+      return res.data.Data.Token;
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   useInit(() => {
@@ -239,11 +255,7 @@ export function App() {
               // host={"some-third-party-url"}
               notifyTokenExpired={async () => {
                 // call the api to fetch the token again
-                return await new Promise((res) => {
-                  setTimeout(() => {
-                    res("new token");
-                  }, 1000);
-                });
+                return await getToken();
               }}
             ></LSQ_DASHBOARD_LIB>
           )}
