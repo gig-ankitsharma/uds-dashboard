@@ -4,10 +4,8 @@ import React, { CSSProperties, useState } from "react";
 import "./table.css";
 
 import {
-  CHART_MAPPING_TYPE,
   CHART_OPTIONS_TYPE,
   NetworkError,
-  TRANSFORMED_TABLE_DATA_TYPE,
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
   TRANSFORMED_TABLE_THEAD_DATA_TYPE,
 } from "../types";
@@ -15,10 +13,18 @@ import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
 import { useInit } from "../hooks/useInit";
 import { CHART_DATA_TYPE } from "../data-fetch-layer";
+import {
+  MAPPING_ROW_DATA_TYPE,
+  TAB_MAPPPING_ROW_DATA_TYPE,
+} from "../inter-module-communicator";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "../reducer";
 
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
-  data: CHART_DATA_TYPE;
-  mappings?: CHART_MAPPING_TYPE;
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+  mappings?: (MAPPING_ROW_DATA_TYPE[] | TAB_MAPPPING_ROW_DATA_TYPE)[];
 }
 
 interface TABLE_CHART_TYPE {
@@ -30,6 +36,11 @@ interface TABLE_CHART_TYPE {
 interface FILTER_INPUTS_TYPE {
   key: string;
   value: string;
+}
+
+export interface TRANSFORMED_TABLE_DATA_TYPE {
+  thead: TRANSFORMED_TABLE_THEAD_DATA_TYPE[];
+  tbody: TRANSFORMED_TABLE_TBODY_DATA_TYPE[];
 }
 
 const DEFAULT_TABLE_DATA_STATE = {
@@ -69,7 +80,7 @@ const tabularDataTransformer = (
 };
 
 export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
-  const { options, data, mappings } = input;
+  const { options, data } = input;
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

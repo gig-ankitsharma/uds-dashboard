@@ -3,7 +3,6 @@ import React, { CSSProperties } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
-import { CHART_DATA_TYPE } from "../../data-fetch-layer";
 import { useInit } from "../../hooks/useInit";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
@@ -13,11 +12,16 @@ import {
   ROOT_STORE_DISPATCH_TYPE,
   COL_INDEX_TYPE,
   fetchCol,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+  BAR_CHART_RESPONSE_DATA_TYPE,
 } from "../../reducer";
 
 interface BASIC_CHART_DATA_TYPE {
   type: CHART_TYPE;
-  data: CHART_DATA_TYPE | null;
+  data:
+    | null
+    | TABULAR_CHART_RESPONSE_DATA_TYPE[]
+    | BAR_CHART_RESPONSE_DATA_TYPE[];
   api: API_DATA_TYPE;
   loading: boolean;
   error: string;
@@ -90,21 +94,19 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
             <BarChart style={style} data={data} />
           )}
           {type === CHART_TYPE.BASIC_HISTOGRAM && (
-            <HistogramChart data={data} style={style} />
+            <HistogramChart style={style} data={data} />
           )}
           {type === CHART_TYPE.BASIC_DONUT && (
             <DonutChart
-              label={options?.label ?? ""}
               style={style}
-              data={data}
+              input={{
+                data,
+                options,
+              }}
             />
           )}
           {type === CHART_TYPE.BASIC_TABLE && (
-            <TableChart
-              id={parentId}
-              style={style}
-              input={{ data, options, mappings: api.mappings }}
-            />
+            <TableChart id={parentId} style={style} input={{ data, options }} />
           )}
         </>
       );

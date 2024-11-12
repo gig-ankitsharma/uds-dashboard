@@ -5,6 +5,7 @@ import { CHART_MAPPING_TYPE } from "../types";
 import "./charts.css";
 
 export * from "./bar";
+export * from "./table";
 export * from "./donut";
 export * from "./histogram";
 

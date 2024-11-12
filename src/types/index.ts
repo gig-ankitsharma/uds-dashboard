@@ -4,6 +4,10 @@ import {
   API_PAYLOAD_DATA_TYPE,
   API_RANGE_TYPE,
 } from "../data-fetch-layer";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "../reducer";
 
 export enum CHART_TYPE {
   STAT_CARD = "stat-card",
@@ -29,7 +33,6 @@ export type CHART_MAPPING_TYPE =
 
 export interface API_DATA_TYPE {
   payload: API_PAYLOAD_DATA_TYPE;
-  mappings?: CHART_MAPPING_TYPE;
 }
 
 // CHART_OPTIONS_TYPE is used in /src/row/column/column.tsx
@@ -59,14 +62,9 @@ export interface TRANSFORMED_TABLE_TBODY_DATA_TYPE {
   };
 }
 
-export interface TRANSFORMED_TABLE_DATA_TYPE {
-  thead: TRANSFORMED_TABLE_THEAD_DATA_TYPE[];
-  tbody: TRANSFORMED_TABLE_TBODY_DATA_TYPE[];
-}
-
 export type DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = (
-  data: TRANSFORMED_TABLE_DATA_TYPE,
-) => Promise<TRANSFORMED_TABLE_DATA_TYPE> | TRANSFORMED_TABLE_DATA_TYPE;
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[],
+) => Promise<any> | any;
 
 interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;

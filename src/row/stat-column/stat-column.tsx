@@ -3,26 +3,26 @@ import React, { CSSProperties } from "react";
 
 import "./stat-column.css";
 
-import { STAT_COL_MAPPING_DETAILS_TYPE, API_DATA_TYPE } from "../../types";
+import { API_DATA_TYPE } from "../../types";
 import { addAlphaToHex } from "../../common";
 import { useInit } from "../../hooks/useInit";
 import { icons } from "../../icons";
 import { useDispatch, useSelector } from "react-redux";
 import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
   fetchCol,
 } from "../../reducer";
-
-interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
-  mappings: {
-    [key: string]: STAT_COL_MAPPING_DETAILS_TYPE;
-  };
-}
+import { globalCommunicator } from "../../inter-module-communicator";
 
 export interface STAT_COL {
-  api: STAT_COL_API_DATA_TYPE;
-  stats: { [key: string]: STAT_CARD_DATA_TYPE };
+  api: API_DATA_TYPE;
+  stats:
+    | null
+    | TABULAR_CHART_RESPONSE_DATA_TYPE[]
+    | BAR_CHART_RESPONSE_DATA_TYPE[];
   loading: boolean;
   error: string;
   endpoint: string;
@@ -40,6 +40,20 @@ export interface STAT_CARD_DATA_TYPE {
   iconName: string;
   color: string;
 }
+
+// TODO: use the mapper
+// function initStatCards(mappings) {
+//   for (const key in mappings) {
+//     const statData: STAT_CARD_DATA_TYPE = {
+//       text: "",
+//       iconName: mappings[key].icon,
+//       subText: mappings[key].value ?? "<empty text>",
+//       color: colorsMap[key].color ?? defaultColor,
+//     };
+
+//     colData.stats[key] = statData;
+//   }
+// }
 
 function StatCard({ color, text, subText, iconName }: STAT_CARD_DATA_TYPE) {
   const style = {};
@@ -100,6 +114,7 @@ export function CardColumn({ id, childId, api }: RenderStatCardType) {
 
   const curColData = useSelector((state: ROOT_STORE_TYPE) => {
     const curCol = state.row[id].cols[childId];
+    const mapping = globalCommunicator.mappings[id][childId];
 
     // make sure the data is of STAT_COL
     if ("stats" in curCol) {
@@ -120,11 +135,28 @@ export function CardColumn({ id, childId, api }: RenderStatCardType) {
       );
   });
 
+  // TODO: remove and feed the actual mapped data
+  const normalizedStatData: {
+    [key: string]: {
+      color: string;
+      text: string;
+      subText: string;
+      iconName: string;
+    };
+  } = {
+    active_lapps: {
+      color: "",
+      text: "Active lapps",
+      subText: "welcome",
+      iconName: "",
+    },
+  };
+
   return (
     <section style={style} className="col flex-grow stat-cards">
-      {curColData &&
-        Object.keys(curColData.stats).map((s, i) => (
-          <StatCard key={i} {...curColData.stats[s]}></StatCard>
+      {normalizedStatData &&
+        Object.keys(normalizedStatData).map((s, i) => (
+          <StatCard key={i} {...normalizedStatData[s]}></StatCard>
         ))}
     </section>
   );

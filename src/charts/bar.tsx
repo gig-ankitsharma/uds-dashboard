@@ -5,12 +5,15 @@ import { createPortal } from "react-dom";
 
 import "./bar.css";
 
-import { CHART_DATA_TYPE } from "../data-fetch-layer";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "../reducer";
 
 interface BAR_CHART_PROP_TYPE {
   style: CSSProperties;
-  data: CHART_DATA_TYPE;
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
 }
 
 interface BAR_CHART_DATA_TYPE {

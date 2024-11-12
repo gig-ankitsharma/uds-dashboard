@@ -2,11 +2,14 @@
 import React, { CSSProperties } from "react";
 import ReactApexChart from "react-apexcharts";
 
-import { CHART_DATA_TYPE } from "../data-fetch-layer";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "../reducer";
 
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
-  data: CHART_DATA_TYPE;
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
 }
 
 export function HistogramChart({}: HISTOGRAM_CHART_TYPE) {

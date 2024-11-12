@@ -5,14 +5,21 @@ import { createPortal } from "react-dom";
 
 import "./donut.css";
 
-import { CHART_DATA_TYPE } from "../data-fetch-layer";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 import { useStateMemo } from "../hooks/useStateMemo";
+import { CHART_OPTIONS_TYPE } from "../types";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "../reducer";
+
+interface DONUT_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+}
 
 interface DONUT_CHART_TYPE {
   style: CSSProperties;
-  label: string;
-  data: CHART_DATA_TYPE;
+  input: DONUT_INPUT_DATA_TYPE;
 }
 export interface DONUT_DATA_TYPE {
   data: {
@@ -33,7 +40,9 @@ const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
   y: 0,
 };
 
-export function DonutChart({ label, data }: DONUT_CHART_TYPE) {
+export function DonutChart({ input }: DONUT_CHART_TYPE) {
+  const { options, data } = input;
+  const label = options?.label ?? "";
   const normalizedData = data as DONUT_DATA_TYPE;
   const [tooltipConfig, setTooltipConfig] = useStateMemo(
     defaultTooltipState,

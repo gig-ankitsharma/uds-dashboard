@@ -9,11 +9,12 @@ import { inputConfig } from "../../src/data/default-input";
 
 // import the unified dashboard library and type in your applicaiton
 import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
   DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
   ENV,
   LSQ_DASHBOARD_LIB,
   MASTER_INPUT_BASIC_ROW_TYPE,
-  TRANSFORMED_TABLE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../../src";
 import { useInit } from "../../src/hooks/useInit";
 // import TEST_LIB from "../../test-lib";
@@ -28,7 +29,11 @@ enum InputDateType {
 export function App() {
   const mapRowErrDetailsPerLapp = () => {
     const errorDetailsPerLappDataMapper: DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE =
-      async (data: TRANSFORMED_TABLE_DATA_TYPE) => {
+      async (
+        data:
+          | BAR_CHART_RESPONSE_DATA_TYPE[]
+          | TABULAR_CHART_RESPONSE_DATA_TYPE[],
+      ) => {
         try {
           const headersMappings: Record<
             string,

@@ -8,12 +8,16 @@ import {
   MASTER_INPUT_BASIC_ROW_TYPE,
   STAT_COL_MAPPING_DETAILS_TYPE,
 } from "../types";
-import { colors, defaultColor } from "../theme";
+import { colors } from "../theme";
 import { CHART_COL, TAB_COL, TABS_TYPE } from "../row/column/column";
 import { arrayToObject } from "../common";
-import { STAT_CARD_DATA_TYPE, STAT_COL } from "../row/stat-column/stat-column";
-import { globalResponseDataMapper } from "../charts";
+import { STAT_COL } from "../row/stat-column/stat-column";
 import { ROOT_STORE_TYPE } from "./store";
+import {
+  globalCommunicator,
+  MAPPING_ROW_DATA_TYPE,
+  TAB_MAPPPING_ROW_DATA_TYPE,
+} from "../inter-module-communicator";
 
 // a temperary logic to use mock APIs
 const filterKey =
@@ -44,6 +48,55 @@ export const fetchCol = createAsyncThunk(
   },
 );
 
+export interface BAR_CHART_RESPONSE_DATA_TYPE {
+  label: string;
+  value: string | number | BAR_CHART_RESPONSE_DATA_TYPE;
+}
+
+const isBarChartResType = (
+  data: any,
+): data is BAR_CHART_RESPONSE_DATA_TYPE[] => {
+  if ("label" in data && typeof data.label === "string") {
+    if ("value" in data) {
+      if (
+        typeof data.value === "string" ||
+        typeof data.value === "number" ||
+        typeof data.value === "object"
+      ) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+};
+
+export interface TABULAR_CHART_RESPONSE_DATA_TYPE {
+  value: string | number;
+  [key: string]: string | number;
+}
+
+const isTabularChartResType = (
+  data: any,
+): data is TABULAR_CHART_RESPONSE_DATA_TYPE[] => {
+  // check for [key: string]: string | number;
+  for (const key in data) {
+    if (typeof data[key] !== "string" && typeof data[key] !== "number") {
+      return false;
+    }
+  }
+
+  // check for value: string | number;
+  if (
+    "value" in data &&
+    (typeof data.value === "string" || typeof data.value === "number")
+  ) {
+    return true;
+  }
+
+  return false;
+};
+
 const setNestedData = (
   state: ROW_TYPE[],
   { parentId, childId, tabId }: COL_INDEX_TYPE,
@@ -54,24 +107,15 @@ const setNestedData = (
     const column = row.cols[childId];
 
     if ("stats" in column) {
-      // TODO: use the stat card mapping function to set the data in the cards
-      // for (let i = 0; i < data.length; i++) {
-      //   const curDataPerAggr = data[i];
-      // }
-      if ("stats" in data[0]) {
-        for (const key in data[0].stats) {
-          column.stats[key].text = data[0].stats[key];
-        }
-      }
+      column.stats = data;
     } else if ("tabs" in column) {
       if (typeof tabId === "number" && "data" in data)
-        column.tabs[tabId].data = globalResponseDataMapper(
-          data[0],
-          column.tabs[tabId].api.mappings,
-        );
-    } else {
+        column.tabs[tabId].data = data;
+    }
+    // non stat and tab column
+    else {
       if ("data" in data) {
-        column.data = globalResponseDataMapper(data[0], column.api.mappings);
+        column.data = data;
       }
     }
   }
@@ -142,14 +186,12 @@ export const rowsSlice = createSlice({
       for (let i = 0; i < config.length; ++i) {
         const curConf = config[i];
         if ("cols" in curConf) {
-          const rowData = curConf;
-
           const r: ROW_TYPE = {
             id: i,
             cols: [],
           };
 
-          for (const col of rowData.cols) {
+          for (const col of curConf.cols) {
             // column is of tab type
             if ("tabs" in col) {
               const colData: TAB_COL = {
@@ -159,6 +201,9 @@ export const rowsSlice = createSlice({
                 span: col.span,
               };
 
+              let rowMapping: TAB_MAPPPING_ROW_DATA_TYPE = {
+                tabs: [],
+              };
               for (const tab of col.tabs) {
                 const curTabData: TABS_TYPE = {
                   value: tab.value,
@@ -179,22 +224,21 @@ export const rowsSlice = createSlice({
 
                 if (tab.mappings) {
                   if (typeof tab.mappings === "function") {
-                    curTabData.api.mappings = tab.mappings;
+                    rowMapping.tabs.push(tab.mappings);
                   } else {
-                    curTabData.api.mappings = arrayToObject(
+                    let curData = arrayToObject(
                       tab.mappings,
                       (item) => item.key,
                     );
-                  }
 
-                  if (curTabData.api.mappings) {
-                    const curMappings = curTabData.api.mappings;
+                    curData = initializeColorsForMapping(curData);
 
-                    if (typeof curMappings === "object") {
-                      curTabData.api.mappings =
-                        initializeColorsForMapping(curMappings);
-                    }
+                    rowMapping.tabs.push(curData);
                   }
+                }
+                // adding a null to preserve tab index in the row mapping -> column mappings
+                else {
+                  rowMapping.tabs.push(null);
                 }
 
                 if (tab.options) {
@@ -205,9 +249,11 @@ export const rowsSlice = createSlice({
               }
 
               r.cols.push(colData);
+              globalCommunicator.mappings.push(rowMapping);
             }
             // or the column is of flat level object
             else {
+              const rowMapping: MAPPING_ROW_DATA_TYPE[] = [];
               // chart column
               if ("title" in col) {
                 const colData: CHART_COL = {
@@ -228,20 +274,19 @@ export const rowsSlice = createSlice({
                   error: "",
                 };
 
+                let colMapping: MAPPING_ROW_DATA_TYPE = null;
                 if (col.mappings) {
                   if (typeof col.mappings === "function") {
-                    colData.api.mappings = col.mappings;
+                    colMapping = col.mappings;
                   } else {
-                    colData.api.mappings = arrayToObject(
-                      col.mappings,
-                      (item) => item.key,
-                    );
-                  }
+                    if (col.mappings) {
+                      colMapping = arrayToObject(
+                        col.mappings,
+                        (item) => item.key,
+                      );
 
-                  if (typeof colData.api.mappings === "object") {
-                    colData.api.mappings = initializeColorsForMapping(
-                      colData.api.mappings,
-                    );
+                      colMapping = initializeColorsForMapping(colMapping);
+                    }
                   }
                 }
 
@@ -249,6 +294,7 @@ export const rowsSlice = createSlice({
                   colData.options = col.options;
                 }
 
+                rowMapping.push(colMapping);
                 r.cols.push(colData);
               }
               // stat column
@@ -261,29 +307,24 @@ export const rowsSlice = createSlice({
                       filters: col[filterKey],
                       aggregations: col.aggr,
                     },
-                    mappings: arrayToObject(col.mappings, (item) => item.key),
                   },
-                  stats: {},
+                  stats: null,
                   loading: true,
                   error: "",
                 };
 
-                const colorsMap = initializeColorsForMapping(
-                  colData.api.mappings,
-                );
-                for (const key in colData.api.mappings) {
-                  const statData: STAT_CARD_DATA_TYPE = {
-                    text: "",
-                    iconName: colData.api.mappings[key].icon,
-                    subText: colData.api.mappings[key].value ?? "<empty text>",
-                    color: colorsMap[key].color ?? defaultColor,
-                  };
-
-                  colData.stats[key] = statData;
+                let colMapping: MAPPING_ROW_DATA_TYPE = null;
+                if (typeof col.mappings === "function") {
+                  colMapping = col.mappings;
+                } else {
+                  colMapping = arrayToObject(col.mappings, (item) => item.key);
+                  colMapping = initializeColorsForMapping(colMapping);
                 }
 
+                rowMapping.push(colMapping);
                 r.cols.push(colData);
               }
+              globalCommunicator.mappings.push(rowMapping);
             }
           }
 
