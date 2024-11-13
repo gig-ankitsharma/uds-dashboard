@@ -15,6 +15,7 @@ import {
   TABULAR_CHART_RESPONSE_DATA_TYPE,
   BAR_CHART_RESPONSE_DATA_TYPE,
 } from "../../reducer";
+import { LoadingTableShimmer } from "../row";
 
 interface BASIC_CHART_DATA_TYPE {
   type: CHART_TYPE;
@@ -233,33 +234,6 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         <li>{title}</li>
       </ul>
       <RenderCharts parentId={id} childId={keyIndex} />
-    </section>
-  );
-}
-
-function LoadingTableShimmer() {
-  const rows: JSX.Element[] = [];
-  for (let i = 0; i < 7; i++) {
-    rows.push(
-      <tr key={i}>
-        <td className="bg-gray-200 h-10 w-full p-4"></td>
-        <td className="bg-gray-200 h-10 w-full p-4"></td>
-        <td className="bg-gray-200 h-10 w-full p-4"></td>
-      </tr>,
-    );
-  }
-  return (
-    <section className="animate-pulse py-4">
-      <table className="min-w-full">
-        <thead>
-          <tr>
-            <th className="bg-gray-300 p-4"></th>
-            <th className="bg-gray-300 p-4"></th>
-            <th className="bg-gray-300 p-4"></th>
-          </tr>
-        </thead>
-        <tbody>{rows}</tbody>
-      </table>
     </section>
   );
 }

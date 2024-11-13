@@ -7,6 +7,10 @@ import r7 from "./data/r7.json";
 
 import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
 import { globalCommunicator } from "./inter-module-communicator";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "./reducer";
 
 const allData = {
   r1,
@@ -58,7 +62,9 @@ interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
 
 const fakeAxios = {
   post: (aggrResIndex: number, postBody: POST_BODY_TYPE) => {
-    return new Promise<CHART_DATA_TYPE | STAT_ROW_DATA_TYPE>((res) => {
+    return new Promise<
+      TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
+    >((res) => {
       setTimeout(() => {
         const apiReqData = postBody.filters[0];
         // @ts-ignore
@@ -99,7 +105,9 @@ export const apiHandler = {
 
         allRes.push(res);
       } else {
-        const res = await axios.post(req.url, postBody, {
+        const res = await axios.post<
+          TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
+        >(req.url, postBody, {
           headers: {
             Authorization: req.token,
           },

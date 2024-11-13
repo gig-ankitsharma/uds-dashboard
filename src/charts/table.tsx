@@ -21,6 +21,7 @@ import {
   BAR_CHART_RESPONSE_DATA_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
+import { LoadingTableShimmer } from "../row/row";
 
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
@@ -309,33 +310,5 @@ function TableRow({ keyId, thead, tb }: TABLE_ROW_DATA_TYPE) {
         );
       })}
     </tr>
-  );
-}
-
-function LoadingTableShimmer() {
-  return (
-    <section className="animate-pulse">
-      <table className="min-w-full">
-        <thead>
-          <tr>
-            <th className="bg-gray-300 p-4"></th>
-            <th className="bg-gray-300 p-4"></th>
-            <th className="bg-gray-300 p-4"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-          </tr>
-          <tr>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
   );
 }

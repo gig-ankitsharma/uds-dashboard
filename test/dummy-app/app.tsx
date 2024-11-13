@@ -17,7 +17,6 @@ import {
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../../src";
 import { useInit } from "../../src/hooks/useInit";
-// import TEST_LIB from "../../test-lib";
 
 enum InputDateType {
   START = "start",
@@ -29,11 +28,7 @@ enum InputDateType {
 export function App() {
   const mapRowErrDetailsPerLapp = () => {
     const errorDetailsPerLappDataMapper: DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE =
-      async (
-        data:
-          | BAR_CHART_RESPONSE_DATA_TYPE[]
-          | TABULAR_CHART_RESPONSE_DATA_TYPE[],
-      ) => {
+      async (data) => {
         try {
           const headersMappings: Record<
             string,
@@ -158,7 +153,20 @@ export function App() {
         }
       };
 
+    const statCardsDynamicMapper: DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = async (
+      data,
+    ) => {
+      try {
+        console.log(data);
+        return data;
+      } catch (e) {
+        console.log(e);
+        return data;
+      }
+    };
+
     // @ts-ignore
+    // inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
     // inputConfig[4].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // /** ignore few config inputs

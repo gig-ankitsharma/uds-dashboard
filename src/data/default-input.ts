@@ -6,12 +6,12 @@ export const inputConfig = [
         type: "stat-card",
         mappings: [
           {
-            key: "total_lapps",
+            key: "FunctionName",
             value: "Total Lapps",
             icon: "list",
           },
           {
-            key: "published_to_live",
+            key: "Environment",
             value: "Published to live",
             icon: "listChecked",
           },

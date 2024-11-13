@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { CSSProperties } from "react";
+import React, { CSSProperties, useMemo } from "react";
 
 import "./stat-column.css";
 
@@ -15,14 +15,17 @@ import {
   TABULAR_CHART_RESPONSE_DATA_TYPE,
   fetchCol,
 } from "../../reducer";
-import { globalCommunicator } from "../../inter-module-communicator";
+import {
+  globalCommunicator,
+  isNonTabMapDataType,
+  MAPPING_ROW_DATA_TYPE,
+} from "../../inter-module-communicator";
+import { LoadingTableShimmer } from "../row";
+import { defaultColor } from "../../theme";
 
 export interface STAT_COL {
   api: API_DATA_TYPE;
-  stats:
-    | null
-    | TABULAR_CHART_RESPONSE_DATA_TYPE[]
-    | BAR_CHART_RESPONSE_DATA_TYPE[];
+  stats: null | TABULAR_CHART_RESPONSE_DATA_TYPE[];
   loading: boolean;
   error: string;
   endpoint: string;
@@ -40,20 +43,6 @@ export interface STAT_CARD_DATA_TYPE {
   iconName: string;
   color: string;
 }
-
-// TODO: use the mapper
-// function initStatCards(mappings) {
-//   for (const key in mappings) {
-//     const statData: STAT_CARD_DATA_TYPE = {
-//       text: "",
-//       iconName: mappings[key].icon,
-//       subText: mappings[key].value ?? "<empty text>",
-//       color: colorsMap[key].color ?? defaultColor,
-//     };
-
-//     colData.stats[key] = statData;
-//   }
-// }
 
 function StatCard({ color, text, subText, iconName }: STAT_CARD_DATA_TYPE) {
   const style = {};
@@ -105,23 +94,14 @@ function StatCard({ color, text, subText, iconName }: STAT_CARD_DATA_TYPE) {
 interface RenderStatCardType {
   id: number;
   childId: number;
-  stats: { [key: string]: STAT_CARD_DATA_TYPE };
-  api: API_DATA_TYPE;
 }
-export function CardColumn({ id, childId, api }: RenderStatCardType) {
+export function CardColumn({ id, childId }: RenderStatCardType) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const style: CSSProperties = {};
 
   const curColData = useSelector((state: ROOT_STORE_TYPE) => {
     const curCol = state.row[id].cols[childId];
-    const mapping = globalCommunicator.mappings[id][childId];
-
-    // make sure the data is of STAT_COL
-    if ("stats" in curCol) {
-      return curCol;
-    }
-
-    return null;
+    return curCol as STAT_COL;
   });
 
   useInit(() => {
@@ -135,22 +115,81 @@ export function CardColumn({ id, childId, api }: RenderStatCardType) {
       );
   });
 
-  // TODO: remove and feed the actual mapped data
-  const normalizedStatData: {
-    [key: string]: {
-      color: string;
-      text: string;
-      subText: string;
-      iconName: string;
-    };
-  } = {
-    active_lapps: {
-      color: "",
-      text: "Active lapps",
-      subText: "welcome",
-      iconName: "",
-    },
-  };
+  const { error, loading, stats } = curColData;
+
+  const normalizedStatData = useMemo(() => {
+    if (stats && stats.length > 0) {
+      const globalMapping = globalCommunicator.mappings;
+
+      let mappings: MAPPING_ROW_DATA_TYPE = null;
+      if (globalMapping) {
+        const curRowMapping = globalMapping[id];
+        if (curRowMapping) {
+          if (isNonTabMapDataType(curRowMapping)) {
+            // TODO: check if the color are added here
+            mappings = curRowMapping[childId];
+          }
+        }
+      }
+
+      if (typeof mappings === "function") {
+        // dynamic mapping function for stat cards
+      } else {
+        const normalizedStatData: { [key: string]: STAT_CARD_DATA_TYPE } = {};
+        for (let i = 0; i < stats.length; i++) {
+          const { data } = stats[i];
+
+          const key =
+            data.length > 0 ? Object.keys(data[0])[0] : "<invalid attribute>";
+          const value = data.reduce(
+            (acc, cur) =>
+              acc +
+              (typeof cur.value === "number" ? cur.value : parseInt(cur.value)),
+            0,
+          );
+
+          normalizedStatData[key] = {
+            text: value.toString(),
+            iconName: "",
+            subText: key,
+            color: "",
+          };
+        }
+
+        if (typeof mappings === "object") {
+          for (const key in mappings) {
+            // only process the data for which mapping is specifed in the mapping details
+            if (normalizedStatData[key]) {
+              normalizedStatData[key].iconName =
+                mappings[key].icon ?? "default";
+              normalizedStatData[key].subText =
+                mappings[key].value ?? "<empty text>";
+              normalizedStatData[key].color =
+                mappings[key].color ?? defaultColor;
+            }
+          }
+        }
+
+        return normalizedStatData;
+      }
+    } else {
+      return null;
+    }
+  }, [stats]);
+
+  if (loading) {
+    return (
+      <section style={style} className="col flex-grow stat-cards loading">
+        <LoadingTableShimmer />
+      </section>
+    );
+  }
+
+  if (error) {
+    <section style={style} className="col flex-grow stat-cards error">
+      {error}
+    </section>;
+  }
 
   return (
     <section style={style} className="col flex-grow stat-cards">
