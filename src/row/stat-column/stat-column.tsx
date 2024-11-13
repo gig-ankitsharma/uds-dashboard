@@ -1,15 +1,14 @@
 // @ts-ignore
-import React, { CSSProperties, useMemo } from "react";
+import React, { CSSProperties, useEffect, useMemo, useState } from "react";
 
 import "./stat-column.css";
 
-import { API_DATA_TYPE } from "../../types";
+import { API_DATA_TYPE, STAT_CARD_DATA_DYNAMIC_MAPPER } from "../../types";
 import { addAlphaToHex } from "../../common";
 import { useInit } from "../../hooks/useInit";
 import { icons } from "../../icons";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  BAR_CHART_RESPONSE_DATA_TYPE,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
@@ -37,11 +36,35 @@ export interface STAT_ROW_DATA_TYPE {
   };
 }
 
-export interface STAT_CARD_DATA_TYPE {
+interface STAT_CARD_DATA_TYPE {
   text: string;
   subText: string;
   iconName: string;
   color: string;
+}
+
+export interface STAT_CARD_INPUT_DATA_TYPE {
+  [key: string]: STAT_CARD_DATA_TYPE;
+}
+
+function isStatCardDataDynamicMapper(
+  obj: any,
+): obj is STAT_CARD_DATA_DYNAMIC_MAPPER {
+  // Check if obj is a function
+  if (typeof obj !== "function") {
+    return false;
+  }
+
+  // Check that the function takes exactly one parameter
+  if (obj.length !== 1) {
+    return false;
+  }
+
+  // Since we cannot execute the function to inspect its return type,
+  // we rely on the fact that functions matching this structure are
+  // considered valid for our purposes.
+
+  return true;
 }
 
 function StatCard({ color, text, subText, iconName }: STAT_CARD_DATA_TYPE) {
@@ -117,64 +140,70 @@ export function CardColumn({ id, childId }: RenderStatCardType) {
 
   const { error, loading, stats } = curColData;
 
-  const normalizedStatData = useMemo(() => {
-    if (stats && stats.length > 0) {
-      const globalMapping = globalCommunicator.mappings;
+  const [normalizedStatData, setNormalizedStatData] =
+    useState<STAT_CARD_INPUT_DATA_TYPE>();
+  useEffect(() => {
+    const effect = async () => {
+      if (stats && stats.length > 0) {
+        const globalMapping = globalCommunicator.mappings;
 
-      let mappings: MAPPING_ROW_DATA_TYPE = null;
-      if (globalMapping) {
-        const curRowMapping = globalMapping[id];
-        if (curRowMapping) {
-          if (isNonTabMapDataType(curRowMapping)) {
-            // TODO: check if the color are added here
-            mappings = curRowMapping[childId];
-          }
-        }
-      }
-
-      if (typeof mappings === "function") {
-        // dynamic mapping function for stat cards
-      } else {
-        const normalizedStatData: { [key: string]: STAT_CARD_DATA_TYPE } = {};
-        for (let i = 0; i < stats.length; i++) {
-          const { data } = stats[i];
-
-          const key =
-            data.length > 0 ? Object.keys(data[0])[0] : "<invalid attribute>";
-          const value = data.reduce(
-            (acc, cur) =>
-              acc +
-              (typeof cur.value === "number" ? cur.value : parseInt(cur.value)),
-            0,
-          );
-
-          normalizedStatData[key] = {
-            text: value.toString(),
-            iconName: "",
-            subText: key,
-            color: "",
-          };
-        }
-
-        if (typeof mappings === "object") {
-          for (const key in mappings) {
-            // only process the data for which mapping is specifed in the mapping details
-            if (normalizedStatData[key]) {
-              normalizedStatData[key].iconName =
-                mappings[key].icon ?? "default";
-              normalizedStatData[key].subText =
-                mappings[key].value ?? "<empty text>";
-              normalizedStatData[key].color =
-                mappings[key].color ?? defaultColor;
+        let mappings: MAPPING_ROW_DATA_TYPE = null;
+        if (globalMapping) {
+          const curRowMapping = globalMapping[id];
+          if (curRowMapping) {
+            if (isNonTabMapDataType(curRowMapping)) {
+              // TODO: check if the color are added here
+              mappings = curRowMapping[childId];
             }
           }
         }
 
-        return normalizedStatData;
+        if (isStatCardDataDynamicMapper(mappings)) {
+          const mappedData = await mappings(stats);
+          setNormalizedStatData(mappedData);
+        } else {
+          const normalizedStatData: STAT_CARD_INPUT_DATA_TYPE = {};
+          for (let i = 0; i < stats.length; i++) {
+            const { data } = stats[i];
+
+            const key =
+              data.length > 0 ? Object.keys(data[0])[0] : "<invalid attribute>";
+            const value = data.reduce(
+              (acc, cur) =>
+                acc +
+                (typeof cur.value === "number"
+                  ? cur.value
+                  : parseInt(cur.value)),
+              0,
+            );
+
+            normalizedStatData[key] = {
+              text: value.toString(),
+              iconName: "",
+              subText: key,
+              color: "",
+            };
+          }
+
+          if (typeof mappings === "object") {
+            for (const key in mappings) {
+              // only process the data for which mapping is specifed in the mapping details
+              if (normalizedStatData[key]) {
+                normalizedStatData[key].iconName =
+                  mappings[key].icon ?? "default";
+                normalizedStatData[key].subText =
+                  mappings[key].value ?? "<empty text>";
+                normalizedStatData[key].color =
+                  mappings[key].color ?? defaultColor;
+              }
+            }
+          }
+
+          return normalizedStatData;
+        }
       }
-    } else {
-      return null;
-    }
+    };
+    effect();
   }, [stats]);
 
   if (loading) {
@@ -194,8 +223,8 @@ export function CardColumn({ id, childId }: RenderStatCardType) {
   return (
     <section style={style} className="col flex-grow stat-cards">
       {normalizedStatData &&
-        Object.keys(normalizedStatData).map((s, i) => (
-          <StatCard key={i} {...normalizedStatData[s]}></StatCard>
+        Object.keys(normalizedStatData).map((s) => (
+          <StatCard key={s} {...normalizedStatData[s]}></StatCard>
         ))}
     </section>
   );

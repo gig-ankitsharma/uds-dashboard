@@ -13,4 +13,6 @@ export type {
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "./reducer";
 
+export type { STAT_CARD_INPUT_DATA_TYPE } from "./row/stat-column/stat-column";
+
 export { ENV } from "./reducer";

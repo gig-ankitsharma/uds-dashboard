@@ -1,3 +1,9 @@
+import {
+  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
+  STAT_CARD_DATA_DYNAMIC_MAPPER,
+  TABLE_COL_DATA_DYNAMIC_MAPPER,
+} from "./types";
+
 export interface GENERAL_MAPPING_DATA_TYPE {
   [key: string]: {
     key: string;
@@ -7,12 +13,12 @@ export interface GENERAL_MAPPING_DATA_TYPE {
   };
 }
 
-type DYNAMIC_MAPPING_FUNCTION_TYPE = (data: any[]) => any;
-
 export type MAPPING_ROW_DATA_TYPE =
   | null
-  | DYNAMIC_MAPPING_FUNCTION_TYPE
-  | GENERAL_MAPPING_DATA_TYPE;
+  | GENERAL_MAPPING_DATA_TYPE
+  | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE
+  | STAT_CARD_DATA_DYNAMIC_MAPPER
+  | TABLE_COL_DATA_DYNAMIC_MAPPER;
 
 export interface TAB_MAPPPING_ROW_DATA_TYPE {
   tabs: MAPPING_ROW_DATA_TYPE[];
@@ -58,7 +64,7 @@ function isGeneralMappingDataType(obj: any): obj is GENERAL_MAPPING_DATA_TYPE {
 
 function isDynamicMappingFunctionType(
   data: any,
-): data is DYNAMIC_MAPPING_FUNCTION_TYPE {
+): data is DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE {
   // Check if data is a function
   if (typeof data === "function") {
     return true;

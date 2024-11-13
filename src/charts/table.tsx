@@ -6,26 +6,20 @@ import "./table.css";
 import {
   CHART_OPTIONS_TYPE,
   NetworkError,
+  TABLE_COL_DATA_DYNAMIC_MAPPER,
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
   TRANSFORMED_TABLE_THEAD_DATA_TYPE,
 } from "../types";
 import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
 import { useInit } from "../hooks/useInit";
-import { CHART_DATA_TYPE } from "../data-fetch-layer";
-import {
-  MAPPING_ROW_DATA_TYPE,
-  TAB_MAPPPING_ROW_DATA_TYPE,
-} from "../inter-module-communicator";
-import {
-  BAR_CHART_RESPONSE_DATA_TYPE,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
-} from "../reducer";
+import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
+import { TABULAR_CHART_RESPONSE_DATA_TYPE } from "../reducer";
 import { LoadingTableShimmer } from "../row/row";
 
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
-  mappings?: (MAPPING_ROW_DATA_TYPE[] | TAB_MAPPPING_ROW_DATA_TYPE)[];
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[];
+  mappings?: MAPPING_ROW_DATA_TYPE | TABLE_COL_DATA_DYNAMIC_MAPPER;
 }
 
 interface TABLE_CHART_TYPE {
@@ -44,12 +38,32 @@ export interface TRANSFORMED_TABLE_DATA_TYPE {
   tbody: TRANSFORMED_TABLE_TBODY_DATA_TYPE[];
 }
 
+export const isTableColData = (
+  obj: any,
+): obj is TABLE_COL_DATA_DYNAMIC_MAPPER => {
+  // Check if obj is a function
+  if (typeof obj !== "function") {
+    return false;
+  }
+
+  // Check that the function takes exactly one parameter (an array of TRANSFORMED_TABLE_DATA_TYPE)
+  if (obj.length !== 1) {
+    return false;
+  }
+
+  // Optionally check if the function returns the expected type
+  // Note: Without calling the function, it's challenging to verify the exact return type,
+  // so this is as precise as the type guard can get without execution.
+
+  return true;
+};
+
 const DEFAULT_TABLE_DATA_STATE = {
   tbody: [],
   thead: [],
 };
 const tabularDataTransformer = (
-  res: CHART_DATA_TYPE,
+  res: TABULAR_CHART_RESPONSE_DATA_TYPE,
 ): TRANSFORMED_TABLE_DATA_TYPE => {
   if (res.data.length > 0) {
     const thead = Object.keys(res.data[0]).map((k) => ({
@@ -81,7 +95,7 @@ const tabularDataTransformer = (
 };
 
 export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
-  const { options, data } = input;
+  const { options, data, mappings } = input;
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -94,12 +108,44 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
 
   useInit(async () => {
     try {
-      const curTransformedTableData = tabularDataTransformer(data);
+      const normalizedTableData: TRANSFORMED_TABLE_DATA_TYPE =
+        DEFAULT_TABLE_DATA_STATE;
+      if (mappings) {
+        const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
+        for (let i = 0; i < data.length; i++) {
+          const transData = tabularDataTransformer(data[i]);
+          curTransformedTableData.push(transData);
+        }
 
-      if (curTransformedTableData.thead && curTransformedTableData.tbody) {
+        // check if its a dynamic mapper function
+        if (typeof mappings === "function") {
+          // TODO: create a type guard to check if the function is of
+          // promise type or not
+          if (isTableColData(mappings)) {
+            const mappedTableData = await mappings(curTransformedTableData);
+            if (mappedTableData.tbody && mappedTableData.thead) {
+              normalizedTableData.tbody = mappedTableData.tbody;
+              normalizedTableData.thead = mappedTableData.thead;
+            }
+          }
+        }
+        // its a static mapping
+        else {
+          // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+          // for processing multiple aggregations use dynamic mapping function
+          for (const curThead of curTransformedTableData[0].thead) {
+            const mappingData = mappings[curThead.key];
+            if (mappingData && mappingData.value) {
+              curThead.mappedKey = mappingData.value;
+            }
+          }
+        }
+      }
+
+      if (normalizedTableData.thead && normalizedTableData.tbody) {
         if (options?.filter?.enable) {
           const filterMenuOptions = new Set<string>();
-          for (const curTableRowData of curTransformedTableData.tbody) {
+          for (const curTableRowData of normalizedTableData.tbody) {
             filterMenuOptions.add(
               curTableRowData[options.filter.attr].originalVal,
             );
@@ -113,30 +159,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
           setFilterInputs(currentFilterInputs);
         }
 
-        if (mappings) {
-          // check if its a dynamic mapper function
-          if (typeof mappings === "function") {
-            // create a type guard to check if the function is of
-            // promise type or not
-            const mappedTableData = await mappings(curTransformedTableData);
-
-            if (mappedTableData.tbody && mappedTableData.thead) {
-              curTransformedTableData.tbody = mappedTableData.tbody;
-              curTransformedTableData.thead = mappedTableData.thead;
-            }
-          }
-          // its a static mapping
-          else {
-            for (const curThead of curTransformedTableData.thead) {
-              const mappingData = mappings[curThead.key];
-              if (mappingData && mappingData.value) {
-                curThead.mappedKey = mappingData.value;
-              }
-            }
-          }
-        }
-
-        setNormalizedTableData({ ...curTransformedTableData });
+        setNormalizedTableData({ ...normalizedTableData });
       }
     } catch (e) {
       if (e instanceof NetworkError) {

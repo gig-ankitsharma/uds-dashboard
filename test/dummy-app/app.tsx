@@ -9,14 +9,17 @@ import { inputConfig } from "../../src/data/default-input";
 
 // import the unified dashboard library and type in your applicaiton
 import {
-  BAR_CHART_RESPONSE_DATA_TYPE,
   DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
   ENV,
   LSQ_DASHBOARD_LIB,
   MASTER_INPUT_BASIC_ROW_TYPE,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
+  STAT_CARD_INPUT_DATA_TYPE,
 } from "../../src";
 import { useInit } from "../../src/hooks/useInit";
+import {
+  STAT_CARD_DATA_DYNAMIC_MAPPER,
+  TABLE_COL_DATA_DYNAMIC_MAPPER,
+} from "../../src/types";
 
 enum InputDateType {
   START = "start",
@@ -27,13 +30,12 @@ enum InputDateType {
 // a date range
 export function App() {
   const mapRowErrDetailsPerLapp = () => {
-    const errorDetailsPerLappDataMapper: DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE =
-      async (data) => {
-        try {
-          const headersMappings: Record<
-            string,
-            { key: string; value: string }
-          > = {
+    const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER = async (
+      data,
+    ) => {
+      try {
+        const headersMappings: Record<string, { key: string; value: string }> =
+          {
             ErrorReason: {
               key: "ErrorReason",
               value: "Error Reason",
@@ -48,125 +50,156 @@ export function App() {
             },
           };
 
-          for (let i = 0; i < data.thead.length; ++i) {
-            const curMappedValue = headersMappings[data.thead[i].key].value;
-            if (curMappedValue) {
-              data.thead[i].mappedKey = curMappedValue;
-            }
+        const curDataPerAggr = data[0];
+
+        for (let i = 0; i < curDataPerAggr.thead.length; ++i) {
+          const curMappedValue =
+            headersMappings[curDataPerAggr.thead[i].key].value;
+          if (curMappedValue) {
+            curDataPerAggr.thead[i].mappedKey = curMappedValue;
           }
+        }
 
-          const getAllLappIdsName: Promise<AxiosResponse<any, any>>[] = [];
-          for (let i = 0; i < data.tbody.length; ++i) {
-            const curRow = data.tbody[i];
-            for (const colKey in curRow) {
-              if (colKey === "FunctionName") {
-                const config = {
-                  method: "get",
-                  url: `https://localhost:5002/api/DeveloperApp/RetrieveById?id=${curRow[colKey].originalVal}_1`,
-                  headers: {
-                    // @ts-ignore
-                    Authorization: import.meta.env.VITE_LAPP_API_KEY,
-                  },
-                };
+        const getAllLappIdsName: Promise<AxiosResponse<any, any>>[] = [];
+        for (let i = 0; i < curDataPerAggr.tbody.length; ++i) {
+          const curRow = curDataPerAggr.tbody[i];
+          for (const colKey in curRow) {
+            if (colKey === "FunctionName") {
+              const config = {
+                method: "get",
+                url: `https://localhost:5002/api/DeveloperApp/RetrieveById?id=${curRow[colKey].originalVal}_1`,
+                headers: {
+                  // @ts-ignore
+                  Authorization: import.meta.env.VITE_LAPP_API_KEY,
+                },
+              };
 
-                getAllLappIdsName.push(
-                  axios
-                    .request(config)
-                    .then((response) => response) // If success, return the data
-                    .catch((error) => error), // If failed, return an error message
+              getAllLappIdsName.push(
+                axios
+                  .request(config)
+                  .then((response) => response) // If success, return the data
+                  .catch((error) => error), // If failed, return an error message
+              );
+            }
+
+            if (colKey === "ErrorReason") {
+              const col = curRow[colKey];
+
+              if (col.originalVal === "InvalidInvocation") {
+                col.transformedVal = () => (
+                  <td className="error-reason-col">
+                    <span className="minor">Invalid Invocation</span>
+                  </td>
+                );
+              } else if (col.originalVal === "CodeError") {
+                col.transformedVal = () => (
+                  <td className="error-reason-col">
+                    <span className="major">Code Error</span>
+                  </td>
+                );
+              } else if (col.originalVal === "InternalLambdaError") {
+                col.transformedVal = () => (
+                  <td className="error-reason-col">
+                    <span className="severe">Internal Lambda Error</span>
+                  </td>
+                );
+              } else {
+                col.transformedVal = () => (
+                  <td className="error-reason-col">
+                    <span className="minor">{col.originalVal}</span>
+                  </td>
                 );
               }
-
-              if (colKey === "ErrorReason") {
-                const col = curRow[colKey];
-
-                if (col.originalVal === "InvalidInvocation") {
-                  col.transformedVal = () => (
-                    <td className="error-reason-col">
-                      <span className="minor">Invalid Invocation</span>
-                    </td>
-                  );
-                } else if (col.originalVal === "CodeError") {
-                  col.transformedVal = () => (
-                    <td className="error-reason-col">
-                      <span className="major">Code Error</span>
-                    </td>
-                  );
-                } else if (col.originalVal === "InternalLambdaError") {
-                  col.transformedVal = () => (
-                    <td className="error-reason-col">
-                      <span className="severe">Internal Lambda Error</span>
-                    </td>
-                  );
-                } else {
-                  col.transformedVal = () => (
-                    <td className="error-reason-col">
-                      <span className="minor">{col.originalVal}</span>
-                    </td>
-                  );
-                }
-              }
             }
           }
-
-          try {
-            // Wait for all API calls to resolve
-            const results = await Promise.all(getAllLappIdsName);
-
-            // Map the results back to an object where keys are the ids and values are the data
-            const lappNames = results.reduce(
-              (acc, result) => {
-                // check if the API call was successfull
-                if (
-                  result.data &&
-                  result.data.Data &&
-                  result.data.Data.FunctionName
-                ) {
-                  acc[result.data.Data.FunctionName] = result.data.Data.Name;
-                }
-
-                return acc;
-              },
-              {} as Record<string, string>,
-            );
-
-            for (let i = 0; i < data.tbody.length; ++i) {
-              const curRow = data.tbody[i];
-              for (const colKey in curRow) {
-                if (
-                  colKey === "FunctionName" &&
-                  lappNames[curRow[colKey].originalVal]
-                ) {
-                  curRow[colKey].transformedVal =
-                    lappNames[curRow[colKey].originalVal];
-                }
-              }
-            }
-          } catch (error) {
-            console.error("Error fetching data:", error);
-          }
-
-          return data;
-        } catch (e) {
-          console.log(e);
-          return data;
         }
-      };
 
-    const statCardsDynamicMapper: DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = async (
-      data,
-    ) => {
-      try {
-        console.log(data);
-        return data;
+        try {
+          // Wait for all API calls to resolve
+          const results = await Promise.all(getAllLappIdsName);
+
+          // Map the results back to an object where keys are the ids and values are the data
+          const lappNames = results.reduce(
+            (acc, result) => {
+              // check if the API call was successfull
+              if (
+                result.data &&
+                result.data.Data &&
+                result.data.Data.FunctionName
+              ) {
+                acc[result.data.Data.FunctionName] = result.data.Data.Name;
+              }
+
+              return acc;
+            },
+            {} as Record<string, string>,
+          );
+
+          for (let i = 0; i < curDataPerAggr.tbody.length; ++i) {
+            const curRow = curDataPerAggr.tbody[i];
+            for (const colKey in curRow) {
+              if (
+                colKey === "FunctionName" &&
+                lappNames[curRow[colKey].originalVal]
+              ) {
+                curRow[colKey].transformedVal =
+                  lappNames[curRow[colKey].originalVal];
+              }
+            }
+          }
+        } catch (error) {
+          console.error("Error fetching data:", error);
+        }
+
+        return curDataPerAggr;
       } catch (e) {
-        console.log(e);
-        return data;
+        throw {
+          err: true,
+          message: e.message || "Something went wrong",
+        };
       }
     };
 
+    const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
+      res,
+    ) => {
+      const normalizedStatData: STAT_CARD_INPUT_DATA_TYPE = {};
+
+      const totalLapps = res[0].data.length;
+      normalizedStatData["total_lapps"] = {
+        text: totalLapps.toString(),
+        iconName: "list",
+        subText: "Total Lapps",
+        color: "#379FE7",
+      };
+
+      const pubLappLiveCount = res[1].data[0].value;
+      normalizedStatData["published_to_live"] = {
+        text: pubLappLiveCount.toString(),
+        iconName: "listChecked",
+        subText: "Published to Live",
+        color: "#DC7A6E",
+      };
+
+      const activeLappsCount = res[0].data.reduce((acc, cur) => {
+        const numVal =
+          typeof cur.value === "string" ? parseInt(cur.value) : cur.value;
+        if (numVal > 1) ++acc;
+
+        return acc;
+      }, 0);
+      normalizedStatData["active_lapps"] = {
+        text: activeLappsCount.toString(),
+        iconName: "active",
+        subText: "Active Lapps",
+        color: "#DC7A6E",
+      };
+
+      return normalizedStatData;
+    };
+
     // @ts-ignore
-    // inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
+    inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
     // inputConfig[4].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // /** ignore few config inputs

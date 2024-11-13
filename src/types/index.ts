@@ -1,3 +1,4 @@
+import { TRANSFORMED_TABLE_DATA_TYPE } from "../charts";
 import {
   API_AGGREGATION_TYPE,
   API_FILTER_TYPE,
@@ -8,6 +9,7 @@ import {
   BAR_CHART_RESPONSE_DATA_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
+import { STAT_CARD_INPUT_DATA_TYPE } from "../row/stat-column/stat-column";
 
 export enum CHART_TYPE {
   STAT_CARD = "stat-card",
@@ -26,10 +28,6 @@ interface MAPPING_DETAILS_TYPE {
 export type LABEL_MAPPING_TYPE = {
   [key: string]: MAPPING_DETAILS_TYPE;
 };
-
-export type CHART_MAPPING_TYPE =
-  | LABEL_MAPPING_TYPE
-  | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
 
 export interface API_DATA_TYPE {
   payload: API_PAYLOAD_DATA_TYPE;
@@ -62,13 +60,28 @@ export interface TRANSFORMED_TABLE_TBODY_DATA_TYPE {
   };
 }
 
+// generic mapper function
 export type DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = (
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[],
 ) => Promise<any> | any;
 
+// stat card mapper function
+export type STAT_CARD_DATA_DYNAMIC_MAPPER = (
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[],
+) => Promise<STAT_CARD_INPUT_DATA_TYPE> | STAT_CARD_INPUT_DATA_TYPE;
+
+// table col mapper function
+export type TABLE_COL_DATA_DYNAMIC_MAPPER = (
+  data: TRANSFORMED_TABLE_DATA_TYPE[],
+) => Promise<TRANSFORMED_TABLE_DATA_TYPE> | TRANSFORMED_TABLE_DATA_TYPE;
+
 interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
-  mappings: MAPPING_DETAILS_TYPE[] | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
+  mappings:
+    | MAPPING_DETAILS_TYPE[]
+    | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE
+    | STAT_CARD_DATA_DYNAMIC_MAPPER
+    | TABLE_COL_DATA_DYNAMIC_MAPPER;
   range?: API_RANGE_TYPE;
   aggr: API_AGGREGATION_TYPE[];
   filters: API_FILTER_TYPE;
@@ -99,7 +112,7 @@ export interface STAT_COL_MAPPING_DETAILS_TYPE extends MAPPING_DETAILS_TYPE {
   icon: string;
 }
 interface STAT_COL extends PLAIN_CHART_DETAILS {
-  mappings: STAT_COL_MAPPING_DETAILS_TYPE[];
+  mappings: STAT_COL_MAPPING_DETAILS_TYPE[] | STAT_CARD_DATA_DYNAMIC_MAPPER;
 }
 
 // this is a global type for the library master input data
