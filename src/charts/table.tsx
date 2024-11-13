@@ -14,11 +14,14 @@ import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
 import { useInit } from "../hooks/useInit";
 import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
-import { TABULAR_CHART_RESPONSE_DATA_TYPE } from "../reducer";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "../reducer";
 import { LoadingTableShimmer } from "../row/row";
 
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[];
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
   mappings?: MAPPING_ROW_DATA_TYPE | TABLE_COL_DATA_DYNAMIC_MAPPER;
 }
 
@@ -97,6 +100,10 @@ const tabularDataTransformer = (
 export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
   const { options, data, mappings } = input;
 
+  // assign correct type to data
+  // because input -> data is of TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[]
+  const typeData = data as TABULAR_CHART_RESPONSE_DATA_TYPE[];
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -112,8 +119,8 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
         DEFAULT_TABLE_DATA_STATE;
       if (mappings) {
         const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
-        for (let i = 0; i < data.length; i++) {
-          const transData = tabularDataTransformer(data[i]);
+        for (let i = 0; i < typeData.length; i++) {
+          const transData = tabularDataTransformer(typeData[i]);
           curTransformedTableData.push(transData);
         }
 
