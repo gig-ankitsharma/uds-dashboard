@@ -14,7 +14,16 @@ import {
   CHART_OPTIONS_TYPE,
   DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
 } from "../types";
-import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
+import {
+  GENERAL_MAPPING_DATA_TYPE,
+  MAPPING_ROW_DATA_TYPE,
+} from "../inter-module-communicator";
+import {
+  addColorNestedBarResData,
+  CHART_DATA_VALUE_TYPE,
+  convertToMutableData,
+} from ".";
+import { useInit } from "../hooks";
 
 interface BAR_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
@@ -72,28 +81,75 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
   const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
   const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
 
-  if (isBarChartDataType(data)) {
-    const { data: series } = data;
+  const barChartData = data as BAR_CHART_RESPONSE_DATA_TYPE[];
 
+  const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
+    [],
+  );
+
+  useInit(() => {
+    if (typeof mappings === "function") {
+      // TODO: provide dynamic mappings
+    } else {
+      // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+      // for processing multiple aggregations use dynamic mapping function
+      const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
+      const mutableData = convertToMutableData(rawData);
+
+      if (mappings) {
+        const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+          mutableData,
+          mappings,
+        );
+
+        setNormalizedData(transData);
+      } else {
+        const firstLvlMapping = rawData.reduce((acc, cur) => {
+          acc[cur.label] = {
+            key: cur.label,
+          };
+
+          return acc;
+        }, {} as GENERAL_MAPPING_DATA_TYPE);
+
+        const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+          mutableData,
+          firstLvlMapping,
+        );
+
+        setNormalizedData(transData);
+      }
+    }
+  });
+
+  if (normalizedData.length) {
     const valueLabelSet = new Set<string>();
     const xAxisLabelSet = new Set<string>();
-    for (let i = 0; i < series.length; ++i) {
-      const curSeries = series[i];
+    for (let i = 0; i < normalizedData.length; ++i) {
+      const curSeries = normalizedData[i];
       xAxisLabelSet.add(curSeries.label);
 
-      for (let j = 0; j < curSeries.value.length; ++j) {
-        const curLabel = curSeries.value[j].label;
-        if (typeof curLabel === "string") valueLabelSet.add(curLabel);
+      // captures the second level value attribute in the normalizedData
+      if (Array.isArray(curSeries.value)) {
+        for (let j = 0; j < curSeries.value.length; ++j) {
+          const curLabel = curSeries.value[j].label;
+          if (typeof curLabel === "string") valueLabelSet.add(curLabel);
+        }
       }
     }
 
     const chartSeriesData: ApexAxisChartSeries = [];
     for (const label of valueLabelSet) {
       const serializedData: number[] = [];
-      for (const curSeries of series) {
-        for (const curLabelData of curSeries.value) {
-          if (curLabelData.label === label) {
-            serializedData.push(curLabelData.value);
+      for (const curSeries of normalizedData) {
+        if (Array.isArray(curSeries.value)) {
+          for (const curLabelData of curSeries.value) {
+            if (
+              curLabelData.label === label &&
+              typeof curLabelData.value === "number"
+            ) {
+              serializedData.push(curLabelData.value);
+            }
           }
         }
       }
@@ -104,7 +160,7 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
       });
     }
 
-    const options: ApexCharts.ApexOptions = {
+    const chartOptions: ApexCharts.ApexOptions = {
       chart: {
         type: "bar",
         toolbar: {
@@ -190,10 +246,12 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
         // @ts-ignore
         function (props) {
           const { seriesIndex, dataPointIndex } = props;
-          const curSeriesVal = series[dataPointIndex].value;
+          const curSeriesVal = normalizedData[dataPointIndex].value;
 
-          if (curSeriesVal && curSeriesVal[seriesIndex]) {
-            return curSeriesVal[seriesIndex].color;
+          if (Array.isArray(curSeriesVal)) {
+            if (curSeriesVal && curSeriesVal[seriesIndex]) {
+              return curSeriesVal[seriesIndex].color;
+            }
           }
 
           return "#000000";
@@ -225,7 +283,7 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
         <section className="custom-tooltip bar">
           <ul>
             <li>
-              <b>{series[showTooltip.seriesIndex].label}</b>
+              <b>{normalizedData[showTooltip.seriesIndex].label}</b>
             </li>
             <li>
               {/* TODO: get the index of the data which is hovered and show the respective data  */}
@@ -243,7 +301,7 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
           <li className="flex-grow">
             <section className="chart">
               <ReactApexChart
-                options={options}
+                options={chartOptions}
                 series={chartSeriesData}
                 type="bar"
                 height={"100%"}

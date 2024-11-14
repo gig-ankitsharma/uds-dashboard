@@ -64,7 +64,9 @@ const fakeAxios = {
         if (apiReqData.isTab) {
           const apiRes =
             // @ts-ignore
-            allData[apiReqData.name as string].tabs[apiReqData.id];
+            allData[apiReqData.name as string].tabs[apiReqData.id].aggr[
+              aggrResIndex
+            ];
 
           res(apiRes);
         } else {

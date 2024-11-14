@@ -44,8 +44,8 @@ export function addColorNestedBarResData(
   function dfsMapNestedChartData(curData: CHART_DATA_VALUE_TYPE[]) {
     for (let i = 0; i < curData.length; i++) {
       const cur = curData[i];
-      if (Array.isArray(cur)) {
-        dfsMapNestedChartData(cur);
+      if (Array.isArray(cur.value)) {
+        dfsMapNestedChartData(cur.value);
       } else {
         if (mappings[cur.label]) {
           const availableMapping = mappings[cur.label];

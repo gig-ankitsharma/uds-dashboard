@@ -140,7 +140,14 @@ export const inputConfig = [
               },
             ],
             endpoint: "/v1/es/dashboard/chart",
-            aggr: [],
+            aggr: [
+              {
+                field: "FunctionName",
+                subAgg: {
+                  field: "RequestStatus",
+                },
+              },
+            ],
             mockFilters: [
               {
                 name: "r5",
@@ -161,7 +168,14 @@ export const inputConfig = [
             value: "View Table Data",
             mappings: [],
             endpoint: "/v1/es/dashboard/chart",
-            aggr: [],
+            aggr: [
+              {
+                field: "FunctionName",
+                subAgg: {
+                  field: "RequestStatus",
+                },
+              },
+            ],
             mockFilters: [
               {
                 name: "r5",
