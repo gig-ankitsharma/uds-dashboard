@@ -3,7 +3,6 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 
 import { ROW_TYPE } from "../row/row";
 import { API_PAYLOAD_DATA_TYPE, apiHandler } from "../data-fetch-layer";
-import { MASTER_INPUT_BASIC_ROW_TYPE } from "../types";
 import { ROOT_STORE_TYPE } from "./store";
 
 export interface COL_INDEX_TYPE {
@@ -22,10 +21,15 @@ export const fetchCol = createAsyncThunk(
   "rows/fetchCol",
   async (req: API_REQUEST_TYPE, { getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token } = globalState.config;
+    const { host, token, filters } = globalState.config;
 
     const url = host + req.endpoint;
-    return await apiHandler.GET({ ...req.payload, url, token });
+    return await apiHandler.GET({
+      ...req.payload,
+      range: filters.dateRange,
+      url,
+      token,
+    });
   },
 );
 
@@ -167,6 +171,18 @@ export const rowsSlice = createSlice({
         state.push(rows[i]);
       }
     },
+    setLoading: (state, action: PayloadAction<COL_INDEX_TYPE>) => {
+      const { parentId, childId, tabId } = action.payload;
+
+      const row = state[parentId];
+      const col = row.cols[childId];
+
+      if ("tabs" in col) {
+        if (typeof tabId === "number") col.tabs[tabId].loading = true;
+      } else {
+        col.loading = true;
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -189,6 +205,6 @@ export const rowsSlice = createSlice({
 });
 
 // Action creators are generated for each case reducer function
-export const { init } = rowsSlice.actions;
+export const { init, setLoading } = rowsSlice.actions;
 
 export const rowReducer = rowsSlice.reducer;

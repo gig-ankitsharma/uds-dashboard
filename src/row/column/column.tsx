@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { CSSProperties, useMemo } from "react";
+import React, { CSSProperties, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
@@ -57,7 +57,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   const style: CSSProperties = {};
 
   const curColData = useSelector((state: ROOT_STORE_TYPE) => {
-    const curRow = state.row[parentId];
+    const curRow = state.rows[parentId];
 
     if (curRow) {
       const curCol = curRow.cols[childId];
@@ -79,15 +79,17 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   if (curColData) {
     const { type, data, api, options, endpoint, loading, error } = curColData;
 
-    useInit(() => {
-      dispatch(
-        fetchCol({
-          payload: api.payload,
-          colIdIndexes: { parentId, childId, tabId },
-          endpoint,
-        }),
-      );
-    });
+    useEffect(() => {
+      if (loading) {
+        dispatch(
+          fetchCol({
+            payload: api.payload,
+            colIdIndexes: { parentId, childId, tabId },
+            endpoint,
+          }),
+        );
+      }
+    }, [loading]);
 
     const mappingsDetails = useMemo(() => {
       const globalMapping = globalCommunicator.mappings;

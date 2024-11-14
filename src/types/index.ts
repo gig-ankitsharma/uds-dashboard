@@ -82,7 +82,6 @@ interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
     | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE
     | STAT_CARD_DATA_DYNAMIC_MAPPER
     | TABLE_COL_DATA_DYNAMIC_MAPPER;
-  range?: API_RANGE_TYPE;
   aggr: API_AGGREGATION_TYPE[];
   filters: API_FILTER_TYPE;
   mockFilters: API_FILTER_TYPE; // in case the localStorage.getItem("use-dummy-uds-apis") is "true"

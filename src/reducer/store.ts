@@ -4,7 +4,7 @@ import { configReducer } from "./config.slice";
 
 export const store = configureStore({
   reducer: {
-    row: rowReducer,
+    rows: rowReducer,
     config: configReducer,
   },
 });

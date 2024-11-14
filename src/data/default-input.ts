@@ -235,7 +235,11 @@ export const inputConfig = [
             color: "#62D1D2",
           },
         ],
-        aggr: [],
+        aggr: [
+          {
+            field: "ErrorReason",
+          },
+        ],
         mockFilters: [
           {
             name: "r7",
@@ -255,7 +259,14 @@ export const inputConfig = [
       {
         type: "basic-table",
         title: "Error Details per lapp",
-        aggr: [],
+        aggr: [
+          {
+            field: "FunctionName",
+            subAgg: {
+              field: "ErrorReason",
+            },
+          },
+        ],
         endpoint: "/v1/es/dashboard/chart",
         mockFilters: [
           {

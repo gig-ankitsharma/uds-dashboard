@@ -117,6 +117,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
     try {
       const normalizedTableData: TRANSFORMED_TABLE_DATA_TYPE =
         DEFAULT_TABLE_DATA_STATE;
+
       if (mappings) {
         const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
         for (let i = 0; i < typeData.length; i++) {
@@ -267,18 +268,22 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
     );
   } else {
     if (loading) {
-      return <LoadingTableShimmer />;
+      return (
+        <section className="chart-wrapper py-4">
+          <LoadingTableShimmer />
+        </section>
+      );
     }
 
     if (error) {
       return (
-        <section className="chart-wrapper">
+        <section className="chart-wrapper py-4">
           <p>{error}</p>
         </section>
       );
     }
     return (
-      <section className="chart-wrapper">
+      <section className="chart-wrapper py-4">
         <p>Invalid Bar chart configuration</p>
       </section>
     );

@@ -1,5 +1,5 @@
 // @ts-ignore
-import React from "react";
+import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import "./row.css";
@@ -13,7 +13,16 @@ import {
 } from "./column/column";
 import { CardColumn, STAT_COL } from "./stat-column/stat-column";
 import { useInit } from "../hooks";
-import { ENV, init, initConfig, ROOT_STORE_TYPE } from "../reducer";
+import {
+  ENV,
+  init,
+  initConfig,
+  refetchAllRows,
+  ROOT_STORE_DISPATCH_TYPE,
+  ROOT_STORE_TYPE,
+  ROWS_FILTERS_TYPE,
+  setFilters,
+} from "../reducer";
 import {
   LABEL_MAPPING_TYPE,
   MASTER_INPUT_BASIC_ROW_TYPE,
@@ -55,7 +64,7 @@ function initializeColorsForMapping<
 }
 
 function Row({ id }: { id: number }) {
-  const cols = useSelector((state: ROOT_STORE_TYPE) => state.row[id].cols);
+  const cols = useSelector((state: ROOT_STORE_TYPE) => state.rows[id].cols);
 
   return (
     <section key={id} className="row flex flex-wrap gap-6">
@@ -82,10 +91,17 @@ interface ROWS_INPUT_DATA_TYPE {
   token: string;
   env: ENV;
   host?: string;
+  filters: ROWS_FILTERS_TYPE;
 }
 
-export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
-  const dispatch = useDispatch();
+export function Rows({
+  input,
+  token,
+  env,
+  host,
+  filters,
+}: ROWS_INPUT_DATA_TYPE) {
+  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
   useInit(() => {
     const rowConfigs: ROW_TYPE[] = [];
@@ -122,7 +138,6 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
                 data: null,
                 api: {
                   payload: {
-                    range: tab.range,
                     filters: tab[filterKey],
                     aggregations: tab.aggr,
                   },
@@ -170,7 +185,6 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
                 iconName: col.icon,
                 api: {
                   payload: {
-                    range: col.range,
                     filters: col[filterKey],
                     aggregations: col.aggr,
                   },
@@ -208,7 +222,6 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
                 endpoint: col.endpoint,
                 api: {
                   payload: {
-                    range: col.range,
                     filters: col[filterKey],
                     aggregations: col.aggr,
                   },
@@ -237,12 +250,16 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
       }
     }
 
+    dispatch(initConfig({ env, host, token, filters }));
     dispatch(init(rowConfigs));
-    dispatch(initConfig({ env, host, token }));
   });
 
+  useEffect(() => {
+    dispatch(refetchAllRows({ filters }));
+  }, [filters]);
+
   // load the rows from the store
-  const rows = useSelector((state: ROOT_STORE_TYPE) => state.row);
+  const rows = useSelector((state: ROOT_STORE_TYPE) => state.rows);
 
   return (
     <>

@@ -77,19 +77,14 @@ export const isNonTabMapDataType = (
   data: any,
 ): data is MAPPING_ROW_DATA_TYPE => {
   if (
-    data !== null &&
-    !isDynamicMappingFunctionType(data) &&
-    !isGeneralMappingDataType(data)
+    data == null ||
+    isDynamicMappingFunctionType(data) ||
+    isGeneralMappingDataType(data)
   ) {
-    return false;
+    return true;
   }
 
-  // if tabs attribute then it is a tab column
-  if ("tabs" in data) {
-    return false;
-  }
-
-  return true;
+  return false;
 };
 
 /** example of mappings coming as an input config

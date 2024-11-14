@@ -202,10 +202,10 @@ export function App() {
     // inputConfig[4].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // /** ignore few config inputs
-    // inputConfig.splice(0, 1);
+    inputConfig.splice(0, 2);
     // inputConfig.splice(2, 1);
     // inputConfig.splice(1, 1);
-    inputConfig.splice(2, 2);
+    inputConfig.splice(1, 1);
     // inputConfig[0].cols?.splice(0, 1);
     // */
 
@@ -246,37 +246,48 @@ export function App() {
 
   const [config, setConfig] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
   const [token, setToken] = useState("");
+  const [filters, setFilters] = useState({
+    dateRange: {
+      key: "@timestamp",
+      startDate: "2023-10-16T00:00:00.000Z",
+      endDate: "2024-11-17T00:00:00.000Z",
+    },
+  });
 
   const onDateChange = (
     e: React.FormEvent<HTMLInputElement>,
     dateType: InputDateType,
   ) => {
-    setConfig([]);
-
-    const val = e.currentTarget.value;
-
-    const datePayload: { start?: string; end?: string } = {};
-
-    if (dateType === InputDateType.START) datePayload.start = val;
-
-    if (dateType === InputDateType.END) datePayload.end = val;
-
-    const configReplica = [...config];
-    for (const curConfig of configReplica) {
-      for (const curCol of curConfig.cols) {
-        if ("tabs" in curCol) {
-          for (const curTab of curCol.tabs) {
-            curTab.filters = { ...curTab.filters, ...datePayload };
-          }
-        } else if ("stats" in curCol) {
-          curCol.filters = { ...curCol.filters, ...datePayload };
-        } else {
-          curCol.filters = { ...curCol.filters, ...datePayload };
-        }
+    setFilters((filters) => {
+      let val = "";
+      if (e.target) {
+        // @ts-ignore
+        val = e.target.value;
       }
-    }
 
-    setTimeout(() => setConfig(configReplica));
+      if (e.currentTarget) {
+        val = e.currentTarget.value;
+      }
+
+      const datePayload: { start: string; end: string } = {
+        start: filters.dateRange.startDate,
+        end: filters.dateRange.endDate,
+      };
+
+      if (dateType === InputDateType.START)
+        datePayload.start = val + "T00:00:00.000Z";
+
+      if (dateType === InputDateType.END)
+        datePayload.end = val + "T00:00:00.000Z";
+
+      return {
+        dateRange: {
+          ...filters.dateRange,
+          startDate: datePayload.start,
+          endDate: datePayload.end,
+        },
+      };
+    });
   };
 
   return (
@@ -302,6 +313,7 @@ export function App() {
               config={config}
               token={token}
               env={ENV.dev}
+              filters={filters}
               // region={"ap-southeast-1"}
               // host={"some-third-party-url"}
               notifyTokenExpired={async () => {
@@ -315,10 +327,4 @@ export function App() {
       <footer className="app-footer p-6">Some footer content</footer>
     </section>
   );
-
-  // return (
-  //   <section className="test-app-wrapper">
-  //     <TEST_LIB />
-  //   </section>
-  // );
 }
