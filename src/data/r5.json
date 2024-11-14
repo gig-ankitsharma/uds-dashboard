@@ -1,93 +1,100 @@
 {
   "tabs": [
     {
-      "data": [
+      "aggr": [
         {
-          "label": "da_36272_c73a4737",
-          "value": [
+          "data": [
             {
-              "label": "Error",
-              "value": 7
+              "label": "da_36272_c73a4737",
+              "value": [
+                {
+                  "label": "Error",
+                  "value": 7
+                },
+                {
+                  "label": "Success",
+                  "value": 10
+                }
+              ]
             },
             {
-              "label": "Success",
-              "value": 10
-            }
-          ]
-        },
-        {
-          "label": "da_35926_7c431089",
-          "value": [
-            {
-              "label": "Error",
-              "value": 5
+              "label": "da_35926_7c431089",
+              "value": [
+                {
+                  "label": "Error",
+                  "value": 5
+                },
+                {
+                  "label": "Success",
+                  "value": 8
+                }
+              ]
             },
             {
-              "label": "Success",
-              "value": 8
-            }
-          ]
-        },
-        {
-          "label": "da_35466_6032c105",
-          "value": [
-            {
-              "label": "Error",
-              "value": 3
+              "label": "da_35466_6032c105",
+              "value": [
+                {
+                  "label": "Error",
+                  "value": 3
+                },
+                {
+                  "label": "Success",
+                  "value": 14
+                }
+              ]
             },
             {
-              "label": "Success",
-              "value": 14
-            }
-          ]
-        },
-        {
-          "label": "da_34601_2b73a73c",
-          "value": [
-            {
-              "label": "Error",
-              "value": 4
-            },
-            {
-              "label": "Success",
-              "value": 7
+              "label": "da_34601_2b73a73c",
+              "value": [
+                {
+                  "label": "Error",
+                  "value": 4
+                },
+                {
+                  "label": "Success",
+                  "value": 7
+                }
+              ]
             }
           ]
         }
       ]
     },
     {
-      "thead": ["FunctionName", "ErrorReason", "value"],
-      "tbody": [
+      "aggr": [
         {
-          "FunctionName": "da_36272_c73a4737",
-          "ErrorReason": "InvalidInvocation",
-          "value": 6
-        },
-        {
-          "FunctionName": "da_35926_7c431089",
-          "ErrorReason": "CodeError",
-          "value": 5
-        },
-        {
-          "FunctionName": "da_35466_6032c105",
-          "ErrorReason": "CodeError",
-          "value": 3
-        },
-        {
-          "FunctionName": "da_35361_49fcb46d",
-          "ErrorReason": "CodeError",
-          "value": 2
-        },
-        {
-          "FunctionName": "da_35361_d0e6accd",
-          "ErrorReason": "InternalLambdaError",
-          "value": 1
-        },
-        {
-          "FunctionName": "da_35466_70a3b0eb",
-          "ErrorReason": "CodeError",
-          "value": 1
+          "data": [
+            {
+              "FunctionName": "da_36272_c73a4737",
+              "ErrorReason": "InvalidInvocation",
+              "value": 6
+            },
+            {
+              "FunctionName": "da_35926_7c431089",
+              "ErrorReason": "CodeError",
+              "value": 5
+            },
+            {
+              "FunctionName": "da_35466_6032c105",
+              "ErrorReason": "CodeError",
+              "value": 3
+            },
+            {
+              "FunctionName": "da_35361_49fcb46d",
+              "ErrorReason": "CodeError",
+              "value": 2
+            },
+            {
+              "FunctionName": "da_35361_d0e6accd",
+              "ErrorReason": "InternalLambdaError",
+              "value": 1
+            },
+            {
+              "FunctionName": "da_35466_70a3b0eb",
+              "ErrorReason": "CodeError",
+              "value": 1
+            }
+          ]
         }
       ]
     }

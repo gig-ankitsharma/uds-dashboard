@@ -1,27 +1,33 @@
 // @ts-ignore
-import React, { CSSProperties } from "react";
+import React, { CSSProperties, useEffect, useMemo, useState } from "react";
 
 import "./stat-column.css";
 
-import { STAT_COL_MAPPING_DETAILS_TYPE, API_DATA_TYPE } from "../../types";
+import { API_DATA_TYPE, STAT_CARD_DATA_DYNAMIC_MAPPER } from "../../types";
 import { addAlphaToHex } from "../../common";
 import { useInit } from "../../hooks/useInit";
 import { icons } from "../../icons";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchCol } from "../../reducer/rows.slice";
-import { ROOT_STORE_DISPATCH_TYPE, ROOT_STORE_TYPE } from "../../reducer/store";
-
-interface STAT_COL_API_DATA_TYPE extends API_DATA_TYPE {
-  mappings: {
-    [key: string]: STAT_COL_MAPPING_DETAILS_TYPE;
-  };
-}
+import {
+  ROOT_STORE_DISPATCH_TYPE,
+  ROOT_STORE_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+  fetchCol,
+} from "../../reducer";
+import {
+  globalCommunicator,
+  isNonTabMapDataType,
+  MAPPING_ROW_DATA_TYPE,
+} from "../../inter-module-communicator";
+import { LoadingTableShimmer } from "../row";
+import { defaultColor } from "../../theme";
 
 export interface STAT_COL {
-  api: STAT_COL_API_DATA_TYPE;
-  stats: { [key: string]: STAT_CARD_DATA_TYPE };
+  api: API_DATA_TYPE;
+  stats: null | TABULAR_CHART_RESPONSE_DATA_TYPE[];
   loading: boolean;
   error: string;
+  endpoint: string;
 }
 
 export interface STAT_ROW_DATA_TYPE {
@@ -30,19 +36,38 @@ export interface STAT_ROW_DATA_TYPE {
   };
 }
 
-export interface STAT_CARD_DATA_TYPE {
+interface STAT_CARD_DATA_TYPE {
   text: string;
   subText: string;
   iconName: string;
   color: string;
 }
 
-export function StatCard({
-  color,
-  text,
-  subText,
-  iconName,
-}: STAT_CARD_DATA_TYPE) {
+export interface STAT_CARD_INPUT_DATA_TYPE {
+  [key: string]: STAT_CARD_DATA_TYPE;
+}
+
+function isStatCardDataDynamicMapper(
+  obj: any,
+): obj is STAT_CARD_DATA_DYNAMIC_MAPPER {
+  // Check if obj is a function
+  if (typeof obj !== "function") {
+    return false;
+  }
+
+  // Check that the function takes exactly one parameter
+  if (obj.length !== 1) {
+    return false;
+  }
+
+  // Since we cannot execute the function to inspect its return type,
+  // we rely on the fact that functions matching this structure are
+  // considered valid for our purposes.
+
+  return true;
+}
+
+function StatCard({ color, text, subText, iconName }: STAT_CARD_DATA_TYPE) {
   const style = {};
 
   const StatIcon = icons[iconName] ?? icons.default;
@@ -92,39 +117,116 @@ export function StatCard({
 interface RenderStatCardType {
   id: number;
   childId: number;
-  stats: { [key: string]: STAT_CARD_DATA_TYPE };
-  api: API_DATA_TYPE;
 }
-export function CardColumn({ id, childId, api }: RenderStatCardType) {
+export function CardColumn({ id, childId }: RenderStatCardType) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const style: CSSProperties = {};
 
   const curColData = useSelector((state: ROOT_STORE_TYPE) => {
-    const curCol = state.row[id].cols[childId];
-
-    // make sure the data is of STAT_COL
-    if ("stats" in curCol) {
-      return curCol;
-    }
-
-    return null;
+    const curCol = state.rows[id].cols[childId];
+    return curCol as STAT_COL;
   });
 
-  useInit(() => {
-    if (curColData)
+  const { error, loading, stats, api, endpoint } = curColData;
+
+  useEffect(() => {
+    if (loading) {
       dispatch(
         fetchCol({
-          payload: curColData.api.payload,
+          payload: api.payload,
           colIdIndexes: { parentId: id, childId },
+          endpoint: endpoint,
         }),
       );
-  });
+    }
+  }, [loading]);
+
+  const [normalizedStatData, setNormalizedStatData] =
+    useState<STAT_CARD_INPUT_DATA_TYPE>();
+  useEffect(() => {
+    const effect = async () => {
+      if (stats && stats.length > 0) {
+        const globalMapping = globalCommunicator.mappings;
+
+        let mappings: MAPPING_ROW_DATA_TYPE = null;
+        if (globalMapping) {
+          const curRowMapping = globalMapping[id];
+          if (curRowMapping) {
+            const curColMappings = curRowMapping[childId];
+            if (isNonTabMapDataType(curColMappings)) {
+              // TODO: check if the color are added here
+              mappings = curColMappings;
+            }
+          }
+        }
+
+        if (isStatCardDataDynamicMapper(mappings)) {
+          const mappedData = await mappings(stats);
+          setNormalizedStatData(mappedData);
+        } else {
+          const normalizedStatData: STAT_CARD_INPUT_DATA_TYPE = {};
+          for (let i = 0; i < stats.length; i++) {
+            const { data } = stats[i];
+
+            const key =
+              data.length > 0 ? Object.keys(data[0])[0] : "<invalid attribute>";
+            const value = data.reduce(
+              (acc, cur) =>
+                acc +
+                (typeof cur.value === "number"
+                  ? cur.value
+                  : parseInt(cur.value)),
+              0,
+            );
+
+            normalizedStatData[key] = {
+              text: value.toString(),
+              iconName: "",
+              subText: key,
+              color: "",
+            };
+          }
+
+          if (typeof mappings === "object") {
+            for (const key in mappings) {
+              // only process the data for which mapping is specifed in the mapping details
+              if (normalizedStatData[key]) {
+                normalizedStatData[key].iconName =
+                  mappings[key].icon ?? "default";
+                normalizedStatData[key].subText =
+                  mappings[key].value ?? "<empty text>";
+                normalizedStatData[key].color =
+                  mappings[key].color ?? defaultColor;
+              }
+            }
+          }
+
+          return normalizedStatData;
+        }
+      }
+    };
+    effect();
+  }, [stats]);
+
+  if (loading) {
+    return (
+      <section style={style} className="col flex-grow stat-cards loading">
+        <LoadingTableShimmer />
+      </section>
+    );
+  }
+
+  if (error) {
+    <section style={style} className="col flex-grow stat-cards error">
+      {error}
+    </section>;
+  }
 
   return (
     <section style={style} className="col flex-grow stat-cards">
-      {curColData &&
-        Object.keys(curColData.stats).map((s, i) => (
-          <StatCard key={i} {...curColData.stats[s]}></StatCard>
+      {normalizedStatData &&
+        Object.keys(normalizedStatData).map((s) => (
+          <StatCard key={s} {...normalizedStatData[s]}></StatCard>
         ))}
     </section>
   );

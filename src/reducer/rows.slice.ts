@@ -2,56 +2,120 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
 import { ROW_TYPE } from "../row/row";
-import {
-  API_REQUEST_TYPE,
-  apiHandler,
-  COL_INDEX_TYPE,
-} from "../data-fetch-layer";
-import {
-  LABEL_MAPPING_TYPE,
-  MASTER_INPUT_BASIC_ROW_TYPE,
-  STAT_COL_MAPPING_DETAILS_TYPE,
-} from "../types";
-import { colors, defaultColor } from "../theme";
-import { CHART_COL, TAB_COL, TABS_TYPE } from "../row/column/column";
-import { arrayToObject } from "../common";
-import { STAT_CARD_DATA_TYPE, STAT_COL } from "../row/stat-column/stat-column";
-import { globalResponseDataMapper } from "../charts";
+import { API_PAYLOAD_DATA_TYPE, apiHandler } from "../data-fetch-layer";
+import { ROOT_STORE_TYPE } from "./store";
 
-const initialState: ROW_TYPE[] = [];
+export interface COL_INDEX_TYPE {
+  parentId: number;
+  childId: number;
+  tabId?: number;
+}
+
+interface API_REQUEST_TYPE {
+  colIdIndexes: COL_INDEX_TYPE;
+  payload: API_PAYLOAD_DATA_TYPE;
+  endpoint: string;
+}
 
 export const fetchCol = createAsyncThunk(
   "rows/fetchCol",
-  async (req: API_REQUEST_TYPE, thunkAPI) => {
-    return await apiHandler.GET(req.payload);
+  async (req: API_REQUEST_TYPE, { getState }) => {
+    const globalState = getState() as ROOT_STORE_TYPE;
+    const { host, token, filters } = globalState.config;
+
+    const url = host + req.endpoint;
+    return await apiHandler.GET({
+      ...req.payload,
+      range: filters.dateRange,
+      url,
+      token,
+    });
   },
 );
+
+interface BAR_RES_DATA_ATTRIBUTE_TYPE {
+  label: string;
+  value: string | number | BAR_RES_DATA_ATTRIBUTE_TYPE[];
+}
+export interface BAR_CHART_RESPONSE_DATA_TYPE {
+  data: BAR_RES_DATA_ATTRIBUTE_TYPE[];
+  errors: {
+    [key: string]: string[];
+  };
+  success: boolean;
+  status: "SUCCESS" | "ERROR";
+}
+
+const isBarChartResType = (
+  data: any,
+): data is BAR_CHART_RESPONSE_DATA_TYPE[] => {
+  if ("label" in data && typeof data.label === "string") {
+    if ("value" in data) {
+      if (
+        typeof data.value === "string" ||
+        typeof data.value === "number" ||
+        typeof data.value === "object"
+      ) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+};
+
+export interface TABULAR_CHART_RESPONSE_DATA_TYPE {
+  data: {
+    value: string | number;
+    [key: string]: string | number;
+  }[];
+  errors: {
+    [key: string]: string[];
+  };
+  success: boolean;
+  status: "SUCCESS" | "ERROR";
+}
+
+const isTabularChartResType = (
+  data: any,
+): data is TABULAR_CHART_RESPONSE_DATA_TYPE[] => {
+  // check for [key: string]: string | number;
+  for (const key in data) {
+    if (typeof data[key] !== "string" && typeof data[key] !== "number") {
+      return false;
+    }
+  }
+
+  // check for value: string | number;
+  if (
+    "value" in data &&
+    (typeof data.value === "string" || typeof data.value === "number")
+  ) {
+    return true;
+  }
+
+  return false;
+};
 
 const setNestedData = (
   state: ROW_TYPE[],
   { parentId, childId, tabId }: COL_INDEX_TYPE,
-  data: any,
+  data: any[],
 ) => {
   const row = state[parentId];
   if (row) {
     const column = row.cols[childId];
 
     if ("stats" in column) {
-      if ("stats" in data) {
-        for (const key in data.stats) {
-          column.stats[key].text = data.stats[key];
-        }
-      }
-    } else if ("tabs" in column) {
-      if (typeof tabId === "number" && "data" in data)
-        column.tabs[tabId].data = globalResponseDataMapper(
-          data,
-          column.tabs[tabId].api.mappings,
-        );
-    } else {
-      if ("data" in data) {
-        column.data = globalResponseDataMapper(data, column.api.mappings);
-      }
+      column.stats = data;
+    }
+    // tab column
+    else if ("tabs" in column) {
+      if (typeof tabId === "number") column.tabs[tabId].data = data;
+    }
+    // basic column (i.e. no stat and tab)
+    else {
+      column.data = data;
     }
   }
 };
@@ -95,177 +159,30 @@ const setNestedError = (
   }
 };
 
-function initializeColorsForMapping<
-  T extends LABEL_MAPPING_TYPE | Record<string, STAT_COL_MAPPING_DETAILS_TYPE>,
->(mappings: T) {
-  let autoColorIndex = 0;
-
-  for (const key in mappings) {
-    if (!mappings[key].color) {
-      mappings[key].color = colors[autoColorIndex++];
-    }
-  }
-
-  return mappings;
-}
+const initialState: ROW_TYPE[] = [];
 
 export const rowsSlice = createSlice({
   name: "rows",
   initialState,
   reducers: {
-    init: (state, action: PayloadAction<MASTER_INPUT_BASIC_ROW_TYPE[]>) => {
-      const config = action.payload;
-
-      for (let i = 0; i < config.length; ++i) {
-        const curConf = config[i];
-        if ("cols" in curConf) {
-          const rowData = curConf;
-
-          const r: ROW_TYPE = {
-            id: i,
-            cols: [],
-          };
-
-          for (const col of rowData.cols) {
-            // column is of tab type
-            if ("tabs" in col) {
-              const colData: TAB_COL = {
-                title: col.title,
-                tabs: [],
-                iconName: col.icon,
-                span: col.span,
-              };
-
-              for (const tab of col.tabs) {
-                const curTabData: TABS_TYPE = {
-                  value: tab.value,
-                  isActive: tab.isActive ? true : false,
-                  type: tab.type,
-                  data: null,
-                  api: {
-                    payload: {
-                      filters: tab.filters,
-                      aggregations: tab.aggr,
-                    },
-                  },
-                  loading: true,
-                  error: "",
-                };
-
-                if (tab.mappings) {
-                  if (typeof tab.mappings === "function") {
-                    curTabData.api.mappings = tab.mappings;
-                  } else {
-                    curTabData.api.mappings = arrayToObject(
-                      tab.mappings,
-                      (item) => item.key,
-                    );
-                  }
-
-                  if (curTabData.api.mappings) {
-                    const curMappings = curTabData.api.mappings;
-
-                    if (typeof curMappings === "object") {
-                      curTabData.api.mappings =
-                        initializeColorsForMapping(curMappings);
-                    }
-                  }
-                }
-
-                if (tab.options) {
-                  curTabData.options = tab.options;
-                }
-
-                colData.tabs.push(curTabData);
-              }
-
-              r.cols.push(colData);
-            }
-            // or the column is of flat level object
-            else {
-              // chart column
-              if ("title" in col) {
-                const colData: CHART_COL = {
-                  type: col.type,
-                  data: null,
-                  title: col.title,
-                  iconName: col.icon,
-                  api: {
-                    payload: {
-                      filters: col.filters,
-                      aggregations: col.aggr,
-                    },
-                  },
-                  span: col.span,
-                  loading: true,
-                  error: "",
-                };
-
-                if (col.mappings) {
-                  if (typeof col.mappings === "function") {
-                    colData.api.mappings = col.mappings;
-                  } else {
-                    colData.api.mappings = arrayToObject(
-                      col.mappings,
-                      (item) => item.key,
-                    );
-                  }
-
-                  if (typeof colData.api.mappings === "object") {
-                    colData.api.mappings = initializeColorsForMapping(
-                      colData.api.mappings,
-                    );
-                  }
-                }
-
-                if (col.options) {
-                  colData.options = col.options;
-                }
-
-                r.cols.push(colData);
-              }
-              // stat column
-              else {
-                const colData: STAT_COL = {
-                  api: {
-                    payload: {
-                      filters: col.filters,
-                      aggregations: col.aggr,
-                    },
-                    mappings: arrayToObject(col.mappings, (item) => item.key),
-                  },
-                  stats: {},
-                  loading: true,
-                  error: "",
-                };
-
-                const colorsMap = initializeColorsForMapping(
-                  colData.api.mappings,
-                );
-                for (const key in colData.api.mappings) {
-                  const statData: STAT_CARD_DATA_TYPE = {
-                    text: "",
-                    iconName: colData.api.mappings[key].icon,
-                    subText: colData.api.mappings[key].value ?? "<empty text>",
-                    color: colorsMap[key].color ?? defaultColor,
-                  };
-
-                  colData.stats[key] = statData;
-                }
-
-                r.cols.push(colData);
-              }
-            }
-          }
-
-          state.push(r);
-        }
+    init: (state, action: PayloadAction<ROW_TYPE[]>) => {
+      const rows = action.payload;
+      for (let i = 0; i < rows.length; i++) {
+        state.push(rows[i]);
       }
     },
-    updateColors: (
-      state,
-      action: PayloadAction<MASTER_INPUT_BASIC_ROW_TYPE[]>,
-    ) => {},
+    setLoading: (state, action: PayloadAction<COL_INDEX_TYPE>) => {
+      const { parentId, childId, tabId } = action.payload;
+
+      const row = state[parentId];
+      const col = row.cols[childId];
+
+      if ("tabs" in col) {
+        if (typeof tabId === "number") col.tabs[tabId].loading = true;
+      } else {
+        col.loading = true;
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -288,6 +205,6 @@ export const rowsSlice = createSlice({
 });
 
 // Action creators are generated for each case reducer function
-export const { init } = rowsSlice.actions;
+export const { init, setLoading } = rowsSlice.actions;
 
 export const rowReducer = rowsSlice.reducer;

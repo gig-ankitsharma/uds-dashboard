@@ -4,21 +4,25 @@ import React, { CSSProperties, useState } from "react";
 import "./table.css";
 
 import {
-  CHART_MAPPING_TYPE,
   CHART_OPTIONS_TYPE,
   NetworkError,
-  TRANSFORMED_TABLE_DATA_TYPE,
+  TABLE_COL_DATA_DYNAMIC_MAPPER,
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
   TRANSFORMED_TABLE_THEAD_DATA_TYPE,
 } from "../types";
 import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
 import { useInit } from "../hooks/useInit";
-import { CHART_DATA_TYPE } from "../data-fetch-layer";
+import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "../reducer";
+import { LoadingTableShimmer } from "../row/row";
 
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
-  data: CHART_DATA_TYPE;
-  mappings?: CHART_MAPPING_TYPE;
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+  mappings?: MAPPING_ROW_DATA_TYPE | TABLE_COL_DATA_DYNAMIC_MAPPER;
 }
 
 interface TABLE_CHART_TYPE {
@@ -32,12 +36,37 @@ interface FILTER_INPUTS_TYPE {
   value: string;
 }
 
+export interface TRANSFORMED_TABLE_DATA_TYPE {
+  thead: TRANSFORMED_TABLE_THEAD_DATA_TYPE[];
+  tbody: TRANSFORMED_TABLE_TBODY_DATA_TYPE[];
+}
+
+export const isTableColData = (
+  obj: any,
+): obj is TABLE_COL_DATA_DYNAMIC_MAPPER => {
+  // Check if obj is a function
+  if (typeof obj !== "function") {
+    return false;
+  }
+
+  // Check that the function takes exactly one parameter (an array of TRANSFORMED_TABLE_DATA_TYPE)
+  if (obj.length !== 1) {
+    return false;
+  }
+
+  // Optionally check if the function returns the expected type
+  // Note: Without calling the function, it's challenging to verify the exact return type,
+  // so this is as precise as the type guard can get without execution.
+
+  return true;
+};
+
 const DEFAULT_TABLE_DATA_STATE = {
   tbody: [],
   thead: [],
 };
 const tabularDataTransformer = (
-  res: CHART_DATA_TYPE,
+  res: TABULAR_CHART_RESPONSE_DATA_TYPE,
 ): TRANSFORMED_TABLE_DATA_TYPE => {
   if (res.data.length > 0) {
     const thead = Object.keys(res.data[0]).map((k) => ({
@@ -71,6 +100,10 @@ const tabularDataTransformer = (
 export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
   const { options, data, mappings } = input;
 
+  // assign correct type to data
+  // because input -> data is of TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[]
+  const tableData = data as TABULAR_CHART_RESPONSE_DATA_TYPE[];
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
@@ -82,12 +115,48 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
 
   useInit(async () => {
     try {
-      const curTransformedTableData = tabularDataTransformer(data);
+      const normalizedTableData: TRANSFORMED_TABLE_DATA_TYPE =
+        DEFAULT_TABLE_DATA_STATE;
 
-      if (curTransformedTableData.thead && curTransformedTableData.tbody) {
+      const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
+      for (let i = 0; i < tableData.length; i++) {
+        const transData = tabularDataTransformer(tableData[i]);
+        curTransformedTableData.push(transData);
+      }
+
+      // check if its a dynamic mapper function
+      if (typeof mappings === "function") {
+        // TODO: create a type guard to check if the function is of
+        // promise type or not
+        if (isTableColData(mappings)) {
+          const mappedTableData = await mappings(curTransformedTableData);
+          if (mappedTableData.tbody && mappedTableData.thead) {
+            normalizedTableData.thead = mappedTableData.thead;
+            normalizedTableData.tbody = mappedTableData.tbody;
+          }
+        }
+      }
+      // its a static mapping
+      else {
+        if (mappings) {
+          // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+          // for processing multiple aggregations use dynamic mapping function
+          for (const curThead of curTransformedTableData[0].thead) {
+            const mappingData = mappings[curThead.key];
+            if (mappingData && mappingData.value) {
+              curThead.mappedKey = mappingData.value;
+            }
+          }
+        }
+
+        normalizedTableData.thead = curTransformedTableData[0].thead;
+        normalizedTableData.tbody = curTransformedTableData[0].tbody;
+      }
+
+      if (normalizedTableData.thead && normalizedTableData.tbody) {
         if (options?.filter?.enable) {
           const filterMenuOptions = new Set<string>();
-          for (const curTableRowData of curTransformedTableData.tbody) {
+          for (const curTableRowData of normalizedTableData.tbody) {
             filterMenuOptions.add(
               curTableRowData[options.filter.attr].originalVal,
             );
@@ -101,30 +170,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
           setFilterInputs(currentFilterInputs);
         }
 
-        if (mappings) {
-          // check if its a dynamic mapper function
-          if (typeof mappings === "function") {
-            // create a type guard to check if the function is of
-            // promise type or not
-            const mappedTableData = await mappings(curTransformedTableData);
-
-            if (mappedTableData.tbody && mappedTableData.thead) {
-              curTransformedTableData.tbody = mappedTableData.tbody;
-              curTransformedTableData.thead = mappedTableData.thead;
-            }
-          }
-          // its a static mapping
-          else {
-            for (const curThead of curTransformedTableData.thead) {
-              const mappingData = mappings[curThead.key];
-              if (mappingData && mappingData.value) {
-                curThead.mappedKey = mappingData.value;
-              }
-            }
-          }
-        }
-
-        setNormalizedTableData({ ...curTransformedTableData });
+        setNormalizedTableData({ ...normalizedTableData });
       }
     } catch (e) {
       if (e instanceof NetworkError) {
@@ -149,12 +195,17 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
 
         if (!selectedFilterOption) return true;
 
-        return (
-          curTbody[options.search.attr].originalVal
-            .toLowerCase()
-            .indexOf(searchInput.toLowerCase()) > -1 &&
-          curTbody[options.filter.attr].originalVal === selectedFilterOption
-        );
+        const { search, filter } = options;
+        if (search && filter) {
+          return (
+            curTbody[search.attr].originalVal
+              .toLowerCase()
+              .indexOf(searchInput.toLowerCase()) > -1 &&
+            curTbody[filter.attr].originalVal === selectedFilterOption
+          );
+        } else {
+          return true;
+        }
       })
       .map((tb, i) => (
         <TableRow key={i} keyId={i.toString()} thead={thead} tb={tb} />
@@ -220,18 +271,22 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
     );
   } else {
     if (loading) {
-      return <LoadingTableShimmer />;
+      return (
+        <section className="chart-wrapper py-4">
+          <LoadingTableShimmer />
+        </section>
+      );
     }
 
     if (error) {
       return (
-        <section className="chart-wrapper">
+        <section className="chart-wrapper py-4">
           <p>{error}</p>
         </section>
       );
     }
     return (
-      <section className="chart-wrapper">
+      <section className="chart-wrapper py-4">
         <p>Invalid Bar chart configuration</p>
       </section>
     );
@@ -293,33 +348,5 @@ function TableRow({ keyId, thead, tb }: TABLE_ROW_DATA_TYPE) {
         );
       })}
     </tr>
-  );
-}
-
-function LoadingTableShimmer() {
-  return (
-    <section className="animate-pulse">
-      <table className="min-w-full">
-        <thead>
-          <tr>
-            <th className="bg-gray-300 p-4"></th>
-            <th className="bg-gray-300 p-4"></th>
-            <th className="bg-gray-300 p-4"></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-          </tr>
-          <tr>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-            <td className="bg-gray-200 h-10 w-full p-4"></td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
   );
 }

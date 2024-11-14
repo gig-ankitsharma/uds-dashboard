@@ -1,42 +1,54 @@
 // @ts-ignore
-import React, { CSSProperties } from "react";
+import React, { CSSProperties, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
-import { CHART_DATA_TYPE, COL_INDEX_TYPE } from "../../data-fetch-layer";
-import { useInit } from "../../hooks/useInit";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
 import { TableChart } from "../../charts/table";
-import { fetchCol } from "../../reducer/rows.slice";
-import { ROOT_STORE_TYPE, ROOT_STORE_DISPATCH_TYPE } from "../../reducer/store";
+import {
+  ROOT_STORE_TYPE,
+  ROOT_STORE_DISPATCH_TYPE,
+  COL_INDEX_TYPE,
+  fetchCol,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+  BAR_CHART_RESPONSE_DATA_TYPE,
+} from "../../reducer";
+import { LoadingTableShimmer } from "../row";
+import {
+  globalCommunicator,
+  isNonTabMapDataType,
+  MAPPING_ROW_DATA_TYPE,
+} from "../../inter-module-communicator";
 
-export interface TABS_TYPE extends CHART_OPTIONS_TYPE {
-  value: string;
-  isActive: boolean;
+interface BASIC_CHART_DATA_TYPE {
   type: CHART_TYPE;
-  data: CHART_DATA_TYPE | null;
+  data:
+    | null
+    | TABULAR_CHART_RESPONSE_DATA_TYPE[]
+    | BAR_CHART_RESPONSE_DATA_TYPE[];
   api: API_DATA_TYPE;
   loading: boolean;
   error: string;
+  endpoint: string;
+}
+
+export interface TABS_TYPE extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
+  value: string;
+  isActive: boolean;
 }
 
 export interface TAB_COL {
   title: string;
   iconName: string;
   tabs: TABS_TYPE[];
-  span?: string;
+  span?: number;
 }
 
-export interface CHART_COL extends CHART_OPTIONS_TYPE {
-  type: CHART_TYPE;
-  data: CHART_DATA_TYPE | null;
-  api: API_DATA_TYPE;
-  loading: boolean;
-  error: string;
+export interface CHART_COL extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
   title: string;
   iconName: string;
-  span?: string;
+  span?: number;
 }
 
 function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
@@ -44,7 +56,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   const style: CSSProperties = {};
 
   const curColData = useSelector((state: ROOT_STORE_TYPE) => {
-    const curRow = state.row[parentId];
+    const curRow = state.rows[parentId];
 
     if (curRow) {
       const curCol = curRow.cols[childId];
@@ -64,48 +76,100 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   });
 
   if (curColData) {
-    const { type, data, api, options } = curColData;
+    const { type, data, api, options, endpoint, loading, error } = curColData;
 
-    useInit(() => {
-      dispatch(
-        fetchCol({
-          payload: api.payload,
-          colIdIndexes: { parentId, childId, tabId },
-        }),
-      );
-    });
+    useEffect(() => {
+      if (loading) {
+        dispatch(
+          fetchCol({
+            payload: api.payload,
+            colIdIndexes: { parentId, childId, tabId },
+            endpoint,
+          }),
+        );
+      }
+    }, [loading]);
+
+    const mappingsDetails = useMemo(() => {
+      const globalMapping = globalCommunicator.mappings;
+      let curMappings: MAPPING_ROW_DATA_TYPE = null;
+      if (globalMapping) {
+        const curRowMapping = globalMapping[parentId];
+        if (curRowMapping) {
+          const curColMappings = curRowMapping[childId];
+          if (isNonTabMapDataType(curColMappings)) {
+            // TODO: check if the color are added here
+            curMappings = curColMappings;
+          } else {
+            if (typeof tabId === "number")
+              curMappings = curColMappings.tabs[tabId];
+          }
+        }
+      }
+
+      return curMappings;
+    }, []);
+
+    if (loading) {
+      return <LoadingTableShimmer />;
+    }
 
     if (data) {
       return (
         <>
           {type === CHART_TYPE.BASIC_BARS && (
-            <BarChart style={style} data={data} />
+            <BarChart
+              style={style}
+              input={{
+                data,
+                options,
+                mappings: mappingsDetails,
+              }}
+            />
           )}
           {type === CHART_TYPE.BASIC_HISTOGRAM && (
-            <HistogramChart data={data} style={style} />
+            <HistogramChart
+              style={style}
+              input={{
+                data,
+                options,
+                mappings: mappingsDetails,
+              }}
+            />
           )}
           {type === CHART_TYPE.BASIC_DONUT && (
             <DonutChart
-              label={options?.label ?? ""}
               style={style}
-              data={data}
+              input={{
+                data,
+                options,
+                mappings: mappingsDetails,
+              }}
             />
           )}
           {type === CHART_TYPE.BASIC_TABLE && (
             <TableChart
               id={parentId}
               style={style}
-              input={{ data, options, mappings: api.mappings }}
+              input={{ data, options, mappings: mappingsDetails }}
             />
           )}
         </>
       );
     }
+
+    if (error) {
+      return (
+        <section key={parentId} className="error py-4">
+          <p>{error}</p>
+        </section>
+      );
+    }
   }
 
   return (
-    <section key={parentId} className="loading-data">
-      <p>Loading...</p>
+    <section key={parentId} className="py-4 invalid-configs">
+      <p>Invalid Configs</p>
     </section>
   );
 }
@@ -147,7 +211,7 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
         <li>{title}</li>
       </ul>
       <section className="tab">
-        <section className="tabs-buttons py-4">
+        <section className="tabs-buttons pt-4">
           {tabs.map((t, index) => {
             if (activeIndex === index) {
               return (

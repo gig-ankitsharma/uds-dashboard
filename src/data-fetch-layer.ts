@@ -1,134 +1,176 @@
-import r123 from "./data/r123.json";
-import r4 from "./data/r4.json";
+import axios from "axios";
+
+import r1 from "./data/r1.json";
 import r5 from "./data/r5.json";
 import r6 from "./data/r6.json";
 import r7 from "./data/r7.json";
 
 import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
+import { globalCommunicator } from "./inter-module-communicator";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "./reducer";
 
 const allData = {
-  r123,
-  r4,
+  r1,
   r5,
   r6,
   r7,
 };
 
-export type CHART_DATA_VALUE_TYPE = {
-  [key: string]: number | string | CHART_DATA_VALUE_TYPE[];
-};
-export interface CHART_DATA_TYPE {
-  data: CHART_DATA_VALUE_TYPE[];
-}
-
-interface API_AGGREGATION_TYPE {
+export interface API_AGGREGATION_TYPE {
   field: string;
-  subAgg?: API_AGGREGATION_TYPE;
+  subAgg?: API_AGGREGATION_TYPE[];
 }
 
-type API_FILTER_TYPE = {
+export type API_FILTER_TYPE = {
   key: string;
   value: string;
   operator: string;
 }[];
 
-interface API_PAYLOAD_TYPE {
+export type API_RANGE_TYPE = {
+  key: string;
+  startDate: string;
+  endDate: string;
+};
+
+export interface API_PAYLOAD_DATA_TYPE {
   filters: API_FILTER_TYPE;
-  range?: {
-    key: string;
-    startDate: string;
-    endDate: string;
-  };
-  aggregations: API_AGGREGATION_TYPE;
+  range?: API_RANGE_TYPE;
+  aggregations: API_AGGREGATION_TYPE[];
 }
 
-export interface COL_INDEX_TYPE {
-  parentId: number;
-  childId: number;
-  tabId?: number;
+interface POST_BODY_TYPE {
+  filters: API_FILTER_TYPE;
+  range?: API_RANGE_TYPE;
+  aggregation: API_AGGREGATION_TYPE;
 }
 
-export interface API_REQUEST_TYPE {
-  colIdIndexes: COL_INDEX_TYPE;
-  payload: API_PAYLOAD_TYPE;
+interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
+  token: string;
+  url: string;
 }
 
-// TODO: integrate with the UdsApiHandler to call the UDS APIs
-// const UdsApiHandler = () => {
-//   let data = {
-//     filters: [
-//       {
-//         key: "Client",
-//         value: "System",
-//         operator: "EQUAL",
-//       },
-//       {
-//         key: "Stage",
-//         value: "Closed",
-//         operator: "EQUAL",
-//       },
-//       {
-//         key: "RequestStatus",
-//         value: "Error",
-//         operator: "EQUAL",
-//       },
-//     ],
-//     range: {
-//       key: "@timestamp",
-//       startDate: "2021-01-01T00:00:00.000Z",
-//       endDate: "2024-12-08T06:30:00.544Z",
-//     },
-//     sortBy: [
-//       {
-//         key: "@timestamp",
-//         order: "DESC",
-//       },
-//     ],
-//     aggregation: {
-//       field: "FunctionName",
-//       subAgg: {
-//         field: "ErrorReason",
-//       },
-//     },
-//   };
-
-//   return axios.post(
-//     "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com/v1/es/dashboard/tabular",
-//     data,
-//     {
-//       headers: {
-//         Authorization: "eyJhbGciOiJSUzI1N...EO_xQuoA",
-//       },
-//     },
-//   );
-// };
-
-// simulating api call
-export const apiHandler = {
-  GET: async (req: API_PAYLOAD_TYPE) => {
-    return new Promise<CHART_DATA_TYPE | STAT_ROW_DATA_TYPE>((res) => {
+const fakeAxios = {
+  post: (aggrResIndex: number, postBody: POST_BODY_TYPE) => {
+    return new Promise<
+      TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
+    >((res) => {
       setTimeout(() => {
+        const apiReqData = postBody.filters[0];
         // @ts-ignore
-        if (req.filters.isTab) {
+        if (apiReqData.isTab) {
           const apiRes =
             // @ts-ignore
-            allData[req.filters.name as string].tabs[req.filters.id];
+            allData[apiReqData.name as string].tabs[apiReqData.id].aggr[
+              aggrResIndex
+            ];
 
           res(apiRes);
         } else {
-          // @ts-ignore
-          const apiRes = allData[req.filters.name as string][req.filters.id];
+          const apiRes =
+            // @ts-ignore
+            allData[apiReqData.name as string][apiReqData.id].aggr[
+              aggrResIndex
+            ];
           res(apiRes);
         }
       }, 1000);
     });
   },
+};
+
+export const apiHandler = {
+  GET: async (req: API_HANDLER_REQUEST_DATA_TYPE) => {
+    const aggr = req.aggregations;
+
+    const allRes: any[] = [];
+    for (let i = 0; i < aggr.length; ++i) {
+      const curAggr = aggr[i];
+      const postBody = {
+        filters: req.filters,
+        range: req.range,
+        aggregation: curAggr,
+      };
+
+      if (localStorage.getItem("use-dummy-uds-apis") === "true") {
+        const res = await fakeAxios.post(i, postBody);
+
+        allRes.push(res);
+      } else {
+        const res = await axios.post<
+          TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
+        >(req.url, postBody, {
+          headers: {
+            Authorization: req.token,
+          },
+        });
+
+        allRes.push(res.data);
+      }
+    }
+
+    return allRes;
+  },
   POST: async () => {
     return new Promise((res) => {
       setTimeout(() => {
-        const apiRes = { ...r4 };
+        const apiRes = { ...r1 };
         res(apiRes);
       }, 1000);
     });
   },
 };
+
+// Add a request interceptor
+axios.interceptors.request.use(
+  function (config) {
+    // Do something before request is sent
+    return config;
+  },
+  function (error) {
+    // Do something with request error
+    return Promise.reject(error);
+  },
+);
+
+// Add a response interceptor
+axios.interceptors.response.use(
+  function (response) {
+    // Any status code that lie within the range of 2xx cause this function to trigger
+    // Do something with response data
+    return response;
+  },
+  async function (error) {
+    // Any status codes that falls outside the range of 2xx cause this function to trigger
+    // Do something with response error
+    const originalRequest = error.config;
+
+    // TODO: check if axios is giving error response
+    // Check if it's a 403 status and if it hasn't been retried yet
+    if (
+      error.response &&
+      error.response.status === 403 &&
+      !originalRequest._retry
+    ) {
+      originalRequest._retry = true; // Mark the request as retried to avoid infinite loops
+
+      try {
+        // Reattempt the get auth token request again
+        if (globalCommunicator.notifyTokenExpired) {
+          originalRequest.headers.Authorization =
+            await globalCommunicator.notifyTokenExpired();
+          return await axios(originalRequest);
+        }
+      } catch (retryError) {
+        // Handle retry error if needed
+        return Promise.reject(retryError);
+      }
+    }
+
+    // For other errors or if already retried, reject the promise with the error
+    return Promise.reject(error);
+  },
+);
