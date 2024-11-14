@@ -9,7 +9,6 @@ import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "./common";
 import { MASTER_INPUT_BASIC_ROW_TYPE } from "./types";
 import { Rows } from "./row/row";
 import { globalCommunicator } from "./inter-module-communicator";
-import { API_RANGE_TYPE } from "./data-fetch-layer";
 
 export function LSQ_DASHBOARD_LIB({
   config,
