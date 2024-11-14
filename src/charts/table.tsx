@@ -102,7 +102,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
 
   // assign correct type to data
   // because input -> data is of TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[]
-  const typeData = data as TABULAR_CHART_RESPONSE_DATA_TYPE[];
+  const tableData = data as TABULAR_CHART_RESPONSE_DATA_TYPE[];
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -118,27 +118,27 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
       const normalizedTableData: TRANSFORMED_TABLE_DATA_TYPE =
         DEFAULT_TABLE_DATA_STATE;
 
-      if (mappings) {
-        const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
-        for (let i = 0; i < typeData.length; i++) {
-          const transData = tabularDataTransformer(typeData[i]);
-          curTransformedTableData.push(transData);
-        }
+      const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
+      for (let i = 0; i < tableData.length; i++) {
+        const transData = tabularDataTransformer(tableData[i]);
+        curTransformedTableData.push(transData);
+      }
 
-        // check if its a dynamic mapper function
-        if (typeof mappings === "function") {
-          // TODO: create a type guard to check if the function is of
-          // promise type or not
-          if (isTableColData(mappings)) {
-            const mappedTableData = await mappings(curTransformedTableData);
-            if (mappedTableData.tbody && mappedTableData.thead) {
-              normalizedTableData.tbody = mappedTableData.tbody;
-              normalizedTableData.thead = mappedTableData.thead;
-            }
+      // check if its a dynamic mapper function
+      if (typeof mappings === "function") {
+        // TODO: create a type guard to check if the function is of
+        // promise type or not
+        if (isTableColData(mappings)) {
+          const mappedTableData = await mappings(curTransformedTableData);
+          if (mappedTableData.tbody && mappedTableData.thead) {
+            normalizedTableData.thead = mappedTableData.thead;
+            normalizedTableData.tbody = mappedTableData.tbody;
           }
         }
-        // its a static mapping
-        else {
+      }
+      // its a static mapping
+      else {
+        if (mappings) {
           // for static mapping only one aggregation data (i.e. first aggregation) will be processed
           // for processing multiple aggregations use dynamic mapping function
           for (const curThead of curTransformedTableData[0].thead) {
@@ -148,6 +148,9 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
             }
           }
         }
+
+        normalizedTableData.thead = curTransformedTableData[0].thead;
+        normalizedTableData.tbody = curTransformedTableData[0].tbody;
       }
 
       if (normalizedTableData.thead && normalizedTableData.tbody) {

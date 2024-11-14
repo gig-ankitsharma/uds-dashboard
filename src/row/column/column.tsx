@@ -3,7 +3,6 @@ import React, { CSSProperties, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
-import { useInit } from "../../hooks/useInit";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
 import { TableChart } from "../../charts/table";

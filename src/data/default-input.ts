@@ -280,6 +280,20 @@ export const inputConfig = [
             id: 1,
           },
         ],
+        mappings: [
+          {
+            key: "FunctionName",
+            value: "Function Name",
+          },
+          {
+            key: "ErrorReason",
+            value: "Error Reason",
+          },
+          {
+            key: "value",
+            value: "Value",
+          },
+        ],
         options: {
           filter: {
             enable: true,

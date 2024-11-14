@@ -123,22 +123,23 @@ export function CardColumn({ id, childId }: RenderStatCardType) {
   const style: CSSProperties = {};
 
   const curColData = useSelector((state: ROOT_STORE_TYPE) => {
-    const curCol = state.row[id].cols[childId];
+    const curCol = state.rows[id].cols[childId];
     return curCol as STAT_COL;
   });
 
-  useInit(() => {
-    if (curColData)
+  const { error, loading, stats, api, endpoint } = curColData;
+
+  useEffect(() => {
+    if (loading) {
       dispatch(
         fetchCol({
-          payload: curColData.api.payload,
+          payload: api.payload,
           colIdIndexes: { parentId: id, childId },
-          endpoint: curColData.endpoint,
+          endpoint: endpoint,
         }),
       );
-  });
-
-  const { error, loading, stats } = curColData;
+    }
+  }, [loading]);
 
   const [normalizedStatData, setNormalizedStatData] =
     useState<STAT_CARD_INPUT_DATA_TYPE>();
