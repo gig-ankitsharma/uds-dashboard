@@ -97,6 +97,10 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
           cols: [],
         };
 
+        const colsMapping: (
+          | MAPPING_ROW_DATA_TYPE
+          | TAB_MAPPPING_ROW_DATA_TYPE
+        )[] = [];
         for (const col of curConf.cols) {
           // column is of tab type
           if ("tabs" in col) {
@@ -107,7 +111,7 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
               span: col.span,
             };
 
-            let rowMapping: TAB_MAPPPING_ROW_DATA_TYPE = {
+            const tabMappings: TAB_MAPPPING_ROW_DATA_TYPE = {
               tabs: [],
             };
             for (const tab of col.tabs) {
@@ -130,18 +134,18 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
 
               if (tab.mappings) {
                 if (typeof tab.mappings === "function") {
-                  rowMapping.tabs.push(tab.mappings);
+                  tabMappings.tabs.push(tab.mappings);
                 } else {
                   let curData = arrayToObject(tab.mappings, (item) => item.key);
 
                   curData = initializeColorsForMapping(curData);
 
-                  rowMapping.tabs.push(curData);
+                  tabMappings.tabs.push(curData);
                 }
               }
               // adding a null to preserve tab index in the row mapping -> column mappings
               else {
-                rowMapping.tabs.push(null);
+                tabMappings.tabs.push(null);
               }
 
               if (tab.options) {
@@ -152,11 +156,11 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
             }
 
             r.cols.push(colData);
-            globalCommunicator.mappings.push(rowMapping);
+            colsMapping.push(tabMappings);
           }
           // or the column is of flat level object
           else {
-            const rowMapping: MAPPING_ROW_DATA_TYPE[] = [];
+            let curColMapping: MAPPING_ROW_DATA_TYPE = null;
             // chart column
             if ("title" in col) {
               const colData: CHART_COL = {
@@ -177,18 +181,17 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
                 error: "",
               };
 
-              let colMapping: MAPPING_ROW_DATA_TYPE = null;
               if (col.mappings) {
                 if (typeof col.mappings === "function") {
-                  colMapping = col.mappings;
+                  curColMapping = col.mappings;
                 } else {
                   if (col.mappings) {
-                    colMapping = arrayToObject(
+                    curColMapping = arrayToObject(
                       col.mappings,
                       (item) => item.key,
                     );
 
-                    colMapping = initializeColorsForMapping(colMapping);
+                    curColMapping = initializeColorsForMapping(curColMapping);
                   }
                 }
               }
@@ -197,7 +200,6 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
                 colData.options = col.options;
               }
 
-              rowMapping.push(colMapping);
               r.cols.push(colData);
             }
             // stat column
@@ -216,21 +218,21 @@ export function Rows({ input, token, env, host }: ROWS_INPUT_DATA_TYPE) {
                 error: "",
               };
 
-              let colMapping: MAPPING_ROW_DATA_TYPE = null;
               if (typeof col.mappings === "function") {
-                colMapping = col.mappings;
+                curColMapping = col.mappings;
               } else {
-                colMapping = arrayToObject(col.mappings, (item) => item.key);
-                colMapping = initializeColorsForMapping(colMapping);
+                curColMapping = arrayToObject(col.mappings, (item) => item.key);
+                curColMapping = initializeColorsForMapping(curColMapping);
               }
 
-              rowMapping.push(colMapping);
               r.cols.push(colData);
             }
-            globalCommunicator.mappings.push(rowMapping);
+
+            colsMapping.push(curColMapping);
           }
         }
 
+        globalCommunicator.mappings.push(colsMapping);
         rowConfigs.push(r);
       }
     }

@@ -19,13 +19,6 @@ const allData = {
   r7,
 };
 
-export type CHART_DATA_VALUE_TYPE = {
-  [key: string]: number | string | CHART_DATA_VALUE_TYPE[];
-};
-export interface CHART_DATA_TYPE {
-  data: CHART_DATA_VALUE_TYPE[];
-}
-
 export interface API_AGGREGATION_TYPE {
   field: string;
   subAgg?: API_AGGREGATION_TYPE[];

@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { CSSProperties } from "react";
+import React, { CSSProperties, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
@@ -16,6 +16,11 @@ import {
   BAR_CHART_RESPONSE_DATA_TYPE,
 } from "../../reducer";
 import { LoadingTableShimmer } from "../row";
+import {
+  globalCommunicator,
+  isNonTabMapDataType,
+  MAPPING_ROW_DATA_TYPE,
+} from "../../inter-module-communicator";
 
 interface BASIC_CHART_DATA_TYPE {
   type: CHART_TYPE;
@@ -84,6 +89,26 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
       );
     });
 
+    const mappingsDetails = useMemo(() => {
+      const globalMapping = globalCommunicator.mappings;
+      let curMappings: MAPPING_ROW_DATA_TYPE = null;
+      if (globalMapping) {
+        const curRowMapping = globalMapping[parentId];
+        if (curRowMapping) {
+          const curColMappings = curRowMapping[childId];
+          if (isNonTabMapDataType(curColMappings)) {
+            // TODO: check if the color are added here
+            curMappings = curColMappings;
+          } else {
+            if (typeof tabId === "number")
+              curMappings = curColMappings.tabs[tabId];
+          }
+        }
+      }
+
+      return curMappings;
+    }, []);
+
     if (loading) {
       return <LoadingTableShimmer />;
     }
@@ -92,10 +117,24 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
       return (
         <>
           {type === CHART_TYPE.BASIC_BARS && (
-            <BarChart style={style} data={data} />
+            <BarChart
+              style={style}
+              input={{
+                data,
+                options,
+                mappings: mappingsDetails,
+              }}
+            />
           )}
           {type === CHART_TYPE.BASIC_HISTOGRAM && (
-            <HistogramChart style={style} data={data} />
+            <HistogramChart
+              style={style}
+              input={{
+                data,
+                options,
+                mappings: mappingsDetails,
+              }}
+            />
           )}
           {type === CHART_TYPE.BASIC_DONUT && (
             <DonutChart
@@ -103,11 +142,16 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
               input={{
                 data,
                 options,
+                mappings: mappingsDetails,
               }}
             />
           )}
           {type === CHART_TYPE.BASIC_TABLE && (
-            <TableChart id={parentId} style={style} input={{ data, options }} />
+            <TableChart
+              id={parentId}
+              style={style}
+              input={{ data, options, mappings: mappingsDetails }}
+            />
           )}
         </>
       );
@@ -123,7 +167,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   }
 
   return (
-    <section key={parentId} className="invalid-configs">
+    <section key={parentId} className="py-4 invalid-configs">
       <p>Invalid Configs</p>
     </section>
   );

@@ -1,4 +1,3 @@
-import { CHART_DATA_TYPE, CHART_DATA_VALUE_TYPE } from "../data-fetch-layer";
 import { colors, defaultColor } from "../theme";
 import { LABEL_MAPPING_TYPE } from "../types";
 
@@ -9,9 +8,17 @@ export * from "./table";
 export * from "./donut";
 export * from "./histogram";
 
-export function barAndDonutResponseDataMapper(
-  data: CHART_DATA_TYPE,
-  mappings?: LABEL_MAPPING_TYPE,
+export type CHART_DATA_VALUE_TYPE = {
+  label: string;
+  mappedLabel?: string;
+  value: number | string | CHART_DATA_VALUE_TYPE[];
+  color?: string;
+};
+
+// TODO: convert this to redux action
+export function addColorNestedBarResData(
+  data: CHART_DATA_VALUE_TYPE[],
+  mappings: LABEL_MAPPING_TYPE,
 ) {
   let autoColorIndex = 0;
   let currentDefaultColor = defaultColor;
@@ -34,43 +41,61 @@ export function barAndDonutResponseDataMapper(
 
   // TODO: the curData comes from redux store and is immutable
   // need to use dispatch
-  function dfsMapNestedChartData(curData: CHART_DATA_VALUE_TYPE) {
-    if (mappings && typeof mappings === "object") {
-      for (const key in curData) {
-        if (typeof curData[key] === "string") {
-          if (mappings[curData[key]]) {
-            const color = mappings[curData[key]].color;
-            const value = mappings[curData[key]].value;
+  function dfsMapNestedChartData(curData: CHART_DATA_VALUE_TYPE[]) {
+    for (let i = 0; i < curData.length; i++) {
+      const cur = curData[i];
+      if (Array.isArray(cur)) {
+        dfsMapNestedChartData(cur);
+      } else {
+        if (mappings[cur.label]) {
+          const availableMapping = mappings[cur.label];
+          const color = availableMapping.color;
+          const value = availableMapping.value;
 
-            if (color) curData.color = color;
-            else curData.color = getColor();
+          if (color) cur.color = color;
+          else cur.color = getColor();
 
-            if (value) {
-              curData.mappedLabel = value;
-            }
+          if (value) {
+            cur.mappedLabel = value;
           }
-          // no mapping then directly add a default color
-          else {
-            curData.color = getColor();
-          }
-        } else {
-          if (Array.isArray(curData[key])) {
-            for (const curSubData of curData[key]) {
-              dfsMapNestedChartData(curSubData);
-            }
-          }
+        }
+        // no mapping then directly add a default color
+        else {
+          cur.color = getColor();
         }
       }
     }
   }
 
-  if (mappings) {
-    if ("data" in data) {
-      for (const curData of data.data) {
-        dfsMapNestedChartData(curData);
-      }
-    }
-  }
+  dfsMapNestedChartData(data);
 
   return data;
+}
+
+export function convertToMutableData(rootData: CHART_DATA_VALUE_TYPE[]) {
+  function dfsChartData(curData: CHART_DATA_VALUE_TYPE[]) {
+    const transData: CHART_DATA_VALUE_TYPE[] = [];
+
+    for (let i = 0; i < curData.length; i++) {
+      const cur = curData[i];
+
+      const curTransData = {
+        label: cur.label,
+        mappedLabel: "",
+        color: "",
+      } as CHART_DATA_VALUE_TYPE;
+
+      if (Array.isArray(cur.value)) {
+        curTransData.value = dfsChartData(cur.value);
+      } else {
+        curTransData.value = cur.value;
+      }
+
+      transData.push(curTransData);
+    }
+
+    return transData;
+  }
+
+  return dfsChartData(rootData);
 }

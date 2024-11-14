@@ -9,7 +9,6 @@ import { inputConfig } from "../../src/data/default-input";
 
 // import the unified dashboard library and type in your applicaiton
 import {
-  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
   ENV,
   LSQ_DASHBOARD_LIB,
   MASTER_INPUT_BASIC_ROW_TYPE,
@@ -203,10 +202,10 @@ export function App() {
     // inputConfig[4].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // /** ignore few config inputs
-    // inputConfig.splice(1, 1);
+    inputConfig.splice(0, 1);
     // inputConfig.splice(2, 1);
     // inputConfig.splice(1, 1);
-    inputConfig.splice(1, 4);
+    inputConfig.splice(1, 2);
     // inputConfig[0].cols?.splice(0, 1);
     // */
 

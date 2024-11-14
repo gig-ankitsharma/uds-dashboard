@@ -151,9 +151,10 @@ export function CardColumn({ id, childId }: RenderStatCardType) {
         if (globalMapping) {
           const curRowMapping = globalMapping[id];
           if (curRowMapping) {
-            if (isNonTabMapDataType(curRowMapping)) {
+            const curColMappings = curRowMapping[childId];
+            if (isNonTabMapDataType(curColMappings)) {
               // TODO: check if the color are added here
-              mappings = curRowMapping[childId];
+              mappings = curColMappings;
             }
           }
         }

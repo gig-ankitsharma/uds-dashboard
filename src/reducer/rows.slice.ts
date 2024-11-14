@@ -31,7 +31,7 @@ export const fetchCol = createAsyncThunk(
 
 interface BAR_RES_DATA_ATTRIBUTE_TYPE {
   label: string;
-  value: string | number | BAR_RES_DATA_ATTRIBUTE_TYPE;
+  value: string | number | BAR_RES_DATA_ATTRIBUTE_TYPE[];
 }
 export interface BAR_CHART_RESPONSE_DATA_TYPE {
   data: BAR_RES_DATA_ATTRIBUTE_TYPE[];
@@ -111,7 +111,7 @@ const setNestedData = (
     }
     // basic column (i.e. no stat and tab)
     else {
-      // column.data = data;
+      column.data = data;
     }
   }
 };
@@ -167,10 +167,6 @@ export const rowsSlice = createSlice({
         state.push(rows[i]);
       }
     },
-    updateColors: (
-      state,
-      action: PayloadAction<MASTER_INPUT_BASIC_ROW_TYPE[]>,
-    ) => {},
   },
   extraReducers: (builder) => {
     builder

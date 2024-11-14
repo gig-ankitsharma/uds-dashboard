@@ -6,14 +6,26 @@ import {
   BAR_CHART_RESPONSE_DATA_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
+import {
+  CHART_OPTIONS_TYPE,
+  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
+} from "../types";
+import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
+
+interface HISTOGRAM_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+  mappings?: MAPPING_ROW_DATA_TYPE | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
+}
 
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+  input: HISTOGRAM_INPUT_DATA_TYPE;
 }
 
-export function HistogramChart({}: HISTOGRAM_CHART_TYPE) {
-  const options: ApexCharts.ApexOptions = {
+export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
+  const { data, options, mappings } = input;
+
+  const chartOptions: ApexCharts.ApexOptions = {
     chart: {
       type: "area",
       toolbar: {
@@ -49,6 +61,11 @@ export function HistogramChart({}: HISTOGRAM_CHART_TYPE) {
   };
 
   return (
-    <ReactApexChart options={options} series={[]} type="area" height={"100%"} />
+    <ReactApexChart
+      options={chartOptions}
+      series={[]}
+      type="area"
+      height={"100%"}
+    />
   );
 }

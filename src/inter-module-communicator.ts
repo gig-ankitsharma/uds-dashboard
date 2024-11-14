@@ -26,7 +26,7 @@ export interface TAB_MAPPPING_ROW_DATA_TYPE {
 
 interface GLOBAL_COMMUNICATOR_TYPE {
   notifyTokenExpired: null | (() => void);
-  mappings: (MAPPING_ROW_DATA_TYPE[] | TAB_MAPPPING_ROW_DATA_TYPE)[];
+  mappings: (MAPPING_ROW_DATA_TYPE | TAB_MAPPPING_ROW_DATA_TYPE)[][];
 }
 
 // Type guard function
@@ -75,25 +75,21 @@ function isDynamicMappingFunctionType(
 
 export const isNonTabMapDataType = (
   data: any,
-): data is MAPPING_ROW_DATA_TYPE[] => {
-  if (data && "length" in data) {
-    if (data.length > 0) {
-      for (let i = 0; i < data.length; i++) {
-        const curData = data[i];
-        if (
-          curData !== null &&
-          !isDynamicMappingFunctionType(curData) &&
-          !isGeneralMappingDataType(curData)
-        ) {
-          return false;
-        }
-      }
-    }
-
-    return true;
+): data is MAPPING_ROW_DATA_TYPE => {
+  if (
+    data !== null &&
+    !isDynamicMappingFunctionType(data) &&
+    !isGeneralMappingDataType(data)
+  ) {
+    return false;
   }
 
-  return false;
+  // if tabs attribute then it is a tab column
+  if ("tabs" in data) {
+    return false;
+  }
+
+  return true;
 };
 
 /** example of mappings coming as an input config
@@ -123,13 +119,13 @@ const mappings = [
     {
       tabs: [
         {
-          item7: { key: 'item7Key', value: 'Item 7 Value' },
+          item7: { key: "item7Key", value: "Item 7 Value" },
         },
         null, // null in tabs array
         {
-          item8: { key: 'item8Key', color: 'yellow' },
-        }
-      ]
+          item8: { key: "item8Key", color: "yellow" },
+        },
+      ],
     },
   ],
   // row 2

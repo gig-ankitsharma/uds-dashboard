@@ -10,10 +10,20 @@ import {
   BAR_CHART_RESPONSE_DATA_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
+import {
+  CHART_OPTIONS_TYPE,
+  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
+} from "../types";
+import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
+
+interface BAR_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+  mappings?: MAPPING_ROW_DATA_TYPE | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
+}
 
 interface BAR_CHART_PROP_TYPE {
   style: CSSProperties;
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+  input: BAR_INPUT_DATA_TYPE;
 }
 
 interface BAR_CHART_DATA_TYPE {
@@ -57,7 +67,8 @@ function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
   return true;
 }
 
-export function BarChart({ data }: BAR_CHART_PROP_TYPE) {
+export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
+  const { options, data, mappings } = input;
   const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
   const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
 
