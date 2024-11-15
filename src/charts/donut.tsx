@@ -2,6 +2,7 @@
 import React, { CSSProperties, useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
+import { useSelector } from "react-redux";
 
 import "./donut.css";
 
@@ -10,13 +11,14 @@ import { useStateMemo } from "../hooks/useStateMemo";
 import {
   CHART_OPTIONS_TYPE,
   DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
+  NetworkError,
 } from "../types";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
+  ROOT_STORE_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
 import { useInit } from "../hooks";
-import { LoadingTableShimmer } from "../row/row";
 import {
   GENERAL_MAPPING_DATA_TYPE,
   MAPPING_ROW_DATA_TYPE,
@@ -26,6 +28,8 @@ import {
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
 } from ".";
+import { DynamicIconComponent } from "../icons";
+import { LoadingTableShimmer } from "../row/row";
 
 interface DONUT_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
@@ -52,46 +56,12 @@ const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
 
 export function DonutChart({ input }: DONUT_CHART_TYPE) {
   const { options, data, mappings } = input;
-  const label = options?.label ?? "";
 
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
     [],
   );
-
-  useInit(() => {
-    if (typeof mappings === "function") {
-      // TODO: provide dynamic mappings
-    } else {
-      // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-      // for processing multiple aggregations use dynamic mapping function
-      const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-      const mutableData = convertToMutableData(rawData);
-
-      if (mappings) {
-        const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-          mutableData,
-          mappings,
-        );
-
-        setNormalizedData(transData);
-      } else {
-        const firstLvlMapping = rawData.reduce((acc, cur) => {
-          acc[cur.label] = {
-            key: cur.label,
-          };
-
-          return acc;
-        }, {} as GENERAL_MAPPING_DATA_TYPE);
-
-        const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-          mutableData,
-          firstLvlMapping,
-        );
-
-        setNormalizedData(transData);
-      }
-    }
-  });
 
   const [tooltipConfig, setTooltipConfig] = useStateMemo(
     defaultTooltipState,
@@ -99,166 +69,56 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
       return prevState.seriesIndex !== curState.seriesIndex;
     },
   );
-  const chartConfigs: ApexCharts.ApexOptions = {
-    chart: {
-      type: "donut",
-      events: {
-        /**
-         *
-         * @param event
-         * @param chartContext
-         * @param opts
-         */
-        mouseLeave: function () {
-          setTooltipConfig({ ...defaultTooltipState });
-        },
-        /**
-         *
-         * @param event
-         * @param chartContext
-         * @param config
-         */
-        // eslint-disable-next-line
-        dataPointMouseEnter: function ({}, {}, config) {
-          // Get the index of the hovered section
-          const hoveredIndex: number = config.dataPointIndex;
 
-          // Select the SVG path element for the hovered section
-          const hoveredPath = document.querySelector(
-            `.apexcharts-series[data\\:realIndex="${hoveredIndex}"] path`,
+  const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
+
+  useInit(() => {
+    try {
+      if (typeof mappings === "function") {
+        // TODO: provide dynamic mappings
+      } else {
+        // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+        // for processing multiple aggregations use dynamic mapping function
+        const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
+        const mutableData = convertToMutableData(rawData);
+
+        if (mappings) {
+          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+            mutableData,
+            mappings,
           );
 
-          if (hoveredPath) {
-            const boundingRect = hoveredPath.getBoundingClientRect();
-
-            setTooltipConfig((curState) => ({
-              ...curState,
-              show: true,
-              seriesIndex: hoveredIndex,
-              x: boundingRect.x,
-              y: boundingRect.y,
-            }));
-          }
-        },
-      },
-    },
-    stroke: {
-      show: false,
-      width: 0,
-    },
-    legend: {
-      show: false,
-    },
-    responsive: [
-      {
-        breakpoint: 480,
-        options: {
-          chart: {
-            width: 200,
-          },
-          legend: {
-            position: "bottom",
-          },
-        },
-      },
-    ],
-    tooltip: {
-      /**
-       * @param { series, seriesIndex, dataPointIndex, w }
-       * @returns string
-       */
-      custom: function () {
-        // apexCharts custom tooltip expects HTML element in string format
-        // but here we have used react portals to create and control the tooltip
-        return "";
-      },
-    },
-    colors: [
-      // TODO: bug donut color changes when hovered over the donut
-      // @ts-ignore
-      function ({ value, seriesIndex, w }) {
-        return normalizedData[seriesIndex].color;
-      },
-    ],
-  };
-
-  const rootContainer = document.querySelector(
-    `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
-  );
-  const withinPopupTooltipWrapper = document.createElement("section");
-  withinPopupTooltipWrapper.classList.add(
-    "within-popup-tooltip-portal-wrapper",
-  );
-  const tooltipTail = document.createElement("section");
-  tooltipTail.classList.add("tooltip-tail");
-  withinPopupTooltipWrapper.append(tooltipTail);
-
-  const Portal = () => {
-    useEffect(() => {
-      rootContainer?.appendChild(withinPopupTooltipWrapper);
-
-      return () => {
-        rootContainer?.removeChild(withinPopupTooltipWrapper);
-      };
-    });
-
-    const ToolTip = ({
-      data,
-      index,
-      coordinates: { x, y },
-    }: {
-      data: CHART_DATA_VALUE_TYPE[];
-      index: number | null;
-      coordinates: {
-        x: number;
-        y: number;
-      };
-    }) => {
-      function MapNestedValueFieldComponent({
-        val,
-      }: {
-        val: number | string | CHART_DATA_VALUE_TYPE[];
-      }) {
-        if (typeof val === "number" || typeof val === "string") {
-          return <li>{val}</li>;
+          setNormalizedData(transData);
         } else {
-          return (
-            <ul>
-              {val.map((v) => (
-                <MapNestedValueFieldComponent val={v.value} />
-              ))}
-            </ul>
+          const firstLvlMapping = rawData.reduce((acc, cur) => {
+            acc[cur.label] = {
+              key: cur.label,
+            };
+
+            return acc;
+          }, {} as GENERAL_MAPPING_DATA_TYPE);
+
+          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+            mutableData,
+            firstLvlMapping,
           );
+
+          setNormalizedData(transData);
         }
       }
-
-      if (typeof index === "number") {
-        withinPopupTooltipWrapper.style.top = `${y}px`;
-        withinPopupTooltipWrapper.style.left = `${x}px`;
-
-        return (
-          <section className="custom-tooltip donut bg-white">
-            <ul className="flex">
-              <li>
-                <b>{data[index].label} :&nbsp;</b>
-              </li>
-              {<MapNestedValueFieldComponent val={data[index].value} />}
-            </ul>
-          </section>
-        );
+    } catch (e) {
+      if (e instanceof NetworkError) {
+        setError(`Network error with status: ${e.statusCode}`);
+      } else if (e instanceof Error) {
+        setError(`General error: ${e.message}`);
+      } else {
+        setError("Unknown error occurred");
       }
-    };
+    }
+    setLoading(false);
+  });
 
-    return createPortal(
-      <ToolTip
-        data={normalizedData}
-        index={tooltipConfig.seriesIndex}
-        coordinates={{ x: tooltipConfig.x, y: tooltipConfig.y }}
-      />,
-      withinPopupTooltipWrapper,
-    );
-  };
-
+  const label = options?.label ?? "";
   let chartLabelText = "";
   if (label) {
     let sum = normalizedData.reduce((acc, cur) => {
@@ -277,6 +137,89 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
   }
 
   if (normalizedData.length) {
+    const chartConfigs: ApexCharts.ApexOptions = {
+      chart: {
+        type: "donut",
+        events: {
+          /**
+           *
+           * @param event
+           * @param chartContext
+           * @param opts
+           */
+          mouseLeave: function () {
+            setTooltipConfig({ ...defaultTooltipState });
+          },
+          /**
+           *
+           * @param event
+           * @param chartContext
+           * @param config
+           */
+          // eslint-disable-next-line
+          dataPointMouseEnter: function ({}, {}, config) {
+            // Get the index of the hovered section
+            const hoveredIndex: number = config.dataPointIndex;
+
+            // Select the SVG path element for the hovered section
+            const hoveredPath = document.querySelector(
+              `.apexcharts-series[data\\:realIndex="${hoveredIndex}"] path`,
+            );
+
+            if (hoveredPath) {
+              const boundingRect = hoveredPath.getBoundingClientRect();
+
+              setTooltipConfig((curState) => ({
+                ...curState,
+                show: true,
+                seriesIndex: hoveredIndex,
+                x: boundingRect.x,
+                y: boundingRect.y,
+              }));
+            }
+          },
+        },
+      },
+      stroke: {
+        show: false,
+        width: 0,
+      },
+      legend: {
+        show: false,
+      },
+      responsive: [
+        {
+          breakpoint: 480,
+          options: {
+            chart: {
+              width: 200,
+            },
+            legend: {
+              position: "bottom",
+            },
+          },
+        },
+      ],
+      tooltip: {
+        /**
+         * @param { series, seriesIndex, dataPointIndex, w }
+         * @returns string
+         */
+        custom: function () {
+          // apexCharts custom tooltip expects HTML element in string format
+          // but here we have used react portals to create and control the tooltip
+          return "";
+        },
+      },
+      colors: [
+        // TODO: bug donut color changes when hovered over the donut
+        // @ts-ignore
+        function ({ value, seriesIndex, w }) {
+          return normalizedData[seriesIndex].color;
+        },
+      ],
+    };
+
     return (
       <section className="basic-donut chart-wrapper py-8 flex items-center">
         <ul className="flex items-center flex-grow">
@@ -329,14 +272,123 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
           </li>
         </ul>
 
-        {tooltipConfig.show && <Portal />}
+        {tooltipConfig.show && (
+          <Portal
+            normalizedData={normalizedData}
+            tooltipConfig={tooltipConfig}
+          />
+        )}
       </section>
     );
   } else {
+    if (loading) {
+      return (
+        <section className="chart-wrapper py-4">
+          <LoadingTableShimmer />
+        </section>
+      );
+    }
+
+    if (error) {
+      return (
+        <section className="chart-wrapper py-4">
+          <p>{error}</p>
+        </section>
+      );
+    }
+
     return (
       <section className="basic-donut chart-wrapper py-8 flex items-center">
-        <LoadingTableShimmer />
+        <ul>
+          <li>
+            <DynamicIconComponent iconName={config.options.noDataIcon} />
+          </li>
+          <li>No Data</li>
+        </ul>
       </section>
     );
   }
 }
+
+const Portal = ({
+  normalizedData,
+  tooltipConfig,
+}: {
+  normalizedData: CHART_DATA_VALUE_TYPE[];
+  tooltipConfig: TOOLTIP_CONFIG_STATE_TYPE;
+}) => {
+  const rootContainer = document.querySelector(
+    `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
+  );
+  const withinPopupTooltipWrapper = document.createElement("section");
+  withinPopupTooltipWrapper.classList.add(
+    "within-popup-tooltip-portal-wrapper",
+  );
+  const tooltipTail = document.createElement("section");
+  tooltipTail.classList.add("tooltip-tail");
+  withinPopupTooltipWrapper.append(tooltipTail);
+
+  useEffect(() => {
+    rootContainer?.appendChild(withinPopupTooltipWrapper);
+
+    return () => {
+      rootContainer?.removeChild(withinPopupTooltipWrapper);
+    };
+  });
+
+  const ToolTip = ({
+    data,
+    index,
+    coordinates: { x, y },
+  }: {
+    data: CHART_DATA_VALUE_TYPE[];
+    index: number | null;
+    coordinates: {
+      x: number;
+      y: number;
+    };
+  }) => {
+    function MapNestedValueFieldComponent({
+      val,
+    }: {
+      val: number | string | CHART_DATA_VALUE_TYPE[];
+    }) {
+      if (typeof val === "number" || typeof val === "string") {
+        return <li>{val}</li>;
+      } else {
+        return (
+          <ul>
+            {val.map((v) => (
+              <MapNestedValueFieldComponent val={v.value} />
+            ))}
+          </ul>
+        );
+      }
+    }
+
+    if (typeof index === "number") {
+      withinPopupTooltipWrapper.style.top = `${y}px`;
+      withinPopupTooltipWrapper.style.left = `${x}px`;
+
+      return (
+        <section className="custom-tooltip donut bg-white">
+          <ul className="flex">
+            <li>
+              <b>{data[index].label} :&nbsp;</b>
+            </li>
+            {<MapNestedValueFieldComponent val={data[index].value} />}
+          </ul>
+        </section>
+      );
+    }
+  };
+
+  return createPortal(
+    <ToolTip
+      data={normalizedData}
+      index={tooltipConfig.seriesIndex}
+      coordinates={{ x: tooltipConfig.x, y: tooltipConfig.y }}
+    />,
+    withinPopupTooltipWrapper,
+  );
+};

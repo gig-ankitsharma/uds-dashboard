@@ -23,3 +23,5 @@ export const icons: ICON_TYPE = {
   active: Dvr,
   inactive: CancelPresentation,
 };
+
+export * from "./dynamic-icons";

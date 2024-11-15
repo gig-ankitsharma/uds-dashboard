@@ -15,7 +15,6 @@ export type CHART_DATA_VALUE_TYPE = {
   color?: string;
 };
 
-// TODO: convert this to redux action
 export function addColorNestedBarResData(
   data: CHART_DATA_VALUE_TYPE[],
   mappings: LABEL_MAPPING_TYPE,
@@ -39,8 +38,6 @@ export function addColorNestedBarResData(
     return color;
   }
 
-  // TODO: the curData comes from redux store and is immutable
-  // need to use dispatch
   function dfsMapNestedChartData(curData: CHART_DATA_VALUE_TYPE[]) {
     for (let i = 0; i < curData.length; i++) {
       const cur = curData[i];

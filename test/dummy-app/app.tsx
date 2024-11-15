@@ -64,7 +64,7 @@ export function App() {
           const curRow = curDataPerAggr.tbody[i];
           for (const colKey in curRow) {
             if (colKey === "FunctionName") {
-              const config = {
+              const rowData = {
                 method: "get",
                 url: `https://localhost:5002/api/DeveloperApp/RetrieveById?id=${curRow[colKey].originalVal}_1`,
                 headers: {
@@ -75,7 +75,7 @@ export function App() {
 
               getAllLappIdsName.push(
                 axios
-                  .request(config)
+                  .request(rowData)
                   .then((response) => response) // If success, return the data
                   .catch((error) => error), // If failed, return an error message
               );
@@ -202,15 +202,17 @@ export function App() {
     // @ts-ignore
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
-    // /** ignore few config inputs
-    inputConfig.splice(0, 2);
-    // inputConfig.splice(2, 1);
-    // inputConfig.splice(1, 1);
-    inputConfig.splice(1, 1);
-    // inputConfig[0].cols?.splice(0, 1);
-    // */
+    // ignore few rowData inputs
+    inputConfig.splice(1, 3);
+    // inputConfig.splice(3, 1);
 
-    setConfig(inputConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
+    // inputConfig.splice(0, 1);
+    // inputConfig.splice(1, 2);
+
+    // inputConfig[0].cols?.splice(0, 1);
+    // ignore all above ^ rowData inputs if required
+
+    setRowData(inputConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
   };
 
   const getToken = async () => {
@@ -221,7 +223,7 @@ export function App() {
     }
 
     try {
-      let config = {
+      let rowData = {
         method: "get",
         maxBodyLength: Infinity,
         url: "https://localhost:5002/api/DeveloperApp/GetDashboardAuthToken",
@@ -231,7 +233,7 @@ export function App() {
         },
       };
 
-      const res = await axios.request(config);
+      const res = await axios.request(rowData);
       setToken(res.data.Data.Token);
 
       return res.data.Data.Token;
@@ -245,7 +247,7 @@ export function App() {
     getToken();
   });
 
-  const [config, setConfig] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
+  const [rowData, setRowData] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
   const [token, setToken] = useState("");
   const [filters, setFilters] = useState({
     dateRange: {
@@ -295,35 +297,42 @@ export function App() {
     <section className="dummy-app">
       <header className="app-header p-6">LSQ Unified Dasboard - Demo</header>
       <main className="app-content">
-        <section className="filters px-6">
-          <span>Range</span>
-          &nbsp; &nbsp;
-          <input
-            type="date"
-            onChange={(e) => onDateChange(e, InputDateType.START)}
-          ></input>
-          &nbsp; &nbsp;
-          <input
-            type="date"
-            onChange={(e) => onDateChange(e, InputDateType.END)}
-          ></input>
-        </section>
-        <section className="outlet">
-          {config.length && token && (
-            <LSQ_DASHBOARD_LIB
-              config={config}
-              token={token}
-              env={ENV.dev}
-              filters={filters}
-              // region={"ap-southeast-1"}
-              // host={"some-third-party-url"}
-              notifyTokenExpired={async () => {
-                // call the api to fetch the token again
-                return await getToken();
-              }}
-            ></LSQ_DASHBOARD_LIB>
-          )}
-        </section>
+        {!token && <section className="loading">fetching token...</section>}
+        {rowData.length && token && (
+          <>
+            <section className="filters px-6">
+              <span>Range</span>
+              &nbsp; &nbsp;
+              <input
+                type="date"
+                onChange={(e) => onDateChange(e, InputDateType.START)}
+                value={filters.dateRange.startDate.split("T")[0]}
+              ></input>
+              &nbsp; &nbsp;
+              <input
+                type="date"
+                onChange={(e) => onDateChange(e, InputDateType.END)}
+                value={filters.dateRange.endDate.split("T")[0]}
+              ></input>
+            </section>
+            <section className="outlet">
+              {
+                <LSQ_DASHBOARD_LIB
+                  rowData={rowData}
+                  token={token}
+                  env={ENV.dev}
+                  filters={filters}
+                  // region={"ap-southeast-1"}
+                  // host={"some-third-party-url"}
+                  notifyTokenExpired={async () => {
+                    // call the api to fetch the token again
+                    return await getToken();
+                  }}
+                ></LSQ_DASHBOARD_LIB>
+              }
+            </section>
+          </>
+        )}
       </main>
       <footer className="app-footer p-6">Some footer content</footer>
     </section>

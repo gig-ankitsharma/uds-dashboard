@@ -53,6 +53,34 @@
         "data": [
           {
             "label": "Success",
+            "value": []
+          },
+          {
+            "label": "Error",
+            "value": [
+              {
+                "label": "InvalidInvocation",
+                "value": 20
+              },
+              {
+                "label": "CodeError",
+                "value": 3
+              }
+            ]
+          }
+        ],
+        "errors": {},
+        "success": true,
+        "status": "SUCCESS"
+      }
+    ]
+  },
+  {
+    "aggr": [
+      {
+        "data": [
+          {
+            "label": "Success",
             "value": 2072
           },
           {

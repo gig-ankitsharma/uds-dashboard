@@ -5,25 +5,27 @@ import { useDispatch, useSelector } from "react-redux";
 import "./row.css";
 
 import {
+  CardColumn,
   CHART_COL,
   Column,
+  STAT_COL,
   TAB_COL,
   TabColumn,
   TABS_TYPE,
 } from "./column/column";
-import { CardColumn, STAT_COL } from "./stat-column/stat-column";
 import { useInit } from "../hooks";
 import {
   ENV,
   init,
   initConfig,
+  LIB_GLOBAL_OPTIONS_TYPE,
   refetchAllRows,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
   ROWS_FILTERS_TYPE,
-  setFilters,
 } from "../reducer";
 import {
+  CHART_TYPE,
   LABEL_MAPPING_TYPE,
   MASTER_INPUT_BASIC_ROW_TYPE,
   STAT_COL_MAPPING_DETAILS_TYPE,
@@ -63,6 +65,12 @@ function initializeColorsForMapping<
   return mappings;
 }
 
+function isStatCol(col: any): col is STAT_COL {
+  if (col.type === CHART_TYPE.STAT_CARD) return true;
+
+  return false;
+}
+
 function Row({ id }: { id: number }) {
   const cols = useSelector((state: ROOT_STORE_TYPE) => state.rows[id].cols);
 
@@ -73,13 +81,13 @@ function Row({ id }: { id: number }) {
         if ("tabs" in input) {
           return <TabColumn key={i} id={id} keyIndex={i} input={input} />;
         }
-        // if col is stat type
-        else if ("stats" in input) {
-          return <CardColumn key={i} id={id} childId={i} {...input} />;
-        }
         // otherwise its a single level chart data
         else {
-          return <Column key={i} id={id} keyIndex={i} input={input} />;
+          if (isStatCol(input)) {
+            return <CardColumn key={i} id={id} keyIndex={i} input={input} />;
+          } else {
+            return <Column key={i} id={id} keyIndex={i} input={input} />;
+          }
         }
       })}
     </section>
@@ -92,14 +100,16 @@ interface ROWS_INPUT_DATA_TYPE {
   env: ENV;
   host?: string;
   filters: ROWS_FILTERS_TYPE;
+  options: LIB_GLOBAL_OPTIONS_TYPE;
 }
 
-export function Rows({
+export default function Rows({
   input,
   token,
   env,
   host,
   filters,
+  options,
 }: ROWS_INPUT_DATA_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
@@ -219,6 +229,7 @@ export function Rows({
             // stat column
             else {
               const colData: STAT_COL = {
+                type: col.type,
                 endpoint: col.endpoint,
                 api: {
                   payload: {
@@ -226,7 +237,7 @@ export function Rows({
                     aggregations: col.aggr,
                   },
                 },
-                stats: null,
+                data: null,
                 loading: true,
                 error: "",
               };
@@ -250,7 +261,7 @@ export function Rows({
       }
     }
 
-    dispatch(initConfig({ env, host, token, filters }));
+    dispatch(initConfig({ env, host, token, filters, options }));
     dispatch(init(rowConfigs));
   });
 
@@ -270,9 +281,9 @@ export function Rows({
   );
 }
 
-export function LoadingTableShimmer() {
+export function LoadingTableShimmer({ size = 7 }: { size?: number }) {
   const rows: JSX.Element[] = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < size; i++) {
     rows.push(
       <tr key={i}>
         <td className="bg-gray-200 h-10 w-full p-4"></td>

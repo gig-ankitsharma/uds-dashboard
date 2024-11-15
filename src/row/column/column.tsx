@@ -20,6 +20,7 @@ import {
   isNonTabMapDataType,
   MAPPING_ROW_DATA_TYPE,
 } from "../../inter-module-communicator";
+import { StatCards } from "../stat-column/stat-column";
 
 interface BASIC_CHART_DATA_TYPE {
   type: CHART_TYPE;
@@ -51,6 +52,11 @@ export interface CHART_COL extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
   span?: number;
 }
 
+export interface STAT_COL extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
+  data: null | TABULAR_CHART_RESPONSE_DATA_TYPE[];
+  span?: number;
+}
+
 function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const style: CSSProperties = {};
@@ -66,9 +72,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
           return curCol.tabs[tabId];
         }
       } else {
-        if ("data" in curCol) {
-          return curCol;
-        }
+        return curCol;
       }
     }
 
@@ -108,7 +112,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
       }
 
       return curMappings;
-    }, []);
+    }, [type]);
 
     if (loading) {
       return <LoadingTableShimmer />;
@@ -153,6 +157,9 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
               style={style}
               input={{ data, options, mappings: mappingsDetails }}
             />
+          )}
+          {type === CHART_TYPE.STAT_CARD && (
+            <StatCards input={{ data, mappings: mappingsDetails }} />
           )}
         </>
       );
@@ -278,6 +285,24 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         </li>
         <li>{title}</li>
       </ul>
+      <RenderCharts parentId={id} childId={keyIndex} />
+    </section>
+  );
+}
+
+interface RENDER_STATS_CARDS_TYPE {
+  id: number;
+  keyIndex: number;
+  input: STAT_COL;
+}
+export function CardColumn({ id, keyIndex, input }: RENDER_STATS_CARDS_TYPE) {
+  const { span } = input;
+  const style: CSSProperties = {
+    flexGrow: span,
+  };
+
+  return (
+    <section style={style} className="col flex-grow stat-cards">
       <RenderCharts parentId={id} childId={keyIndex} />
     </section>
   );

@@ -3,7 +3,6 @@ import {
   API_AGGREGATION_TYPE,
   API_FILTER_TYPE,
   API_PAYLOAD_DATA_TYPE,
-  API_RANGE_TYPE,
 } from "../data-fetch-layer";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,

@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { CSSProperties, useEffect, useState } from "react";
+import React, { CSSProperties, FC, useEffect, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
 
@@ -8,11 +8,13 @@ import "./bar.css";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
+  ROOT_STORE_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
 import {
   CHART_OPTIONS_TYPE,
   DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
+  NetworkError,
 } from "../types";
 import {
   GENERAL_MAPPING_DATA_TYPE,
@@ -23,7 +25,9 @@ import {
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
 } from ".";
-import { useInit } from "../hooks";
+import { useInit, useStateMemo } from "../hooks";
+import { useSelector } from "react-redux";
+import { LoadingTableShimmer } from "../row/row";
 
 interface BAR_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
@@ -35,91 +39,82 @@ interface BAR_CHART_PROP_TYPE {
   input: BAR_INPUT_DATA_TYPE;
 }
 
-interface BAR_CHART_DATA_TYPE {
-  data: {
-    label: string;
-    value: {
-      label: string;
-      value: number;
-      color: string;
-    }[];
-  }[];
+interface TOOLTIP_CONFIG_STATE_TYPE {
+  show: boolean;
+  seriesIndex: null | number;
+  x: number;
+  y: number;
 }
-
-// type guard for the BAR_CHART_DATA_TYPE
-function isBarChartDataType(data: any): data is BAR_CHART_DATA_TYPE {
-  if (typeof data !== "object" || data === null) return false;
-
-  if ("data" in data) {
-    const { data: series } = data;
-
-    for (let i = 0; i < series; ++i) {
-      const curSeries = series[i];
-      if (!("label" in curSeries) || !("value" in curSeries)) {
-        return false;
-      }
-
-      if (!Array.isArray(curSeries.value)) {
-        return false;
-      }
-
-      for (let j = 0; j < curSeries.value.length; ++j) {
-        const curSubSeries = curSeries.value[j];
-
-        if (!("label" in curSubSeries) || !("value" in curSubSeries)) {
-          return false;
-        }
-      }
-    }
-  }
-
-  return true;
-}
+const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
+  show: false,
+  seriesIndex: null,
+  x: 0,
+  y: 0,
+};
 
 export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
   const { options, data, mappings } = input;
-  const defaultTooltipState = { show: false, series: [], seriesIndex: 0 };
-  const [showTooltip, setShowTooltip] = useState(defaultTooltipState);
 
-  const barChartData = data as BAR_CHART_RESPONSE_DATA_TYPE[];
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
     [],
   );
 
+  const [tooltipConfig, setTooltipConfig] = useStateMemo(
+    defaultTooltipState,
+    (prevState, curState) => {
+      return prevState.seriesIndex !== curState.seriesIndex;
+    },
+  );
+
+  const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
+
   useInit(() => {
-    if (typeof mappings === "function") {
-      // TODO: provide dynamic mappings
-    } else {
-      // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-      // for processing multiple aggregations use dynamic mapping function
-      const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-      const mutableData = convertToMutableData(rawData);
-
-      if (mappings) {
-        const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-          mutableData,
-          mappings,
-        );
-
-        setNormalizedData(transData);
+    try {
+      if (typeof mappings === "function") {
+        // TODO: provide dynamic mappings
       } else {
-        const firstLvlMapping = rawData.reduce((acc, cur) => {
-          acc[cur.label] = {
-            key: cur.label,
-          };
+        // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+        // for processing multiple aggregations use dynamic mapping function
+        const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
+        const mutableData = convertToMutableData(rawData);
 
-          return acc;
-        }, {} as GENERAL_MAPPING_DATA_TYPE);
+        if (mappings) {
+          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+            mutableData,
+            mappings,
+          );
 
-        const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-          mutableData,
-          firstLvlMapping,
-        );
+          setNormalizedData(transData);
+        } else {
+          const firstLvlMapping = rawData.reduce((acc, cur) => {
+            acc[cur.label] = {
+              key: cur.label,
+            };
 
-        setNormalizedData(transData);
+            return acc;
+          }, {} as GENERAL_MAPPING_DATA_TYPE);
+
+          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+            mutableData,
+            firstLvlMapping,
+          );
+
+          setNormalizedData(transData);
+        }
+      }
+    } catch (e) {
+      if (e instanceof NetworkError) {
+        setError(`Network error with status: ${e.statusCode}`);
+      } else if (e instanceof Error) {
+        setError(`General error: ${e.message}`);
+      } else {
+        setError("Unknown error occurred");
       }
     }
+
+    setLoading(false);
   });
 
   if (normalizedData.length) {
@@ -176,7 +171,35 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
            * @param opts
            */
           mouseLeave: function () {
-            setShowTooltip({ ...defaultTooltipState });
+            setTooltipConfig({ ...defaultTooltipState });
+          },
+          /**
+           *
+           * @param event
+           * @param chartContext
+           * @param config
+           */
+          // eslint-disable-next-line
+          dataPointMouseEnter: function ({}, {}, config) {
+            // Get the index of the hovered section
+            const hoveredIndex: number = config.dataPointIndex;
+
+            // Select the SVG path element for the hovered section
+            const hoveredPath = document.querySelector(
+              `.apexcharts-series[data\\:realIndex="${hoveredIndex}"] path`,
+            );
+
+            if (hoveredPath) {
+              const boundingRect = hoveredPath.getBoundingClientRect();
+
+              setTooltipConfig((curState) => ({
+                ...curState,
+                show: true,
+                seriesIndex: hoveredIndex,
+                x: boundingRect.x,
+                y: boundingRect.y,
+              }));
+            }
           },
         },
       },
@@ -211,11 +234,8 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
          * @returns
          */
         custom: function ({ series, seriesIndex }) {
-          setShowTooltip({
-            show: true,
-            series,
-            seriesIndex,
-          });
+          // apexCharts custom tooltip expects HTML element in string format
+          // but here we have used react portals to create and control the tooltip
           return "";
         },
       },
@@ -259,42 +279,6 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
       ],
     };
 
-    const rootContainer = document.querySelector(
-      `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
-    );
-    const withinPopupTooltipWrapper = document.createElement("section");
-    withinPopupTooltipWrapper.classList.add(
-      "within-popup-tooltip-portal-wrapper",
-    );
-    const tooltipTail = document.createElement("section");
-    tooltipTail.classList.add("tooltip-tail");
-    withinPopupTooltipWrapper.append(tooltipTail);
-
-    const Portal = () => {
-      useEffect(() => {
-        rootContainer?.appendChild(withinPopupTooltipWrapper);
-
-        return () => {
-          rootContainer?.removeChild(withinPopupTooltipWrapper);
-        };
-      });
-
-      return createPortal(
-        <section className="custom-tooltip bar">
-          <ul>
-            <li>
-              <b>{normalizedData[showTooltip.seriesIndex].label}</b>
-            </li>
-            <li>
-              {/* TODO: get the index of the data which is hovered and show the respective data  */}
-              {/* <b>{data.series[showTooltip.seriesIndex].value[0].label}</b> */}
-            </li>
-          </ul>
-        </section>,
-        withinPopupTooltipWrapper,
-      );
-    };
-
     return (
       <section className="basic-bar chart-wrapper py-8">
         <ul className="flex items-center">
@@ -311,14 +295,115 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
           </li>
         </ul>
 
-        {showTooltip.show && <Portal />}
+        {tooltipConfig.show && (
+          <Portal
+            normalizedData={normalizedData}
+            tooltipConfig={tooltipConfig}
+          />
+        )}
       </section>
     );
   } else {
+    if (loading) {
+      return (
+        <section className="chart-wrapper py-4">
+          <LoadingTableShimmer />
+        </section>
+      );
+    }
+
+    if (error) {
+      return (
+        <section className="chart-wrapper py-4">
+          <p>{error}</p>
+        </section>
+      );
+    }
+
     return (
-      <section className="chart-wrapper">
+      <section className="chart-wrapper py-4">
         <p>Invalid Bar chart configuration</p>
       </section>
     );
   }
 }
+
+const Portal: FC<{
+  normalizedData: CHART_DATA_VALUE_TYPE[];
+  tooltipConfig: TOOLTIP_CONFIG_STATE_TYPE;
+}> = ({ normalizedData, tooltipConfig }) => {
+  const rootContainer = document.querySelector(
+    `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
+  );
+  const withinPopupTooltipWrapper = document.createElement("section");
+  withinPopupTooltipWrapper.classList.add(
+    "within-popup-tooltip-portal-wrapper",
+  );
+  const tooltipTail = document.createElement("section");
+  tooltipTail.classList.add("tooltip-tail");
+  withinPopupTooltipWrapper.append(tooltipTail);
+
+  useEffect(() => {
+    rootContainer?.appendChild(withinPopupTooltipWrapper);
+
+    return () => {
+      rootContainer?.removeChild(withinPopupTooltipWrapper);
+    };
+  });
+
+  const ToolTip = ({
+    data,
+    index,
+    coordinates: { x, y },
+  }: {
+    data: CHART_DATA_VALUE_TYPE[];
+    index: number | null;
+    coordinates: {
+      x: number;
+      y: number;
+    };
+  }) => {
+    function MapNestedValueFieldComponent({
+      val,
+    }: {
+      val: number | string | CHART_DATA_VALUE_TYPE[];
+    }) {
+      if (typeof val === "number" || typeof val === "string") {
+        return <li>{val}</li>;
+      } else {
+        return (
+          <ul>
+            {val.map((v) => (
+              <MapNestedValueFieldComponent key={v.label} val={v.value} />
+            ))}
+          </ul>
+        );
+      }
+    }
+
+    if (typeof index === "number") {
+      withinPopupTooltipWrapper.style.top = `${y}px`;
+      withinPopupTooltipWrapper.style.left = `${x}px`;
+
+      return (
+        <section className="custom-tooltip donut bg-white">
+          <ul className="flex">
+            <li>
+              <b>{data[index].label} :&nbsp;</b>
+            </li>
+            {<MapNestedValueFieldComponent val={data[index].value} />}
+          </ul>
+        </section>
+      );
+    }
+  };
+
+  return createPortal(
+    <ToolTip
+      data={normalizedData}
+      index={tooltipConfig.seriesIndex}
+      coordinates={{ x: tooltipConfig.x, y: tooltipConfig.y }}
+    />,
+    withinPopupTooltipWrapper,
+  );
+};

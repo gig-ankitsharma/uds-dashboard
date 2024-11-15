@@ -24,6 +24,11 @@
         filter: drop-shadow(0px 0px 1px var(--light-light-greyish-color));
       }
     }
+    .lid-app-laoder {
+      .emptyness-filler {
+        height: 400px;
+      }
+    }
   }
 }
 

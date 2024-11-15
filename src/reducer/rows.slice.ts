@@ -78,7 +78,7 @@ export interface TABULAR_CHART_RESPONSE_DATA_TYPE {
 
 const isTabularChartResType = (
   data: any,
-): data is TABULAR_CHART_RESPONSE_DATA_TYPE[] => {
+): data is TABULAR_CHART_RESPONSE_DATA_TYPE => {
   // check for [key: string]: string | number;
   for (const key in data) {
     if (typeof data[key] !== "string" && typeof data[key] !== "number") {
@@ -95,6 +95,26 @@ const isTabularChartResType = (
   }
 
   return false;
+};
+
+export const isTabularChartResArrayType = (
+  res: any,
+): res is TABULAR_CHART_RESPONSE_DATA_TYPE[] => {
+  for (let i = 0; i < res.length; i++) {
+    const { data } = res[i];
+    if (data) {
+      for (let j = 0; j < data.length; j++) {
+        const curData = data[j];
+        if (!isTabularChartResType(curData)) {
+          return false;
+        }
+      }
+    } else {
+      return false;
+    }
+  }
+
+  return true;
 };
 
 const setNestedData = (

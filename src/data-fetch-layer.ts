@@ -5,7 +5,6 @@ import r5 from "./data/r5.json";
 import r6 from "./data/r6.json";
 import r7 from "./data/r7.json";
 
-import { STAT_ROW_DATA_TYPE } from "./row/stat-column/stat-column";
 import { globalCommunicator } from "./inter-module-communicator";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
@@ -108,6 +107,12 @@ export const apiHandler = {
           },
         });
 
+        // await new Promise((res, rej) => {
+        //   setTimeout(() => {
+        //     res(true);
+        //   }, 100000);
+        // });
+
         allRes.push(res.data);
       }
     }
@@ -148,7 +153,7 @@ axios.interceptors.response.use(
     // Do something with response error
     const originalRequest = error.config;
 
-    // TODO: check if axios is giving error response
+    // TODO: check if axios is giving error response as last time i checked it wasnt in firefox
     // Check if it's a 403 status and if it hasn't been retried yet
     if (
       error.response &&

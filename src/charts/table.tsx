@@ -109,7 +109,6 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilterOption] = useState("");
   const [filterInputs, setFilterInputs] = useState<FILTER_INPUTS_TYPE[]>([]);
-
   const [normalizedTableData, setNormalizedTableData] =
     useState<TRANSFORMED_TABLE_DATA_TYPE>(DEFAULT_TABLE_DATA_STATE);
 
@@ -285,6 +284,7 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
         </section>
       );
     }
+
     return (
       <section className="chart-wrapper py-4">
         <p>Invalid Bar chart configuration</p>

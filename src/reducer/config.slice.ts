@@ -16,11 +16,16 @@ export interface ROWS_FILTERS_TYPE {
   dateRange: API_RANGE_TYPE;
 }
 
+export interface LIB_GLOBAL_OPTIONS_TYPE {
+  noDataIcon: string;
+}
+
 interface MASTER_CONFIG_DATA_TYPE {
   host?: string;
   env: ENV;
   token: string;
   filters: ROWS_FILTERS_TYPE;
+  options: LIB_GLOBAL_OPTIONS_TYPE;
 }
 
 export interface INITIAL_STATE_TYPE {
@@ -28,6 +33,7 @@ export interface INITIAL_STATE_TYPE {
   env: ENV;
   token: string;
   filters: ROWS_FILTERS_TYPE;
+  options: LIB_GLOBAL_OPTIONS_TYPE;
 }
 
 const initialState: INITIAL_STATE_TYPE = {
@@ -40,6 +46,9 @@ const initialState: INITIAL_STATE_TYPE = {
       startDate: "",
       endDate: "",
     },
+  },
+  options: {
+    noDataIcon: "",
   },
 };
 
@@ -77,7 +86,7 @@ export const configSlice = createSlice({
   initialState,
   reducers: {
     initConfig: (state, action: PayloadAction<MASTER_CONFIG_DATA_TYPE>) => {
-      const { host, env, token, filters } = action.payload;
+      const { host, env, token, filters, options } = action.payload;
       if (host) {
         state.host = host;
       } else {
@@ -86,6 +95,7 @@ export const configSlice = createSlice({
       state.env = env;
       state.token = token;
       state.filters = filters;
+      state.options = options;
     },
     setFilters: (state, action: PayloadAction<ROWS_FILTERS_TYPE>) => {
       state.filters = action.payload;

@@ -51,8 +51,6 @@ export const inputConfig = [
         ],
         filters: [
           {
-            name: "r1",
-            id: 0,
             key: "Client",
             value: "System",
             operator: "EQUAL",
@@ -157,9 +155,14 @@ export const inputConfig = [
             ],
             filters: [
               {
-                name: "r5",
-                id: 0,
-                isTab: true,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
               },
             ],
           },
@@ -185,9 +188,14 @@ export const inputConfig = [
             ],
             filters: [
               {
-                name: "r5",
-                id: 1,
-                isTab: true,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
               },
             ],
           },
@@ -248,8 +256,14 @@ export const inputConfig = [
         ],
         filters: [
           {
-            name: "r7",
-            id: 0,
+            key: "Client",
+            value: "System",
+            operator: "EQUAL",
+          },
+          {
+            key: "Stage",
+            value: "Closed",
+            operator: "EQUAL",
           },
         ],
         options: {
@@ -267,7 +281,7 @@ export const inputConfig = [
             },
           },
         ],
-        endpoint: "/v1/es/dashboard/chart",
+        endpoint: "/v1/es/dashboard/tabular",
         mockFilters: [
           {
             name: "r7",
@@ -276,8 +290,14 @@ export const inputConfig = [
         ],
         filters: [
           {
-            name: "r7",
-            id: 1,
+            key: "Client",
+            value: "System",
+            operator: "EQUAL",
+          },
+          {
+            key: "Stage",
+            value: "Closed",
+            operator: "EQUAL",
           },
         ],
         mappings: [
@@ -319,12 +339,31 @@ export const inputConfig = [
             value: "All (1004)",
             isActive: true,
             mappings: [],
-            aggr: [],
-            filters: [
+            aggr: [
+              {
+                field: "FunctionName",
+                subAgg: {
+                  field: "ErrorReason",
+                },
+              },
+            ],
+            mockFilters: [
               {
                 name: "r6",
                 id: 0,
                 isTab: true,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
               },
             ],
           },
@@ -332,12 +371,31 @@ export const inputConfig = [
             type: "basic-histo",
             value: "Success (802)",
             mappings: [],
-            aggr: [],
-            filters: [
+            aggr: [
+              {
+                field: "FunctionName",
+                subAgg: {
+                  field: "ErrorReason",
+                },
+              },
+            ],
+            mockFilters: [
               {
                 name: "r6",
                 id: 1,
                 isTab: true,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
               },
             ],
           },
@@ -345,12 +403,31 @@ export const inputConfig = [
             type: "basic-histo",
             value: "Errors (202)",
             mappings: [],
-            aggr: [],
-            filters: [
+            aggr: [
+              {
+                field: "FunctionName",
+                subAgg: {
+                  field: "ErrorReason",
+                },
+              },
+            ],
+            mockFilters: [
               {
                 name: "r6",
                 id: 2,
                 isTab: true,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
               },
             ],
           },
