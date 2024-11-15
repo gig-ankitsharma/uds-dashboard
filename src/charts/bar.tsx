@@ -306,7 +306,7 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
   } else {
     if (loading) {
       return (
-        <section className="chart-wrapper py-4">
+        <section className="chart-wrapper">
           <LoadingTableShimmer />
         </section>
       );
@@ -314,14 +314,14 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
 
     if (error) {
       return (
-        <section className="chart-wrapper py-4">
+        <section className="chart-wrapper">
           <p>{error}</p>
         </section>
       );
     }
 
     return (
-      <section className="chart-wrapper py-4">
+      <section className="chart-wrapper">
         <p>Invalid Bar chart configuration</p>
       </section>
     );

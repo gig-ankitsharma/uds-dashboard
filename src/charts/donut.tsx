@@ -283,7 +283,7 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
   } else {
     if (loading) {
       return (
-        <section className="chart-wrapper py-4">
+        <section className="chart-wrapper">
           <LoadingTableShimmer />
         </section>
       );
@@ -291,7 +291,7 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
 
     if (error) {
       return (
-        <section className="chart-wrapper py-4">
+        <section className="chart-wrapper">
           <p>{error}</p>
         </section>
       );

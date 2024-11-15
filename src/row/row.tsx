@@ -153,7 +153,9 @@ export default function Rows({
                   },
                 },
                 endpoint: tab.endpoint,
-                loading: true,
+                loading: {
+                  show: true,
+                },
                 error: "",
               };
 
@@ -201,7 +203,9 @@ export default function Rows({
                 },
                 endpoint: col.endpoint,
                 span: col.span,
-                loading: true,
+                loading: {
+                  show: true,
+                },
                 error: "",
               };
 
@@ -238,7 +242,10 @@ export default function Rows({
                   },
                 },
                 data: null,
-                loading: true,
+                loading: {
+                  show: true,
+                  isMulti: true,
+                },
                 error: "",
               };
 
@@ -293,7 +300,7 @@ export function LoadingTableShimmer({ size = 7 }: { size?: number }) {
     );
   }
   return (
-    <section className="animate-pulse py-4">
+    <section className="animate-pulse">
       <table className="min-w-full">
         <thead>
           <tr>

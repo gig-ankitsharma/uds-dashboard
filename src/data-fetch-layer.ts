@@ -56,7 +56,7 @@ const fakeAxios = {
   post: (aggrResIndex: number, postBody: POST_BODY_TYPE) => {
     return new Promise<
       TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
-    >((res) => {
+    >((res, rej) => {
       setTimeout(() => {
         const apiReqData = postBody.filters[0];
         // @ts-ignore
@@ -94,6 +94,27 @@ export const apiHandler = {
         aggregation: curAggr,
       };
 
+      const timerCount = localStorage.getItem("use-dummy-uds-apis-timeout");
+      let timeCountNumber = 0;
+      if (timerCount) {
+        timeCountNumber = parseInt(timerCount);
+      }
+
+      await new Promise((res, rej) => {
+        setTimeout(() => {
+          res(true);
+        }, timeCountNumber);
+      });
+
+      if (localStorage.getItem("use-dummy-uds-apis-error") === "true") {
+        throw {
+          message: "Request failed with status code 500",
+          name: "FakeError",
+          code: "ERR_BAD_RESPONSE",
+          status: 500,
+        };
+      }
+
       if (localStorage.getItem("use-dummy-uds-apis") === "true") {
         const res = await fakeAxios.post(i, postBody);
 
@@ -106,12 +127,6 @@ export const apiHandler = {
             Authorization: req.token,
           },
         });
-
-        // await new Promise((res, rej) => {
-        //   setTimeout(() => {
-        //     res(true);
-        //   }, 100000);
-        // });
 
         allRes.push(res.data);
       }

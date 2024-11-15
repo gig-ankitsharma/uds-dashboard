@@ -29,7 +29,10 @@ interface BASIC_CHART_DATA_TYPE {
     | TABULAR_CHART_RESPONSE_DATA_TYPE[]
     | BAR_CHART_RESPONSE_DATA_TYPE[];
   api: API_DATA_TYPE;
-  loading: boolean;
+  loading: {
+    show: boolean;
+    isMulti?: boolean;
+  };
   error: string;
   endpoint: string;
 }
@@ -83,7 +86,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
     const { type, data, api, options, endpoint, loading, error } = curColData;
 
     useEffect(() => {
-      if (loading) {
+      if (loading.show) {
         dispatch(
           fetchCol({
             payload: api.payload,
@@ -92,7 +95,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
           }),
         );
       }
-    }, [loading]);
+    }, [loading.show]);
 
     const mappingsDetails = useMemo(() => {
       const globalMapping = globalCommunicator.mappings;
@@ -114,8 +117,24 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
       return curMappings;
     }, [type]);
 
-    if (loading) {
-      return <LoadingTableShimmer />;
+    if (loading.show) {
+      if (loading.isMulti) {
+        return (
+          <ul>
+            <li className="bg-white shadow-md">
+              <LoadingTableShimmer size={1} />
+            </li>
+            <li className="bg-white shadow-md my-4">
+              <LoadingTableShimmer size={1} />
+            </li>
+            <li className="bg-white shadow-md">
+              <LoadingTableShimmer size={1} />
+            </li>
+          </ul>
+        );
+      } else {
+        return <LoadingTableShimmer />;
+      }
     }
 
     if (data) {
@@ -167,7 +186,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
 
     if (error) {
       return (
-        <section key={parentId} className="error py-4">
+        <section key={parentId} className="error">
           <p>{error}</p>
         </section>
       );
@@ -175,7 +194,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   }
 
   return (
-    <section key={parentId} className="py-4 invalid-configs">
+    <section key={parentId} className="invalid-configs">
       <p>Invalid Configs</p>
     </section>
   );
@@ -241,7 +260,7 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
             }
           })}
         </section>
-        <section className="tabs-outlet">
+        <section className="tabs-outlet py-4">
           <section className="tab">
             {tabs[activeIndex] && (
               <RenderCharts
@@ -285,7 +304,9 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         </li>
         <li>{title}</li>
       </ul>
-      <RenderCharts parentId={id} childId={keyIndex} />
+      <section className="py-4">
+        <RenderCharts parentId={id} childId={keyIndex} />
+      </section>
     </section>
   );
 }

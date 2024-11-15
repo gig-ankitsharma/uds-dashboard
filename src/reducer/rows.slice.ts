@@ -150,9 +150,16 @@ const setNestedLoader = (
     const column = row.cols[childId];
 
     if ("tabs" in column) {
-      if (typeof tabId === "number") column.tabs[tabId].loading = loading;
+      if (typeof tabId === "number")
+        column.tabs[tabId].loading = {
+          ...column.tabs[tabId].loading,
+          show: loading,
+        };
     } else {
-      column.loading = loading;
+      column.loading = {
+        ...column.loading,
+        show: loading,
+      };
     }
   }
 };
@@ -169,12 +176,12 @@ const setNestedError = (
   }
 
   if (row) {
-    const column = row.cols[childId];
+    const col = row.cols[childId];
 
-    if ("tabs" in column) {
-      if (typeof tabId === "number") column.tabs[tabId].error = error;
+    if ("tabs" in col) {
+      if (typeof tabId === "number") col.tabs[tabId].error = error;
     } else {
-      column.error = error;
+      col.error = error;
     }
   }
 };
@@ -198,9 +205,16 @@ export const rowsSlice = createSlice({
       const col = row.cols[childId];
 
       if ("tabs" in col) {
-        if (typeof tabId === "number") col.tabs[tabId].loading = true;
+        if (typeof tabId === "number")
+          col.tabs[tabId].loading = {
+            ...col.tabs[tabId].loading,
+            show: true,
+          };
       } else {
-        col.loading = true;
+        col.loading = {
+          ...col.loading,
+          show: true,
+        };
       }
     },
   },

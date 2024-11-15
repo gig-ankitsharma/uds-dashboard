@@ -172,7 +172,7 @@ export function App() {
         color: "#379FE7",
       };
 
-      const pubLappLiveCount = res[1].data[0].value;
+      const pubLappLiveCount = res[1].data[0]?.value ?? 0;
       normalizedStatData["published_to_live"] = {
         text: pubLappLiveCount.toString(),
         iconName: "listChecked",
@@ -203,8 +203,8 @@ export function App() {
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    inputConfig.splice(1, 3);
-    // inputConfig.splice(3, 1);
+    // inputConfig.splice(1, 3);
+    inputConfig.splice(3, 1);
 
     // inputConfig.splice(0, 1);
     // inputConfig.splice(1, 2);
