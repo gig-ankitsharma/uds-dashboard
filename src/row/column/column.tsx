@@ -34,7 +34,6 @@ interface BASIC_CHART_DATA_TYPE {
     isMulti?: boolean;
   };
   error: string;
-  endpoint: string;
 }
 
 export interface TABS_TYPE extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
@@ -83,7 +82,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   });
 
   if (curColData) {
-    const { type, data, api, options, endpoint, loading, error } = curColData;
+    const { type, data, api, options, loading, error } = curColData;
 
     useEffect(() => {
       if (loading.show) {
@@ -91,7 +90,6 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
           fetchCol({
             payload: api.payload,
             colIdIndexes: { parentId, childId, tabId },
-            endpoint,
           }),
         );
       }

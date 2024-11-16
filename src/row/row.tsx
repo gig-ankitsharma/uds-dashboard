@@ -152,7 +152,6 @@ export function Rows({
                     aggregations: tab.aggr,
                   },
                 },
-                endpoint: tab.endpoint,
                 loading: {
                   show: true,
                 },
@@ -201,7 +200,6 @@ export function Rows({
                     aggregations: col.aggr,
                   },
                 },
-                endpoint: col.endpoint,
                 span: col.span,
                 loading: {
                   show: true,
@@ -234,7 +232,6 @@ export function Rows({
             else {
               const colData: STAT_COL = {
                 type: col.type,
-                endpoint: col.endpoint,
                 api: {
                   payload: {
                     filters: col[filterKey],

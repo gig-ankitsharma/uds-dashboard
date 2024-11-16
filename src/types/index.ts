@@ -1,8 +1,8 @@
 import { TRANSFORMED_TABLE_DATA_TYPE } from "../charts";
 import {
-  API_AGGREGATION_TYPE,
   API_FILTER_TYPE,
   API_PAYLOAD_DATA_TYPE,
+  CONFIG_API_AGGREGATION_TYPE,
 } from "../data-fetch-layer";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
@@ -81,11 +81,10 @@ interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
     | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE
     | STAT_CARD_DATA_DYNAMIC_MAPPER
     | TABLE_COL_DATA_DYNAMIC_MAPPER;
-  aggr: API_AGGREGATION_TYPE[];
+  aggr: CONFIG_API_AGGREGATION_TYPE[];
   filters: API_FILTER_TYPE;
   mockFilters: API_FILTER_TYPE; // in case the localStorage.getItem("use-dummy-uds-apis") is "true"
   span?: number;
-  endpoint: string;
 }
 
 interface CHART_COL extends PLAIN_CHART_DETAILS {

@@ -31,13 +31,20 @@ export const inputConfig = [
             icon: "listChecked",
           },
         ],
-        endpoint: "/v1/es/dashboard/tabular",
         aggr: [
           {
-            field: "FunctionName",
+            endpoint: "/v1/es/dashboard/tabular",
+            isFlatData: true,
+            aggr: {
+              field: "FunctionName",
+            },
           },
           {
-            field: "Environment",
+            endpoint: "/v1/es/dashboard/tabular",
+            isFlatData: true,
+            aggr: {
+              field: "Environment",
+            },
           },
         ],
         mockFilters: [
@@ -79,19 +86,21 @@ export const inputConfig = [
             value: "In Progress",
           },
         ],
-        endpoint: "/v1/es/dashboard/chart",
         aggr: [
           {
-            field: "RequestStatus",
-            subAgg: {
-              field: "ErrorReason",
+            endpoint: "/v1/es/dashboard/chart",
+            aggr: {
+              field: "RequestStatus",
+              subAgg: {
+                field: "ErrorReason",
+              },
             },
           },
         ],
         mockFilters: [
           {
             name: "r1",
-            id: 3,
+            id: 4,
             key: "Client",
             value: "System",
             operator: "EQUAL",

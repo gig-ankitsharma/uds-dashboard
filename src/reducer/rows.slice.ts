@@ -14,7 +14,6 @@ export interface COL_INDEX_TYPE {
 interface API_REQUEST_TYPE {
   colIdIndexes: COL_INDEX_TYPE;
   payload: API_PAYLOAD_DATA_TYPE;
-  endpoint: string;
 }
 
 export const fetchCol = createAsyncThunk(
@@ -22,21 +21,20 @@ export const fetchCol = createAsyncThunk(
   async (req: API_REQUEST_TYPE, { getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
     const { host, token, filters } = globalState.config;
-
-    const url = host + req.endpoint;
     return await apiHandler.GET({
       ...req.payload,
       range: filters.dateRange,
-      url,
+      host,
       token,
     });
   },
 );
 
-interface BAR_RES_DATA_ATTRIBUTE_TYPE {
+export interface BAR_RES_DATA_ATTRIBUTE_TYPE {
   label: string;
   value: string | number | BAR_RES_DATA_ATTRIBUTE_TYPE[];
 }
+
 export interface BAR_CHART_RESPONSE_DATA_TYPE {
   data: BAR_RES_DATA_ATTRIBUTE_TYPE[];
   errors: {

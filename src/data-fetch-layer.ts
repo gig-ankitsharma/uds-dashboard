@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import r1 from "./data/r1.json";
+import { r1 } from "./data/r1";
 import r5 from "./data/r5.json";
 import r6 from "./data/r6.json";
 import r7 from "./data/r7.json";
@@ -18,9 +18,15 @@ const allData = {
   r7,
 };
 
-export interface API_AGGREGATION_TYPE {
+interface API_AGGREGATION_TYPE {
   field: string;
-  subAgg?: API_AGGREGATION_TYPE[];
+  subAgg?: API_AGGREGATION_TYPE;
+}
+
+export interface CONFIG_API_AGGREGATION_TYPE {
+  endpoint: string;
+  isFlatData?: boolean;
+  aggr: API_AGGREGATION_TYPE;
 }
 
 export type API_FILTER_TYPE = {
@@ -38,7 +44,7 @@ export type API_RANGE_TYPE = {
 export interface API_PAYLOAD_DATA_TYPE {
   filters: API_FILTER_TYPE;
   range?: API_RANGE_TYPE;
-  aggregations: API_AGGREGATION_TYPE[];
+  aggregations: CONFIG_API_AGGREGATION_TYPE[];
 }
 
 interface POST_BODY_TYPE {
@@ -49,87 +55,190 @@ interface POST_BODY_TYPE {
 
 interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
   token: string;
-  url: string;
+  host: string;
 }
 
 const fakeAxios = {
   post: (aggrResIndex: number, postBody: POST_BODY_TYPE) => {
-    return new Promise<
-      TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
-    >((res, rej) => {
+    return new Promise<{
+      data: TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE;
+    }>((res, rej) => {
       setTimeout(() => {
         const apiReqData = postBody.filters[0];
+
+        let apiRes;
         // @ts-ignore
         if (apiReqData.isTab) {
-          const apiRes =
+          apiRes =
             // @ts-ignore
             allData[apiReqData.name as string].tabs[apiReqData.id].aggr[
               aggrResIndex
             ];
-
-          res(apiRes);
         } else {
-          const apiRes =
+          apiRes =
             // @ts-ignore
             allData[apiReqData.name as string][apiReqData.id].aggr[
               aggrResIndex
             ];
-          res(apiRes);
+        }
+
+        if (apiRes) {
+          let fieldPtr = { ...postBody.aggregation };
+          let curDataPtr = { ...apiRes };
+
+          // @ts-ignore
+          curDataPtr = curDataPtr[fieldPtr.field];
+
+          // loop to reach the last leaf field node
+          while (fieldPtr.subAgg) {
+            fieldPtr = fieldPtr.subAgg;
+
+            // @ts-ignore
+            curDataPtr = curDataPtr[fieldPtr.field];
+          }
+
+          res({
+            // axios data object
+            data: {
+              data: curDataPtr.value,
+            } as
+              | TABULAR_CHART_RESPONSE_DATA_TYPE
+              | BAR_CHART_RESPONSE_DATA_TYPE,
+          });
+        } else {
+          res({
+            // axios data object
+            data: {
+              data: [],
+            } as unknown as
+              | TABULAR_CHART_RESPONSE_DATA_TYPE
+              | BAR_CHART_RESPONSE_DATA_TYPE,
+          });
         }
       }, 1000);
     });
   },
 };
 
+const postMethodApiCaller = async (
+  aggrIndex: number,
+  postBody: POST_BODY_TYPE,
+  url: string,
+  token: string,
+) => {
+  // if fake delay is added, execute it
+  await new Promise((res, rej) => {
+    const timerCount = localStorage.getItem("use-dummy-uds-apis-timeout");
+    let timeCountNumber = 0;
+    if (timerCount) {
+      timeCountNumber = parseInt(timerCount);
+    }
+    setTimeout(() => {
+      res(true);
+    }, timeCountNumber);
+  });
+
+  if (localStorage.getItem("use-dummy-uds-apis-error") === "true") {
+    throw {
+      message: "Request failed with status code 500",
+      name: "FakeError",
+      code: "ERR_BAD_RESPONSE",
+      status: 500,
+    };
+  }
+
+  if (localStorage.getItem("use-dummy-uds-apis") === "true") {
+    const res = await fakeAxios.post(aggrIndex, postBody);
+    return res.data;
+  } else {
+    const res = await axios.post<
+      TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
+    >(url, postBody, {
+      headers: {
+        Authorization: token,
+      },
+    });
+
+    return res.data;
+  }
+};
+
 export const apiHandler = {
   GET: async (req: API_HANDLER_REQUEST_DATA_TYPE) => {
-    const aggr = req.aggregations;
-
-    const allRes: any[] = [];
-    for (let i = 0; i < aggr.length; ++i) {
-      const curAggr = aggr[i];
+    const dfsAggrNodes = async (
+      aggrIndex: number,
+      url: string,
+      aggr: API_AGGREGATION_TYPE,
+      subAggr?: API_AGGREGATION_TYPE,
+    ): Promise<BAR_CHART_RESPONSE_DATA_TYPE> => {
       const postBody = {
         filters: req.filters,
         range: req.range,
-        aggregation: curAggr,
+        aggregation: aggr,
       };
 
-      const timerCount = localStorage.getItem("use-dummy-uds-apis-timeout");
-      let timeCountNumber = 0;
-      if (timerCount) {
-        timeCountNumber = parseInt(timerCount);
-      }
+      let parentRes = (await postMethodApiCaller(
+        aggrIndex,
+        postBody,
+        url,
+        req.token,
+      )) as BAR_CHART_RESPONSE_DATA_TYPE;
 
-      await new Promise((res, rej) => {
-        setTimeout(() => {
-          res(true);
-        }, timeCountNumber);
-      });
-
-      if (localStorage.getItem("use-dummy-uds-apis-error") === "true") {
-        throw {
-          message: "Request failed with status code 500",
-          name: "FakeError",
-          code: "ERR_BAD_RESPONSE",
-          status: 500,
+      if (subAggr) {
+        aggr.subAgg = {
+          field: subAggr.field,
         };
+
+        const childRes = await dfsAggrNodes(
+          aggrIndex,
+          url,
+          aggr,
+          subAggr.subAgg,
+        );
+
+        parentRes = mergeParentChildRes(parentRes, childRes);
       }
 
-      if (localStorage.getItem("use-dummy-uds-apis") === "true") {
-        const res = await fakeAxios.post(i, postBody);
+      return parentRes;
+    };
 
-        allRes.push(res);
+    const allRes: (
+      | TABULAR_CHART_RESPONSE_DATA_TYPE
+      | BAR_CHART_RESPONSE_DATA_TYPE
+    )[] = [];
+
+    for (let i = 0; i < req.aggregations.length; ++i) {
+      const { aggr, endpoint, isFlatData } = req.aggregations[i];
+      const url = req.host + endpoint;
+
+      let res: TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE;
+      if (isFlatData) {
+        // if the the API response data is flat
+        // there is no need to perform recursive API calls
+        // based on the nested aggregations
+        const postBody = {
+          filters: req.filters,
+          range: req.range,
+          aggregation: aggr,
+        };
+
+        res = (await postMethodApiCaller(
+          i,
+          postBody,
+          url,
+          req.token,
+        )) as TABULAR_CHART_RESPONSE_DATA_TYPE;
       } else {
-        const res = await axios.post<
-          TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
-        >(req.url, postBody, {
-          headers: {
-            Authorization: req.token,
-          },
-        });
-
-        allRes.push(res.data);
+        const curAggr = aggr;
+        res = await dfsAggrNodes(
+          i,
+          url,
+          { field: curAggr.field },
+          curAggr.subAgg,
+        );
       }
+
+      allRes.push(res);
     }
 
     return allRes;
@@ -143,6 +252,58 @@ export const apiHandler = {
     });
   },
 };
+
+function mergeParentChildRes(
+  parentRes: BAR_CHART_RESPONSE_DATA_TYPE,
+  childRes: BAR_CHART_RESPONSE_DATA_TYPE,
+) {
+  const rootParentNode = parentRes.data;
+  const rootChildNode = childRes.data;
+
+  // dervied type from BAR_CHART_RESPONSE_DATA_TYPE -> BAR_RES_DATA_ATTRIBUTE_TYPE
+  type BAR_RES_DATA_ATTRIBUTE_TYPE = ReturnType<() => typeof rootParentNode>;
+
+  const dfsBarResMerger = (
+    curParentNode: BAR_RES_DATA_ATTRIBUTE_TYPE,
+    curChildNode: BAR_RES_DATA_ATTRIBUTE_TYPE,
+  ) => {
+    const mergedRes: BAR_RES_DATA_ATTRIBUTE_TYPE = [];
+
+    for (let i = 0; i < curChildNode.length; i++) {
+      const pElem = curParentNode[i];
+      const cElem = curChildNode[i];
+
+      if (pElem && cElem) {
+        if (pElem.label === cElem.label) {
+          if (Array.isArray(pElem.value) && Array.isArray(cElem.value)) {
+            const mergedNode = dfsBarResMerger(pElem.value, cElem.value);
+            mergedRes.push({
+              label: pElem.label,
+              value: mergedNode,
+            });
+          } else {
+            const curData = {
+              label: pElem.label,
+              value: cElem.value,
+            };
+
+            mergedRes.push(curData);
+          }
+        }
+      }
+    }
+
+    return mergedRes;
+  };
+
+  // parentRes.data = dfsBarResMerger(rootParentNode, rootChildNode);
+
+  return parentRes;
+}
+
+function normalizeRawBarRes(res: BAR_CHART_RESPONSE_DATA_TYPE) {
+  return {} as BAR_CHART_RESPONSE_DATA_TYPE;
+}
 
 // Add a request interceptor
 axios.interceptors.request.use(
