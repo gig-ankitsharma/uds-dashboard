@@ -296,13 +296,10 @@ function mergeParentChildRes(
     return mergedRes;
   };
 
+  // TODO: merge the parent and child nodes
   // parentRes.data = dfsBarResMerger(rootParentNode, rootChildNode);
 
   return parentRes;
-}
-
-function normalizeRawBarRes(res: BAR_CHART_RESPONSE_DATA_TYPE) {
-  return {} as BAR_CHART_RESPONSE_DATA_TYPE;
 }
 
 // Add a request interceptor

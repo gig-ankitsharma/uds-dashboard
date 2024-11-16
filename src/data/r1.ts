@@ -126,7 +126,7 @@ export const r1 = [
           value: [
             {
               label: "Success",
-              value: 84285,
+              value: 40,
             },
             {
               label: "Error",
