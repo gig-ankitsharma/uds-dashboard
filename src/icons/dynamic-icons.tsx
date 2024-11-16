@@ -1,4 +1,5 @@
-import React, { FC, Suspense, lazy } from "react";
+import React, { FC, Suspense } from "react";
+import * as Icons from "@mui/icons-material";
 
 interface DYNMAIC_ICON_COMPONENT_TYPE {
   iconName: string; // Name of the MUI icon to load
@@ -9,11 +10,8 @@ export const DynamicIconComponent: FC<DYNMAIC_ICON_COMPONENT_TYPE> = ({
   iconName,
   className,
 }) => {
-  const IconComponent = lazy(() =>
-    import(`@mui/icons-material/${iconName}`).catch(() => ({
-      default: () => <span>Icon not found</span>, // Fallback for invalid icon names
-    })),
-  );
+  // @ts-ignore
+  const IconComponent = Icons[iconName] ?? Icons.Analytics;
   return (
     <Suspense fallback={<span>Loading...</span>}>
       <IconComponent className={className} />

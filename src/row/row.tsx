@@ -103,7 +103,7 @@ interface ROWS_INPUT_DATA_TYPE {
   options: LIB_GLOBAL_OPTIONS_TYPE;
 }
 
-export default function Rows({
+export function Rows({
   input,
   token,
   env,

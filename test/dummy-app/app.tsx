@@ -204,7 +204,7 @@ export function App() {
 
     // ignore few rowData inputs
     // inputConfig.splice(1, 3);
-    inputConfig.splice(3, 1);
+    inputConfig.splice(1, 3);
 
     // inputConfig.splice(0, 1);
     // inputConfig.splice(1, 2);

@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { lazy, Suspense } from "react";
+import React from "react";
 import {
   store,
   ENV,
@@ -13,8 +13,7 @@ import "./lib.css";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "./common";
 import { MASTER_INPUT_BASIC_ROW_TYPE } from "./types";
 import { globalCommunicator } from "./inter-module-communicator";
-
-const Rows = lazy(() => import("./row/row"));
+import { Rows } from "./row/row";
 
 export function LSQ_DASHBOARD_LIB({
   rowData,
@@ -39,31 +38,17 @@ export function LSQ_DASHBOARD_LIB({
   globalCommunicator.notifyTokenExpired = notifyTokenExpired;
 
   return (
-    <Suspense fallback={<LibAppLoader />}>
-      <Provider store={store}>
-        <section id={LSQ_DASHBOARD_ROOT_ELEM_ID} className="lib w-full px-6">
-          <Rows
-            input={rowData}
-            token={token}
-            env={env}
-            host={host}
-            filters={filters}
-            options={options}
-          />
-        </section>
-      </Provider>
-    </Suspense>
-  );
-}
-
-function LibAppLoader() {
-  return (
-    <section id="lsq-unified-dashboard-root">
-      <section className="lid-app-laoder animate-pulse py-4">
-        <section className="emptyness-filler bg-gray-200 w-full p-4">
-          Loading
-        </section>
+    <Provider store={store}>
+      <section id={LSQ_DASHBOARD_ROOT_ELEM_ID} className="lib w-full px-6">
+        <Rows
+          input={rowData}
+          token={token}
+          env={env}
+          host={host}
+          filters={filters}
+          options={options}
+        />
       </section>
-    </section>
+    </Provider>
   );
 }
