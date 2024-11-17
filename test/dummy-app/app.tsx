@@ -203,8 +203,8 @@ export function App() {
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    inputConfig.splice(0, 2);
-    inputConfig.splice(1, 1);
+    // inputConfig.splice(0, 1);
+    inputConfig.splice(3, 1);
 
     // inputConfig.splice(0, 1);
     // inputConfig.splice(1, 2);

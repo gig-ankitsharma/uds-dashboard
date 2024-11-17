@@ -50,7 +50,7 @@ export const inputConfig = [
         mockFilters: [
           {
             name: "r1",
-            id: 3,
+            id: 0,
             key: "Client",
             value: "System",
             operator: "EQUAL",
@@ -100,7 +100,7 @@ export const inputConfig = [
         mockFilters: [
           {
             name: "r1",
-            id: 4,
+            id: 2,
             key: "Client",
             value: "System",
             operator: "EQUAL",
@@ -149,6 +149,7 @@ export const inputConfig = [
             aggr: [
               {
                 endpoint: "/v1/es/dashboard/chart",
+                isFlatData: true,
                 aggr: {
                   field: "FunctionName",
                   subAgg: {

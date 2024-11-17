@@ -235,12 +235,7 @@ export const apiHandler = {
           aggregation: aggr,
         };
 
-        res = (await postMethodApiCaller(
-          i,
-          postBody,
-          url,
-          req.token,
-        )) as TABULAR_CHART_RESPONSE_DATA_TYPE;
+        res = await postMethodApiCaller(i, postBody, url, req.token);
       } else {
         const curAggr = aggr;
         res = await dfsAggrNodes(
