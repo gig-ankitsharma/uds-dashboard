@@ -10,8 +10,11 @@
         }
       }
     }
-    .chart-wrapper {
+    .chart-wrapper-parent {
       height: calc(100% - var(--col-title-height));
+      .chart-wrapper {
+        height: 100%;
+      }
     }
   }
 

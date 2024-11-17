@@ -146,19 +146,22 @@ export const inputConfig = [
                 color: "#DE323B",
               },
             ],
-            endpoint: "/v1/es/dashboard/chart",
             aggr: [
               {
-                field: "FunctionName",
-                subAgg: {
-                  field: "RequestStatus",
+                endpoint: "/v1/es/dashboard/chart",
+                aggr: {
+                  field: "FunctionName",
+                  subAgg: {
+                    field: "RequestStatus",
+                  },
                 },
               },
             ],
             mockFilters: [
               {
-                name: "r5",
+                name: "r2",
                 id: 0,
+                tabId: 0,
                 isTab: true,
               },
             ],
@@ -179,19 +182,23 @@ export const inputConfig = [
             type: "basic-table",
             value: "View Table Data",
             mappings: [],
-            endpoint: "/v1/es/dashboard/chart",
             aggr: [
               {
-                field: "FunctionName",
-                subAgg: {
-                  field: "RequestStatus",
+                endpoint: "/v1/es/dashboard/tabular",
+                isFlatData: true,
+                aggr: {
+                  field: "FunctionName",
+                  subAgg: {
+                    field: "RequestStatus",
+                  },
                 },
               },
             ],
             mockFilters: [
               {
-                name: "r5",
-                id: 1,
+                name: "r2",
+                id: 0,
+                tabId: 1,
                 isTab: true,
               },
             ],
@@ -219,7 +226,6 @@ export const inputConfig = [
         type: "basic-donut",
         title: "Error Details per lapp",
         icon: "pieOutline",
-        endpoint: "/v1/es/dashboard/chart",
         mappings: [
           {
             key: "SystemError",
@@ -254,12 +260,15 @@ export const inputConfig = [
         ],
         aggr: [
           {
-            field: "ErrorReason",
+            endpoint: "/v1/es/dashboard/chart",
+            aggr: {
+              field: "ErrorReason",
+            },
           },
         ],
         mockFilters: [
           {
-            name: "r7",
+            name: "r3",
             id: 0,
           },
         ],
@@ -284,16 +293,19 @@ export const inputConfig = [
         title: "Error Details per lapp",
         aggr: [
           {
-            field: "FunctionName",
-            subAgg: {
-              field: "ErrorReason",
+            endpoint: "/v1/es/dashboard/tabular",
+            isFlatData: true,
+            aggr: {
+              field: "FunctionName",
+              subAgg: {
+                field: "ErrorReason",
+              },
             },
           },
         ],
-        endpoint: "/v1/es/dashboard/tabular",
         mockFilters: [
           {
-            name: "r7",
+            name: "r3",
             id: 1,
           },
         ],

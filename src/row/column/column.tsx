@@ -302,7 +302,7 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         </li>
         <li>{title}</li>
       </ul>
-      <section className="py-4">
+      <section className="py-4 chart-wrapper-parent">
         <RenderCharts parentId={id} childId={keyIndex} />
       </section>
     </section>

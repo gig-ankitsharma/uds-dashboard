@@ -1,9 +1,9 @@
 import axios from "axios";
 
 import { r1 } from "./data/r1";
-import r5 from "./data/r5.json";
-import r6 from "./data/r6.json";
-import r7 from "./data/r7.json";
+import { r2 } from "./data/r2";
+import { r3 } from "./data/r3";
+import { r4 } from "./data/r4";
 
 import { globalCommunicator } from "./inter-module-communicator";
 import {
@@ -13,9 +13,9 @@ import {
 
 const allData = {
   r1,
-  r5,
-  r6,
-  r7,
+  r2,
+  r3,
+  r4,
 };
 
 interface API_AGGREGATION_TYPE {
@@ -66,45 +66,58 @@ const fakeAxios = {
       setTimeout(() => {
         const apiReqData = postBody.filters[0];
 
-        let apiRes;
+        let curDataPtr;
         // @ts-ignore
         if (apiReqData.isTab) {
-          apiRes =
+          curDataPtr =
             // @ts-ignore
-            allData[apiReqData.name as string].tabs[apiReqData.id].aggr[
-              aggrResIndex
-            ];
+            allData[apiReqData.name as string][apiReqData.id].tabs[
+              // @ts-ignore
+              apiReqData.tabId
+            ].aggr[aggrResIndex];
         } else {
-          apiRes =
+          curDataPtr =
             // @ts-ignore
             allData[apiReqData.name as string][apiReqData.id].aggr[
               aggrResIndex
             ];
         }
 
-        if (apiRes) {
+        if (curDataPtr) {
           let fieldPtr = { ...postBody.aggregation };
-          let curDataPtr = { ...apiRes };
 
-          // @ts-ignore
-          curDataPtr = curDataPtr[fieldPtr.field];
-
-          // loop to reach the last leaf field node
-          while (fieldPtr.subAgg) {
-            fieldPtr = fieldPtr.subAgg;
-
-            // @ts-ignore
+          // nested aggregation, for bar chart data
+          if (curDataPtr[fieldPtr.field]) {
             curDataPtr = curDataPtr[fieldPtr.field];
-          }
 
-          res({
-            // axios data object
-            data: {
-              data: curDataPtr.value,
-            } as
-              | TABULAR_CHART_RESPONSE_DATA_TYPE
-              | BAR_CHART_RESPONSE_DATA_TYPE,
-          });
+            // loop to reach the last leaf field node
+            // because for fetching nested aggregations
+            // the api call is made everytime to reach the current last result
+            // last till the aggr.subAggr is available
+            while (fieldPtr.subAgg) {
+              fieldPtr = fieldPtr.subAgg;
+
+              // @ts-ignore
+              curDataPtr = curDataPtr[fieldPtr.field];
+            }
+
+            res({
+              // axios data object
+              data: {
+                data: curDataPtr.value,
+              } as
+                | TABULAR_CHART_RESPONSE_DATA_TYPE
+                | BAR_CHART_RESPONSE_DATA_TYPE,
+            });
+          } else {
+            // its a flat data
+            res({
+              // axios data object
+              data: {
+                data: curDataPtr.data,
+              } as TABULAR_CHART_RESPONSE_DATA_TYPE,
+            });
+          }
         } else {
           res({
             // axios data object

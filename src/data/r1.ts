@@ -1,4 +1,5 @@
 export const r1 = [
+  // stat cards 1, 2, and 3
   {
     aggr: [
       {
@@ -47,6 +48,64 @@ export const r1 = [
       },
     ],
   },
+  // bar - no data
+  {
+    aggr: [
+      {
+        FunctionName: {
+          value: [],
+        },
+      },
+      {
+        Environment: {
+          value: [],
+        },
+      },
+    ],
+  },
+  // bar - recursive aggr
+  {
+    aggr: [
+      {
+        RequestStatus: {
+          value: [
+            {
+              label: "Success",
+              value: 40,
+            },
+            {
+              label: "Error",
+              value: 23,
+            },
+          ],
+          ErrorReason: {
+            value: [
+              {
+                label: "Success",
+                value: [],
+              },
+              {
+                label: "Error",
+                value: [
+                  {
+                    label: "InvalidInvocation",
+                    value: 20,
+                  },
+                  {
+                    label: "CodeError",
+                    value: 3,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    ],
+  },
+];
+
+const actualApiData = [
   {
     aggr: [
       {
@@ -104,57 +163,6 @@ export const r1 = [
             value: 746,
           },
         ],
-      },
-    ],
-  },
-  // no data
-  {
-    aggr: [
-      {
-        data: [],
-      },
-      {
-        data: [],
-      },
-    ],
-  },
-  // recursive aggr
-  {
-    aggr: [
-      {
-        RequestStatus: {
-          value: [
-            {
-              label: "Success",
-              value: 40,
-            },
-            {
-              label: "Error",
-              value: 23,
-            },
-          ],
-          ErrorReason: {
-            value: [
-              {
-                label: "Success",
-                value: [],
-              },
-              {
-                label: "Error",
-                value: [
-                  {
-                    label: "InvalidInvocation",
-                    value: 20,
-                  },
-                  {
-                    label: "CodeError",
-                    value: 3,
-                  },
-                ],
-              },
-            ],
-          },
-        },
       },
     ],
   },

@@ -203,17 +203,15 @@ export function App() {
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    // inputConfig.splice(1, 3);
-    inputConfig.splice(1, 3);
+    inputConfig.splice(0, 2);
+    inputConfig.splice(1, 1);
 
     // inputConfig.splice(0, 1);
     // inputConfig.splice(1, 2);
 
-    inputConfig[0].cols.splice(0, 1);
+    // inputConfig[0].cols.splice(0, 1);
     // ignore all above ^ rowData inputs if required
 
-    // TODO: see why this icon missing ts is throwing
-    // @ts-ignore
     setRowData(inputConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
   };
 
