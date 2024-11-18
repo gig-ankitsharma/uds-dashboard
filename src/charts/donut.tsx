@@ -136,6 +136,22 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
     chartLabelText = sum.toString();
   }
 
+  if (loading) {
+    return (
+      <section className="chart-wrapper">
+        <LoadingTableShimmer />
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="chart-wrapper">
+        <p>{error}</p>
+      </section>
+    );
+  }
+
   if (normalizedData.length) {
     const chartConfigs: ApexCharts.ApexOptions = {
       chart: {
@@ -281,22 +297,6 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
       </section>
     );
   } else {
-    if (loading) {
-      return (
-        <section className="chart-wrapper">
-          <LoadingTableShimmer />
-        </section>
-      );
-    }
-
-    if (error) {
-      return (
-        <section className="chart-wrapper">
-          <p>{error}</p>
-        </section>
-      );
-    }
-
     return (
       <section className="basic-donut chart-wrapper py-8 flex items-center">
         <ul>

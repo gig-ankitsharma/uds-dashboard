@@ -74,12 +74,13 @@ export function App() {
                 },
               };
 
-              getAllLappIdsName.push(
-                axios
-                  .request(rowData)
-                  .then((response) => response) // If success, return the data
-                  .catch((error) => error), // If failed, return an error message
-              );
+              // TODO: enable the actual api call to fetch the lapps example
+              // getAllLappIdsName.push(
+              //   axios
+              //     .request(rowData)
+              //     .then((response) => response) // If success, return the data
+              //     .catch((error) => error), // If failed, return an error message
+              // );
             }
 
             if (colKey === "ErrorReason") {
@@ -116,8 +117,7 @@ export function App() {
 
         try {
           // Wait for all API calls to resolve
-          // const results = await Promise.all(getAllLappIdsName);
-          const results = [] as AxiosResponse<any, any>[];
+          const results = await Promise.all(getAllLappIdsName);
 
           // Map the results back to an object where keys are the ids and values are the data
           const lappNames = results.reduce(

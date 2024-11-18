@@ -123,3 +123,8 @@ export class NetworkError extends Error {
     super(`Network Error with status: ${statusCode}`);
   }
 }
+
+export interface KEY_VALUE_PAIR_TYPE {
+  key: string;
+  value: string;
+}

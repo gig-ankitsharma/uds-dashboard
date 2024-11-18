@@ -5,20 +5,13 @@ import { useRef, useState } from "react";
 
 import { useInit } from "../../hooks/useInit";
 import { ON_CLICK_HTML_ELEMENT_TYPE } from "../../types/events";
-
-interface OUTPUT_ON_SELECT_TYPE {
-  key: string;
-  value: string;
-}
+import { KEY_VALUE_PAIR_TYPE } from "../../types";
 
 interface SELECT_TYPE {
-  dropdownOptions: {
-    key: string;
-    value: string;
-  }[];
-  onSelect?: (data: OUTPUT_ON_SELECT_TYPE) => void;
+  dropdownOptions: KEY_VALUE_PAIR_TYPE[];
+  onSelect: (data: KEY_VALUE_PAIR_TYPE[]) => void;
   options?: {
-    initialFilterOptionKey?: string;
+    selectedOptionKeys?: string[];
     isSearchable?: {
       enable: boolean;
       placeholder: string;
@@ -30,10 +23,19 @@ interface SELECT_TYPE {
   };
 }
 
+interface LOCAL_MAINTAINED_DROPDOWN_OPTIONS_TYPE extends KEY_VALUE_PAIR_TYPE {
+  selected: boolean;
+}
+
+const DEFAULT_SELECT_KEY = {
+  key: "",
+  value: "All",
+};
+
 export function Select({
   dropdownOptions,
   options: {
-    initialFilterOptionKey,
+    selectedOptionKeys,
     isMulti,
     // TODO: implement search box to search in dropdown menu options
     // isSearchable,
@@ -42,6 +44,12 @@ export function Select({
 }: SELECT_TYPE) {
   const selectElemRef = useRef<HTMLElement>(null);
   const [showOptions, setShowOptions] = useState(false);
+  const [localDropdownOptions, setlocalDropdownOptions] = useState<
+    LOCAL_MAINTAINED_DROPDOWN_OPTIONS_TYPE[]
+  >([]);
+  const [selectedOptions, setSelectedOptions] = useState<KEY_VALUE_PAIR_TYPE[]>(
+    [DEFAULT_SELECT_KEY],
+  );
 
   useInit(() => {
     window.addEventListener("click", function (e) {
@@ -54,69 +62,122 @@ export function Select({
         setShowOptions(false);
       }
     });
-  });
 
-  const initialSelectedOption = [
-    {
-      key: "",
-      value: "Select",
-    },
-  ];
+    const hashSelectedKeys = new Set(selectedOptionKeys);
 
-  if (isMulti?.enable) {
-  } else {
-    if (initialFilterOptionKey) {
-      const curSelectedOption = dropdownOptions.find(
-        (o) => o.key === initialFilterOptionKey,
-      );
+    const nomalizedDropdownOptions: LOCAL_MAINTAINED_DROPDOWN_OPTIONS_TYPE[] =
+      [];
 
-      if (curSelectedOption) {
-        initialSelectedOption[0].key = curSelectedOption.key;
-        initialSelectedOption[0].value = curSelectedOption.value;
+    // if dropdown is multiple selection then we can select as many
+    // as all the options else limit selection to only 1
+    let selectCount = isMulti?.enable ? dropdownOptions.length : 1;
+    const initialSelectedKeys: KEY_VALUE_PAIR_TYPE[] = [];
+    for (let i = 0; i < dropdownOptions.length; i++) {
+      const curOption = dropdownOptions[i];
+      let curSelected = false;
+      if (hashSelectedKeys.has(curOption.key) && selectCount > 0) {
+        --selectCount;
+        curSelected = true;
+        initialSelectedKeys.push(curOption);
       }
+      nomalizedDropdownOptions.push({
+        ...curOption,
+        selected: curSelected,
+      });
     }
-  }
 
-  const [selectedOptions, setSelectedOptions] = useState(initialSelectedOption);
+    // keep the selectedOptions as it is in case there are no
+    // preselected values
+    if (initialSelectedKeys.length > 1) setSelectedOptions(initialSelectedKeys);
+
+    setlocalDropdownOptions(nomalizedDropdownOptions);
+  });
 
   const preOnSelect: ON_CLICK_HTML_ELEMENT_TYPE<HTMLUListElement> = (e) => {
     // the event propagation should not reach above the UL element
     e.stopPropagation();
 
     const curOptionElem = e.target as HTMLLIElement;
-    const curSelectedOption = {
-      key: curOptionElem.dataset.key ?? "",
-      value: curOptionElem.innerText ?? "",
-    };
 
-    const selectedOptionsReplica = [...selectedOptions];
+    const clickedIndex = curOptionElem.dataset.index;
 
-    if (isMulti?.enable) {
-      // if there is nothing selected so far
-      if (!selectedOptionsReplica[0].key) {
-        selectedOptionsReplica.pop();
+    if (clickedIndex) {
+      const clickedIndNumeric = parseInt(clickedIndex);
+      const clickedDropdownOption = localDropdownOptions[clickedIndNumeric];
+
+      if (clickedDropdownOption) {
+        const localDropdownOptionsReplica = [...localDropdownOptions];
+        localDropdownOptionsReplica[clickedIndNumeric].selected =
+          !localDropdownOptionsReplica[clickedIndNumeric].selected;
+
+        const selectedOptionsReplica = [...selectedOptions];
+
+        if (localDropdownOptionsReplica[clickedIndNumeric].selected) {
+          const curSelectedOption = {
+            key: curOptionElem.dataset.key ?? "",
+            value: curOptionElem.dataset.value ?? "",
+          };
+
+          if (isMulti?.enable) {
+            // if there is nothing selected so far
+            if (!selectedOptionsReplica[0].key) {
+              // remove the default key and make space for the new one
+              selectedOptionsReplica.pop();
+            }
+
+            selectedOptionsReplica.push(curSelectedOption);
+          } else {
+            // replace the first selected value as this is NOT a multi select
+            // dropdown
+            selectedOptionsReplica[0] = curSelectedOption;
+
+            // close the dropdown upon selecting only one value
+            // if the dropdown is NOT of multi option type
+            setShowOptions(false);
+          }
+        } else {
+          if (isMulti?.enable) {
+            let deleteInd = 0;
+            for (let i = 0; i < selectedOptionsReplica.length; i++) {
+              if (
+                selectedOptionsReplica[i].key ===
+                localDropdownOptionsReplica[clickedIndNumeric].key
+              ) {
+                deleteInd = i;
+                break;
+              }
+            }
+
+            selectedOptionsReplica.splice(deleteInd, 1);
+
+            // if there is nothing selected so far
+            if (selectedOptionsReplica.length === 0) {
+              // remove the default key and make space for the new one
+              selectedOptionsReplica.push(DEFAULT_SELECT_KEY);
+            }
+          } else {
+            // replace the first selected value as this is NOT a multi select
+            // dropdown
+            selectedOptionsReplica[0] = DEFAULT_SELECT_KEY;
+
+            // close the dropdown upon selecting only one value
+            // if the dropdown is NOT of multi option type
+            setShowOptions(false);
+          }
+        }
+
+        setSelectedOptions(selectedOptionsReplica);
+        setlocalDropdownOptions(localDropdownOptionsReplica);
+
+        if (onSelect) onSelect(selectedOptionsReplica);
       }
-
-      selectedOptionsReplica.push(curSelectedOption);
-    } else {
-      // replace the first selected value as this is NOT a multi select
-      // dropdown
-      selectedOptionsReplica[0] = curSelectedOption;
-
-      // close the dropdown upon selecting only one value
-      // if the dropdown is NOT of multi option type
-      setShowOptions(false);
     }
-
-    setSelectedOptions(selectedOptionsReplica);
-
-    if (onSelect) onSelect(curSelectedOption);
   };
 
   return (
     <section
       ref={selectElemRef}
-      className="relative w-full py-2 border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+      className="select-box relative w-full py-2 border border-gray-300 bg-white shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
       onClick={() => setShowOptions(true)}
     >
       <ul className="flex items-center justify-between">
@@ -147,8 +208,25 @@ export function Select({
                   className="border-none bg-none focus:outline-none"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setSelectedOptions(initialSelectedOption);
+                    setSelectedOptions([DEFAULT_SELECT_KEY]);
+
+                    setlocalDropdownOptions((curState) => {
+                      const curStateReplica = [...curState];
+
+                      for (const elem of curStateReplica) {
+                        elem.selected = false;
+                      }
+
+                      return curStateReplica;
+                    });
+
+                    const localDropdownOptionsReplica = [
+                      ...localDropdownOptions,
+                    ];
+
                     setShowOptions(false);
+
+                    if (onSelect) onSelect([DEFAULT_SELECT_KEY]);
                   }}
                 >
                   <Cancel />
@@ -167,14 +245,48 @@ export function Select({
           className="w-full z-50 origin-top-right absolute border border-gray-300 right-0 mt-2 shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
           onClick={preOnSelect}
         >
-          {dropdownOptions.map((o) => (
+          {localDropdownOptions.map((o, index) => (
             <li
-              className={`${initialFilterOptionKey === o.key ? "selected" : ""} text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 truncate`}
+              className={`${o.selected ? "selected" : ""} text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 truncate`}
               key={o.key}
               data-key={o.key}
+              data-value={o.value}
+              data-index={index}
               title={o.value}
             >
-              {o.value}
+              <ul
+                className="flex items-center"
+                data-key={o.key}
+                data-value={o.value}
+                data-index={index}
+              >
+                {isMulti?.enable && (
+                  <li
+                    className="mr-3"
+                    data-key={o.key}
+                    data-value={o.value}
+                    data-index={index}
+                  >
+                    <input
+                      type="checkbox"
+                      name=""
+                      readOnly
+                      checked={o.selected}
+                      data-key={o.key}
+                      data-value={o.value}
+                      data-index={index}
+                    />
+                  </li>
+                )}
+                <li
+                  data-key={o.key}
+                  data-value={o.value}
+                  data-index={index}
+                  className="truncate"
+                >
+                  {o.value}
+                </li>
+              </ul>
             </li>
           ))}
         </ul>

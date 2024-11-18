@@ -118,6 +118,22 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
     setLoading(false);
   });
 
+  if (loading) {
+    return (
+      <section className="chart-wrapper">
+        <LoadingTableShimmer />
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="chart-wrapper">
+        <p>{error}</p>
+      </section>
+    );
+  }
+
   if (normalizedData.length) {
     const valueLabelSet = new Set<string>();
     const xAxisLabelSet = new Set<string>();
@@ -305,22 +321,6 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
       </section>
     );
   } else {
-    if (loading) {
-      return (
-        <section className="chart-wrapper">
-          <LoadingTableShimmer />
-        </section>
-      );
-    }
-
-    if (error) {
-      return (
-        <section className="chart-wrapper">
-          <p>{error}</p>
-        </section>
-      );
-    }
-
     return (
       <section className="basic-donut chart-wrapper py-8 flex items-center">
         <ul>

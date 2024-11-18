@@ -1,6 +1,7 @@
 // @ts-ignore
 import React from "react";
 import { Search } from "@mui/icons-material";
+
 import { ON_CHNAGE_HTML_INPUT_TYPE } from "../../types/events";
 
 interface INPUT_TYPE {
@@ -9,10 +10,10 @@ interface INPUT_TYPE {
 
 export function Input({ callback }: INPUT_TYPE) {
   return (
-    <section className="relative w-full">
+    <section className="input-box relative w-full h-full">
       <input
         type="text"
-        className="w-full pl-2 pr-10 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        className="h-full w-full pl-2 pr-10 py-2 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:border-gray-400"
         placeholder="Search"
         onChange={callback}
       />

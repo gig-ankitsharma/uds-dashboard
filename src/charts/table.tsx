@@ -5,6 +5,7 @@ import "./table.css";
 
 import {
   CHART_OPTIONS_TYPE,
+  KEY_VALUE_PAIR_TYPE,
   NetworkError,
   TABLE_COL_DATA_DYNAMIC_MAPPER,
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
@@ -121,7 +122,9 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [selectedFilterOption] = useState("");
+  const [selectedFilterOption, setSelectedFilterOption] = useState<
+    KEY_VALUE_PAIR_TYPE[]
+  >([]);
   const [filterInputs, setFilterInputs] = useState<FILTER_INPUTS_TYPE[]>([]);
   const [normalizedTableData, setNormalizedTableData] =
     useState<TRANSFORMED_TABLE_DATA_TYPE>(DEFAULT_TABLE_DATA_STATE);
@@ -172,9 +175,8 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
         if (options?.filter?.enable) {
           const filterMenuOptions = new Set<string>();
           for (const curTableRowData of normalizedTableData.tbody) {
-            filterMenuOptions.add(
-              curTableRowData[options.filter.attr].originalVal,
-            );
+            const menuKey = curTableRowData[options.filter.attr];
+            if (menuKey) filterMenuOptions.add(menuKey.originalVal);
           }
 
           const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
@@ -199,32 +201,85 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
     setLoading(false);
   });
 
+  if (loading) {
+    return (
+      <section className="chart-wrapper">
+        <LoadingTableShimmer />
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="chart-wrapper">
+        <p>{error}</p>
+      </section>
+    );
+  }
+
   if (
     normalizedTableData.thead.length > 0 &&
     normalizedTableData.tbody.length > 0
   ) {
     const { tbody, thead } = normalizedTableData;
-    const curTableRows = tbody
-      .filter((curTbody) => {
-        if (!options) return true;
+    let curTableRows = tbody;
 
-        if (!selectedFilterOption) return true;
+    if (options) {
+      const { search, filter } = options;
 
-        const { search, filter } = options;
-        if (search && filter) {
-          return (
-            curTbody[search.attr].originalVal
-              .toLowerCase()
-              .indexOf(searchInput.toLowerCase()) > -1 &&
-            curTbody[filter.attr].originalVal === selectedFilterOption
-          );
-        } else {
-          return true;
+      if (filter && filter.enable) {
+        // some filters are selected and first elem key is actually an option
+        // and not a placeholder key
+        if (selectedFilterOption.length > 0 && selectedFilterOption[0].key) {
+          curTableRows = curTableRows.filter((curTbody) => {
+            if (curTbody[filter.attr]) {
+              for (let j = 0; j < selectedFilterOption.length; j++) {
+                if (
+                  selectedFilterOption[j].key ===
+                  curTbody[filter.attr].originalVal
+                ) {
+                  return true;
+                }
+              }
+            }
+
+            return false;
+          });
         }
-      })
-      .map((tb, i) => (
-        <TableRow key={i} keyId={i.toString()} thead={thead} tb={tb} />
-      ));
+      }
+
+      if (search && search.enable && searchInput.trim()) {
+        const seachedText = searchInput.toLowerCase();
+
+        curTableRows = curTableRows.filter((curTbody) => {
+          let rowTextOriginal = "";
+          let rowTextTransformed = "";
+
+          for (const key in curTbody) {
+            rowTextOriginal += curTbody[key].originalVal;
+
+            if (
+              typeof curTbody[key].transformedVal === "string" ||
+              typeof curTbody[key].transformedVal === "number"
+            ) {
+              rowTextTransformed += curTbody[key].transformedVal;
+            }
+          }
+
+          rowTextOriginal = rowTextOriginal.toLowerCase();
+          rowTextTransformed = rowTextTransformed.toLowerCase();
+
+          return (
+            rowTextOriginal.indexOf(seachedText) > -1 ||
+            rowTextTransformed.indexOf(seachedText) > -1
+          );
+        });
+      }
+    }
+
+    const rows = curTableRows.map((tb, i) => (
+      <TableRow key={i} keyId={i.toString()} thead={thead} tb={tb} />
+    ));
 
     return (
       <section
@@ -252,6 +307,9 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
                         multiSelectedOptionKeys: [],
                       },
                     }}
+                    onSelect={(curSelectedValues) => {
+                      setSelectedFilterOption(curSelectedValues);
+                    }}
                   />
                 )}
               </li>
@@ -271,36 +329,20 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
               </tr>
             </thead>
             <tbody className="text-gray-600 text-sm font-light">
-              {curTableRows.length === 0 && (
+              {rows.length === 0 && (
                 <tr className="border-b border-gray-100 hover:bg-gray-200">
                   <td colSpan={thead.length}>
                     No Data matching any filters...
                   </td>
                 </tr>
               )}
-              {curTableRows.length > 0 && curTableRows}
+              {rows.length > 0 && rows}
             </tbody>
           </table>
         </section>
       </section>
     );
   } else {
-    if (loading) {
-      return (
-        <section className="chart-wrapper">
-          <LoadingTableShimmer />
-        </section>
-      );
-    }
-
-    if (error) {
-      return (
-        <section className="chart-wrapper">
-          <p>{error}</p>
-        </section>
-      );
-    }
-
     return (
       <section className="basic-table chart-wrapper py-8 flex items-center">
         <ul>
