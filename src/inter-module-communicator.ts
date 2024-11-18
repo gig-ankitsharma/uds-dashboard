@@ -25,7 +25,7 @@ export interface TAB_MAPPPING_ROW_DATA_TYPE {
 }
 
 interface GLOBAL_COMMUNICATOR_TYPE {
-  notifyTokenExpired: null | (() => void);
+  getToken: null | (() => Promise<string>);
   mappings: (MAPPING_ROW_DATA_TYPE | TAB_MAPPPING_ROW_DATA_TYPE)[][];
 }
 
@@ -149,6 +149,6 @@ const mappings = [
 */
 
 export const globalCommunicator: GLOBAL_COMMUNICATOR_TYPE = {
-  notifyTokenExpired: null,
+  getToken: null,
   mappings: [],
 };

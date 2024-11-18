@@ -10,7 +10,6 @@ import { inputConfig } from "../../src/data/default-input";
 // import the unified dashboard library and type in your applicaiton
 import {
   ENV,
-  LSQ_DASHBOARD_LIB,
   MASTER_INPUT_BASIC_ROW_TYPE,
   STAT_CARD_INPUT_DATA_TYPE,
 } from "../../src";
@@ -19,6 +18,8 @@ import {
   STAT_CARD_DATA_DYNAMIC_MAPPER,
   TABLE_COL_DATA_DYNAMIC_MAPPER,
 } from "../../src/types";
+
+import LSQ_DASHBOARD_LIB from "../../src";
 
 enum InputDateType {
   START = "start",
@@ -115,7 +116,8 @@ export function App() {
 
         try {
           // Wait for all API calls to resolve
-          const results = await Promise.all(getAllLappIdsName);
+          // const results = await Promise.all(getAllLappIdsName);
+          const results = [] as AxiosResponse<any, any>[];
 
           // Map the results back to an object where keys are the ids and values are the data
           const lappNames = results.reduce(
@@ -172,7 +174,13 @@ export function App() {
         color: "#379FE7",
       };
 
-      const pubLappLiveCount = res[1].data[0]?.value ?? 0;
+      let pubLappLiveCount = 0;
+      for (let i = 0; i < res[1].data.length; i++) {
+        const envAggrData = res[1].data[i];
+        if (envAggrData["Environment"] === "Live") {
+          ++pubLappLiveCount;
+        }
+      }
       normalizedStatData["published_to_live"] = {
         text: pubLappLiveCount.toString(),
         iconName: "listChecked",
@@ -200,15 +208,11 @@ export function App() {
     // @ts-ignore
     inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
     // @ts-ignore
-    inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
+    inputConfig[1].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    // inputConfig.splice(0, 1);
-    inputConfig.splice(3, 1);
-
-    // inputConfig.splice(0, 1);
-    // inputConfig.splice(1, 2);
-
+    inputConfig.splice(2, 2);
+    // inputConfig.splice(3, 1);
     // inputConfig[0].cols.splice(0, 1);
     // ignore all above ^ rowData inputs if required
 
@@ -218,41 +222,32 @@ export function App() {
   const getToken = async () => {
     if (localStorage.getItem("use-dummy-uds-apis") === "true") {
       const dummyToken = "dummy token";
-      setToken(dummyToken);
       return dummyToken;
     }
 
-    try {
-      let rowData = {
-        method: "get",
-        maxBodyLength: Infinity,
-        url: "https://localhost:5002/api/DeveloperApp/GetDashboardAuthToken",
-        headers: {
-          // @ts-ignore
-          Authorization: import.meta.env.VITE_LAPP_API_KEY,
-        },
-      };
+    let rowData = {
+      method: "get",
+      maxBodyLength: Infinity,
+      url: "https://localhost:5002/api/DeveloperApp/GetDashboardAuthToken",
+      headers: {
+        // @ts-ignore
+        Authorization: import.meta.env.VITE_LAPP_API_KEY,
+      },
+    };
 
-      const res = await axios.request(rowData);
-      setToken(res.data.Data.Token);
-
-      return res.data.Data.Token;
-    } catch (error) {
-      console.log(error);
-    }
+    const res = await axios.request(rowData);
+    return res.data.Data.Token;
   };
 
   useInit(() => {
     mapRowErrDetailsPerLapp();
-    getToken();
   });
 
   const [rowData, setRowData] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
-  const [token, setToken] = useState("");
   const [filters, setFilters] = useState({
     dateRange: {
       key: "@timestamp",
-      startDate: "2023-10-16T00:00:00.000Z",
+      startDate: "2023-12-16T00:00:00.000Z",
       endDate: "2024-11-17T00:00:00.000Z",
     },
   });
@@ -297,8 +292,7 @@ export function App() {
     <section className="dummy-app">
       <header className="app-header p-6">LSQ Unified Dasboard - Demo</header>
       <main className="app-content">
-        {!token && <section className="loading">fetching token...</section>}
-        {rowData.length && token && (
+        {rowData.length && (
           <>
             <section className="filters px-6">
               <span>Range</span>
@@ -319,15 +313,11 @@ export function App() {
               {
                 <LSQ_DASHBOARD_LIB
                   rowData={rowData}
-                  token={token}
                   env={ENV.dev}
                   filters={filters}
                   // region={"ap-southeast-1"}
                   // host={"some-third-party-url"}
-                  notifyTokenExpired={async () => {
-                    // call the api to fetch the token again
-                    return await getToken();
-                  }}
+                  getToken={getToken}
                 ></LSQ_DASHBOARD_LIB>
               }
             </section>

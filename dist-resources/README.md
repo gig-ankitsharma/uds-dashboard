@@ -81,8 +81,6 @@ const config = [
   env={"production"}
   region={"ap-southeast-1"}
   url={"some-third-party-url"}
-  notifyTokenExpired={() => {
-    // call the api to fetch the token again
-  }}
+  getToken={(getToken}
 ></LSQ_DASHBOARD_LIB>
 ```

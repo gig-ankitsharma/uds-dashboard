@@ -1,13 +1,13 @@
 import React, { render, screen } from "@testing-library/react";
 
-import { ENV, LSQ_DASHBOARD_LIB, MASTER_INPUT_BASIC_ROW_TYPE } from ".";
+import LSQ_DASHBOARD_LIB, { ENV, MASTER_INPUT_BASIC_ROW_TYPE } from ".";
 
 test("renders lsq unified dashboard library entry component", () => {
   render(
     <LSQ_DASHBOARD_LIB
       rowData={[] as MASTER_INPUT_BASIC_ROW_TYPE[]}
       env={ENV.dev}
-      notifyTokenExpired={() => {
+      getToken={() => {
         return new Promise((res) => res(""));
       }}
       filters={{
@@ -18,7 +18,6 @@ test("renders lsq unified dashboard library entry component", () => {
         },
       }}
       // region=""
-      token=""
       host=""
     />,
   );

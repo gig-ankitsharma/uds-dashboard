@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import "./row.css";
@@ -28,6 +28,7 @@ import {
   CHART_TYPE,
   LABEL_MAPPING_TYPE,
   MASTER_INPUT_BASIC_ROW_TYPE,
+  NetworkError,
   STAT_COL_MAPPING_DETAILS_TYPE,
 } from "../types";
 import {
@@ -71,6 +72,12 @@ function isStatCol(col: any): col is STAT_COL {
   return false;
 }
 
+export function isTabCol(col: any): col is TAB_COL {
+  if ("tabs" in col) return true;
+
+  return false;
+}
+
 function Row({ id }: { id: number }) {
   const cols = useSelector((state: ROOT_STORE_TYPE) => state.rows[id].cols);
 
@@ -96,7 +103,6 @@ function Row({ id }: { id: number }) {
 
 interface ROWS_INPUT_DATA_TYPE {
   input: MASTER_INPUT_BASIC_ROW_TYPE[];
-  token: string;
   env: ENV;
   host?: string;
   filters: ROWS_FILTERS_TYPE;
@@ -105,15 +111,16 @@ interface ROWS_INPUT_DATA_TYPE {
 
 export function Rows({
   input,
-  token,
   env,
   host,
   filters,
   options,
 }: ROWS_INPUT_DATA_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
+  const [tokenError, setTokenError] = useState("");
+  const [tokenLoading, setTokenLoading] = useState(true);
 
-  useInit(() => {
+  useInit(async () => {
     const rowConfigs: ROW_TYPE[] = [];
     for (let i = 0; i < input.length; ++i) {
       const curConf = input[i];
@@ -265,8 +272,24 @@ export function Rows({
       }
     }
 
-    dispatch(initConfig({ env, host, token, filters, options }));
-    dispatch(init(rowConfigs));
+    try {
+      if (globalCommunicator.getToken) {
+        const token = await globalCommunicator.getToken();
+
+        dispatch(initConfig({ env, host, token, filters, options }));
+        dispatch(init(rowConfigs));
+      }
+    } catch (e) {
+      if (e instanceof NetworkError) {
+        setTokenError(`Network error with status: ${e.statusCode}`);
+      } else if (e instanceof Error) {
+        setTokenError(`General error: ${e.message}`);
+      } else {
+        setTokenError("Unknown error occurred");
+      }
+    }
+
+    setTokenLoading(false);
   });
 
   useEffect(() => {
@@ -276,13 +299,29 @@ export function Rows({
   // load the rows from the store
   const rows = useSelector((state: ROOT_STORE_TYPE) => state.rows);
 
-  return (
-    <>
-      {rows.map((r) => {
-        return <Row key={r.id} id={r.id} />;
-      })}
-    </>
-  );
+  if (tokenLoading) {
+    return <LoadingTableShimmer />;
+  }
+
+  if (tokenError) {
+    return <section className="token-error">{tokenError}</section>;
+  }
+
+  if (rows.length) {
+    return (
+      <>
+        {rows.map((r) => {
+          return <Row key={r.id} id={r.id} />;
+        })}
+      </>
+    );
+  } else {
+    return (
+      <section>
+        No rows configured, please configure the rowData prop for the library
+      </section>
+    );
+  }
 }
 
 export function LoadingTableShimmer({ size = 7 }: { size?: number }) {

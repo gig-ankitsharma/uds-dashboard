@@ -28,6 +28,7 @@ import {
 import { useInit, useStateMemo } from "../hooks";
 import { useSelector } from "react-redux";
 import { LoadingTableShimmer } from "../row/row";
+import { DynamicIconComponent } from "../icons";
 
 interface BAR_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
@@ -321,8 +322,13 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
     }
 
     return (
-      <section className="chart-wrapper">
-        <p>Invalid Bar chart configuration</p>
+      <section className="basic-donut chart-wrapper py-8 flex items-center">
+        <ul>
+          <li>
+            <DynamicIconComponent iconName={config.options.noDataIcon} />
+          </li>
+          <li>No Data</li>
+        </ul>
       </section>
     );
   }

@@ -2,6 +2,8 @@
 import React, { CSSProperties, useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
+import "./column.css";
+
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
@@ -13,6 +15,7 @@ import {
   fetchCol,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
   BAR_CHART_RESPONSE_DATA_TYPE,
+  switchTab,
 } from "../../reducer";
 import { LoadingTableShimmer } from "../row";
 import {
@@ -66,25 +69,25 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   const curColData = useSelector((state: ROOT_STORE_TYPE) => {
     const curRow = state.rows[parentId];
 
-    if (curRow) {
-      const curCol = curRow.cols[childId];
+    const curCol = curRow.cols[childId];
 
-      if ("tabs" in curCol) {
-        if (typeof tabId === "number") {
-          return curCol.tabs[tabId];
-        }
-      } else {
-        return curCol;
+    if ("tabs" in curCol) {
+      if (typeof tabId === "number") {
+        return curCol.tabs[tabId];
       }
+    } else {
+      return curCol;
     }
-
-    return null;
   });
 
   if (curColData) {
     const { type, data, api, options, loading, error } = curColData;
 
     useEffect(() => {
+      // TODO: check why the useEffect is not triggered when loading
+      // changes when switching rapidly between tabs
+      // console.log(tabId, loading.show, "triggered api call");
+
       if (loading.show) {
         dispatch(
           fetchCol({
@@ -205,6 +208,8 @@ interface TABS_COLUMN_TYPE {
 }
 
 export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
+  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
+
   const { tabs, title, iconName, span } = input;
   let activeIndex = 0;
   for (let j = 1; j < tabs.length; ++j) {
@@ -226,7 +231,7 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
       style={style}
       className="col flex-grow col-with-tabs bg-white shadow-lg p-5"
     >
-      <ul className="flex font-bold items-center gap-2">
+      <ul className="col-title-section flex font-bold items-center gap-2">
         <li>
           <section className="col-symbol flex justify-center items-center size-9">
             <ColIcon fontSize="small" />
@@ -234,10 +239,10 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
         </li>
         <li>{title}</li>
       </ul>
-      <section className="tab">
+      <section className="col-data-section">
         <section className="tabs-buttons pt-4">
-          {tabs.map((t, index) => {
-            if (activeIndex === index) {
+          {tabs.map((t, tabIndex) => {
+            if (t.isActive) {
               return (
                 <button
                   key={t.value}
@@ -251,6 +256,17 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
                 <button
                   key={t.value}
                   className="tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
+                  onClick={() =>
+                    dispatch(
+                      switchTab({
+                        colIdIndexes: {
+                          parentId: id,
+                          childId: keyIndex,
+                          tabId: tabIndex,
+                        },
+                      }),
+                    )
+                  }
                 >
                   {t.value}
                 </button>
@@ -259,15 +275,13 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
           })}
         </section>
         <section className="tabs-outlet py-4">
-          <section className="tab">
-            {tabs[activeIndex] && (
-              <RenderCharts
-                parentId={id}
-                childId={keyIndex}
-                tabId={activeIndex}
-              />
-            )}
-          </section>
+          {tabs[activeIndex] && (
+            <RenderCharts
+              parentId={id}
+              childId={keyIndex}
+              tabId={activeIndex}
+            />
+          )}
         </section>
       </section>
     </section>

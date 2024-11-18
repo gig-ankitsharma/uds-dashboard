@@ -15,34 +15,31 @@ import { MASTER_INPUT_BASIC_ROW_TYPE } from "./types";
 import { globalCommunicator } from "./inter-module-communicator";
 import { Rows } from "./row/row";
 
-export function LSQ_DASHBOARD_LIB({
+export default function LSQ_DASHBOARD_LIB({
   rowData,
-  token,
   env,
   host,
   filters,
   options = { noDataIcon: "VapingRooms" },
-  notifyTokenExpired,
+  getToken,
   // TODO: use the below arguments
   // region,
 }: {
   rowData: MASTER_INPUT_BASIC_ROW_TYPE[];
-  token: string;
   env: ENV;
   host?: string; // optional otherwise use lookup for url
   filters: ROWS_FILTERS_TYPE;
   options?: LIB_GLOBAL_OPTIONS_TYPE;
   // region: string;
-  notifyTokenExpired: () => Promise<string>;
+  getToken: () => Promise<string>;
 }) {
-  globalCommunicator.notifyTokenExpired = notifyTokenExpired;
+  globalCommunicator.getToken = getToken;
 
   return (
     <Provider store={store}>
       <section id={LSQ_DASHBOARD_ROOT_ELEM_ID} className="lib w-full px-6">
         <Rows
           input={rowData}
-          token={token}
           env={env}
           host={host}
           filters={filters}

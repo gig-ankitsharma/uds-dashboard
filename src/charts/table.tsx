@@ -16,9 +16,12 @@ import { useInit } from "../hooks/useInit";
 import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
+  ROOT_STORE_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
 import { LoadingTableShimmer } from "../row/row";
+import { DynamicIconComponent } from "../icons";
+import { useSelector } from "react-redux";
 
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
@@ -69,7 +72,18 @@ const tabularDataTransformer = (
   res: TABULAR_CHART_RESPONSE_DATA_TYPE,
 ): TRANSFORMED_TABLE_DATA_TYPE => {
   if (res.data.length > 0) {
-    const thead = Object.keys(res.data[0]).map((k) => ({
+    const allUniqueColKeys = new Set<string>();
+    for (let i = 0; i < res.data.length; i++) {
+      const keys = Object.keys(res.data[i]);
+
+      // since not all the res.data array element will have the same set of keys
+      // but we need to get all the keys accross the received data
+      for (let j = 0; j < keys.length; j++) {
+        allUniqueColKeys.add(keys[j]);
+      }
+    }
+
+    const thead = Array.from(allUniqueColKeys).map((k) => ({
       key: k,
       mappedKey: "",
     }));
@@ -111,6 +125,8 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
   const [filterInputs, setFilterInputs] = useState<FILTER_INPUTS_TYPE[]>([]);
   const [normalizedTableData, setNormalizedTableData] =
     useState<TRANSFORMED_TABLE_DATA_TYPE>(DEFAULT_TABLE_DATA_STATE);
+
+  const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
 
   useInit(async () => {
     try {
@@ -286,8 +302,13 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
     }
 
     return (
-      <section className="chart-wrapper">
-        <p>Invalid Bar chart configuration</p>
+      <section className="basic-table chart-wrapper py-8 flex items-center">
+        <ul>
+          <li>
+            <DynamicIconComponent iconName={config.options.noDataIcon} />
+          </li>
+          <li>No Data</li>
+        </ul>
       </section>
     );
   }
@@ -295,34 +316,37 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
 
 interface TABLE_COL_DATA_TYPE {
   keyId: string;
-  RowValue: string | (() => JSX.Element);
-  th: TRANSFORMED_TABLE_THEAD_DATA_TYPE;
-  tb: TRANSFORMED_TABLE_TBODY_DATA_TYPE;
+  ColValue?: string | (() => JSX.Element);
+  originalVal: string;
 }
 
-function TableCol({ keyId, RowValue, th, tb }: TABLE_COL_DATA_TYPE) {
+function TableCol({ keyId, ColValue, originalVal }: TABLE_COL_DATA_TYPE) {
+  // if a custom value for column is
+  if (ColValue) {
+    if (typeof ColValue === "string") {
+      return (
+        <td
+          className="py-3 px-6 text-left column-name-wrapper"
+          key={keyId}
+          title={originalVal}
+        >
+          <span>{ColValue}</span>
+        </td>
+      );
+    } else {
+      return <ColValue key={keyId} />;
+    }
+  }
+
+  // for non transformed columns
   return (
-    <>
-      {!RowValue && (
-        <td
-          className="py-3 px-6 text-left column-name-wrapper"
-          key={keyId}
-          title={tb[th.key].originalVal}
-        >
-          <span>{tb[th.key].originalVal}</span>
-        </td>
-      )}
-      {typeof RowValue === "string" && RowValue && (
-        <td
-          className="py-3 px-6 text-left column-name-wrapper"
-          key={keyId}
-          title={tb[th.key].originalVal}
-        >
-          <span>{RowValue}</span>
-        </td>
-      )}
-      {typeof RowValue != "string" && <RowValue key={keyId} />}
-    </>
+    <td
+      className="py-3 px-6 text-left column-name-wrapper"
+      key={keyId}
+      title={originalVal}
+    >
+      <span>{originalVal}</span>
+    </td>
   );
 }
 
@@ -336,16 +360,24 @@ function TableRow({ keyId, thead, tb }: TABLE_ROW_DATA_TYPE) {
   return (
     <tr className="border-b border-gray-100 hover:bg-gray-50" key={keyId}>
       {thead.map((th, j) => {
-        // TODO: fix the unique key issue
-        return (
-          <TableCol
-            key={`${tb[th.key].originalVal}-${keyId}-${j}`}
-            RowValue={tb[th.key].transformedVal}
-            keyId={`${tb[th.key].originalVal}-${keyId}-${j}`}
-            th={th}
-            tb={tb}
-          />
-        );
+        if (tb[th.key]) {
+          return (
+            <TableCol
+              key={`${tb[th.key].originalVal}-${keyId}-${j}`}
+              ColValue={tb[th.key].transformedVal}
+              keyId={`${tb[th.key].originalVal}-${keyId}-${j}`}
+              originalVal={`${tb[th.key].originalVal}`}
+            />
+          );
+        } else {
+          return (
+            <TableCol
+              key={`${keyId}-${j}`}
+              keyId={`${keyId}-${j}`}
+              originalVal={`<Data not available>`}
+            />
+          );
+        }
       })}
     </tr>
   );

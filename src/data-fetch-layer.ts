@@ -345,9 +345,9 @@ axios.interceptors.response.use(
 
       try {
         // Reattempt the get auth token request again
-        if (globalCommunicator.notifyTokenExpired) {
+        if (globalCommunicator.getToken) {
           originalRequest.headers.Authorization =
-            await globalCommunicator.notifyTokenExpired();
+            await globalCommunicator.getToken();
           return await axios(originalRequest);
         }
       } catch (retryError) {

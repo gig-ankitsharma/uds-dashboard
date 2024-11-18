@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
-import { ROW_TYPE } from "../row/row";
+import { isTabCol, ROW_TYPE } from "../row/row";
 import { API_PAYLOAD_DATA_TYPE, apiHandler } from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
 
@@ -11,14 +11,14 @@ export interface COL_INDEX_TYPE {
   tabId?: number;
 }
 
-interface API_REQUEST_TYPE {
+interface FETCH_COL_REQUEST_TYPE {
   colIdIndexes: COL_INDEX_TYPE;
   payload: API_PAYLOAD_DATA_TYPE;
 }
 
 export const fetchCol = createAsyncThunk(
   "rows/fetchCol",
-  async (req: API_REQUEST_TYPE, { getState }) => {
+  async (req: FETCH_COL_REQUEST_TYPE, { getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
     const { host, token, filters } = globalState.config;
     return await apiHandler.GET({
@@ -30,6 +30,41 @@ export const fetchCol = createAsyncThunk(
   },
 );
 
+interface FETCH_TAB_COL_REQUEST_TYPE {
+  colIdIndexes: COL_INDEX_TYPE;
+}
+
+export const switchTab = createAsyncThunk(
+  "rows/switchTab",
+  async (req: FETCH_TAB_COL_REQUEST_TYPE, { getState, dispatch }) => {
+    const globalState = getState() as ROOT_STORE_TYPE;
+    const { host, token, filters } = globalState.config;
+
+    const { parentId, childId, tabId } = req.colIdIndexes;
+
+    const cols = globalState.rows[parentId].cols;
+    const col = cols[childId];
+
+    if (typeof tabId === "number" && isTabCol(col)) {
+      dispatch(
+        setTabActive({
+          curColIndexes: req.colIdIndexes,
+        }),
+      );
+      const payload = col.tabs[tabId].api.payload;
+
+      return await apiHandler.GET({
+        ...payload,
+        range: filters.dateRange,
+        host,
+        token,
+      });
+    } else {
+      return [{ data: [] }];
+    }
+  },
+);
+
 export interface BAR_RES_DATA_ATTRIBUTE_TYPE {
   label: string;
   value: string | number | BAR_RES_DATA_ATTRIBUTE_TYPE[];
@@ -37,6 +72,18 @@ export interface BAR_RES_DATA_ATTRIBUTE_TYPE {
 
 export interface BAR_CHART_RESPONSE_DATA_TYPE {
   data: BAR_RES_DATA_ATTRIBUTE_TYPE[];
+  errors: {
+    [key: string]: string[];
+  };
+  success: boolean;
+  status: "SUCCESS" | "ERROR";
+}
+
+export interface TABULAR_CHART_RESPONSE_DATA_TYPE {
+  data: {
+    value: string | number;
+    [key: string]: string | number;
+  }[];
   errors: {
     [key: string]: string[];
   };
@@ -61,18 +108,6 @@ const isBarChartResType = (
 
   return false;
 };
-
-export interface TABULAR_CHART_RESPONSE_DATA_TYPE {
-  data: {
-    value: string | number;
-    [key: string]: string | number;
-  }[];
-  errors: {
-    [key: string]: string[];
-  };
-  success: boolean;
-  status: "SUCCESS" | "ERROR";
-}
 
 const isTabularChartResType = (
   data: any,
@@ -114,6 +149,105 @@ export const isTabularChartResArrayType = (
 
   return true;
 };
+
+const initialState: ROW_TYPE[] = [];
+
+export const rowsSlice = createSlice({
+  name: "rows",
+  initialState,
+  reducers: {
+    init: (state, action: PayloadAction<ROW_TYPE[]>) => {
+      const rows = action.payload;
+      for (let i = 0; i < rows.length; i++) {
+        state.push(rows[i]);
+      }
+    },
+    setLoading: (state, action: PayloadAction<COL_INDEX_TYPE>) => {
+      const { parentId, childId, tabId } = action.payload;
+
+      const row = state[parentId];
+      const col = row.cols[childId];
+
+      if ("tabs" in col) {
+        if (typeof tabId === "number")
+          col.tabs[tabId].loading = {
+            ...col.tabs[tabId].loading,
+            show: true,
+          };
+      } else {
+        col.loading = {
+          ...col.loading,
+          show: true,
+        };
+      }
+    },
+    setTabActive: (
+      state,
+      action: PayloadAction<{
+        curColIndexes: COL_INDEX_TYPE;
+      }>,
+    ) => {
+      const { curColIndexes } = action.payload;
+      const { parentId, childId, tabId } = curColIndexes;
+
+      const col = state[parentId].cols[childId];
+
+      if (isTabCol(col)) {
+        for (const tab of col.tabs) {
+          tab.isActive = false;
+          tab.data = null;
+        }
+
+        if (typeof tabId === "number") {
+          const curTab = col.tabs[tabId];
+          curTab.isActive = true;
+        }
+      }
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      // fetchCol - START
+      .addCase(fetchCol.pending, (state, action) => {
+        const colIdIndexes = action.meta.arg.colIdIndexes;
+        setNestedLoader(state, { ...colIdIndexes }, true);
+      })
+      .addCase(fetchCol.fulfilled, (state, action) => {
+        const colIdIndexes = action.meta.arg.colIdIndexes;
+        setNestedLoader(state, { ...colIdIndexes }, false);
+        setNestedData(state, { ...colIdIndexes }, action.payload);
+      })
+      .addCase(fetchCol.rejected, (state, action) => {
+        const err = action.error.message;
+        const colIdIndexes = action.meta.arg.colIdIndexes;
+        setNestedLoader(state, { ...colIdIndexes }, false);
+        setNestedError(state, { ...colIdIndexes }, err);
+      })
+      // fetchCol - END
+      // switchTab - START
+      .addCase(switchTab.pending, (state, action) => {
+        const colIdIndexes = action.meta.arg.colIdIndexes;
+        setNestedLoader(state, { ...colIdIndexes }, true);
+      })
+      .addCase(switchTab.fulfilled, (state, action) => {
+        const colIdIndexes = action.meta.arg.colIdIndexes;
+        setNestedLoader(state, { ...colIdIndexes }, false);
+        setNestedData(state, { ...colIdIndexes }, action.payload);
+      })
+      .addCase(switchTab.rejected, (state, action) => {
+        const err = action.error.message;
+        const colIdIndexes = action.meta.arg.colIdIndexes;
+        setNestedLoader(state, { ...colIdIndexes }, false);
+        setNestedError(state, { ...colIdIndexes }, err);
+      });
+    // switchTab - END
+  },
+});
+
+// Action creators are generated for each case reducer function
+export const { init, setLoading, setTabActive } = rowsSlice.actions;
+
+export const rowReducer = rowsSlice.reducer;
 
 const setNestedData = (
   state: ROW_TYPE[],
@@ -183,60 +317,3 @@ const setNestedError = (
     }
   }
 };
-
-const initialState: ROW_TYPE[] = [];
-
-export const rowsSlice = createSlice({
-  name: "rows",
-  initialState,
-  reducers: {
-    init: (state, action: PayloadAction<ROW_TYPE[]>) => {
-      const rows = action.payload;
-      for (let i = 0; i < rows.length; i++) {
-        state.push(rows[i]);
-      }
-    },
-    setLoading: (state, action: PayloadAction<COL_INDEX_TYPE>) => {
-      const { parentId, childId, tabId } = action.payload;
-
-      const row = state[parentId];
-      const col = row.cols[childId];
-
-      if ("tabs" in col) {
-        if (typeof tabId === "number")
-          col.tabs[tabId].loading = {
-            ...col.tabs[tabId].loading,
-            show: true,
-          };
-      } else {
-        col.loading = {
-          ...col.loading,
-          show: true,
-        };
-      }
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchCol.pending, (state, action) => {
-        const colIdIndexes = action.meta.arg.colIdIndexes;
-        setNestedLoader(state, { ...colIdIndexes }, true);
-      })
-      .addCase(fetchCol.fulfilled, (state, action) => {
-        const colIdIndexes = action.meta.arg.colIdIndexes;
-        setNestedLoader(state, { ...colIdIndexes }, false);
-        setNestedData(state, { ...colIdIndexes }, action.payload);
-      })
-      .addCase(fetchCol.rejected, (state, action) => {
-        const err = action.error.message;
-        const colIdIndexes = action.meta.arg.colIdIndexes;
-        setNestedLoader(state, { ...colIdIndexes }, false);
-        setNestedError(state, { ...colIdIndexes }, err);
-      });
-  },
-});
-
-// Action creators are generated for each case reducer function
-export const { init, setLoading } = rowsSlice.actions;
-
-export const rowReducer = rowsSlice.reducer;
