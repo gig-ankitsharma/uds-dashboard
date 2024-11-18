@@ -178,14 +178,12 @@ const StatCard: FC<STAT_CARD_DATA_TYPE> = ({
   const StatIcon = icons[iconName] ?? icons.default;
 
   return (
-    <section style={style} className="stat-card bg-white shadow-md my-4">
+    <section
+      style={style}
+      className="stat-card flex-grow bg-white shadow-md my-4"
+    >
       <ul className="flex items-center">
-        <li>
-          <section
-            className="stat-color"
-            style={{ background: color }}
-          ></section>
-        </li>
+        <section className="stat-color" style={{ background: color }}></section>
         <li className="w-full p-5">
           <ul className="flex justify-between">
             <li>

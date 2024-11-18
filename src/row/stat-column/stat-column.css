@@ -1,23 +1,16 @@
-.col.stat-cards {
-  min-width: 300px;
-
-  /* 
-   * TODO: Fix the auto height to enable scrolling for the statistics card
-   * based on the other column's height
-   */
-  overflow-y: auto;
-  .stat-card {
-    height: 100px;
-    &:first-child,
-    &:last-child {
-      margin: 0;
-    }
-    > ul {
-      height: 100%;
-      li {
+.col {
+  &.stat-cards {
+    min-width: 300px;
+    .stat-card {
+      &:first-child,
+      &:last-child {
+        margin: 0;
+      }
+      > ul {
+        height: 100%;
         .stat-color {
           width: 5px;
-          height: 100px;
+          height: 100%;
         }
       }
     }

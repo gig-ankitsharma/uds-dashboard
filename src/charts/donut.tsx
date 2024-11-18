@@ -262,7 +262,7 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
               )}
             </section>
           </li>
-          <li className="chart-details-section flex-grow">
+          <li className="chart-details-section ml-10 flex-grow">
             <ul>
               <li className="grid gap-4">
                 {normalizedData.map((s) => (

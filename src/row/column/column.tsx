@@ -335,7 +335,7 @@ export function CardColumn({ id, keyIndex, input }: RENDER_STATS_CARDS_TYPE) {
   };
 
   return (
-    <section style={style} className="col flex-grow stat-cards">
+    <section style={style} className="col flex flex-col flex-grow stat-cards">
       <RenderCharts parentId={id} childId={keyIndex} />
     </section>
   );
