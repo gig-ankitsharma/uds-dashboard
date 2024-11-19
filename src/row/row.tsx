@@ -304,7 +304,9 @@ export function Rows({
   }
 
   if (tokenError) {
-    return <section className="token-error">{tokenError}</section>;
+    return (
+      <section className="token-error p-10 text-center">{tokenError}</section>
+    );
   }
 
   if (rows.length) {
