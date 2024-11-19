@@ -188,14 +188,14 @@ const StatCard: FC<STAT_CARD_DATA_TYPE> = ({
           <ul className="flex justify-between">
             <li>
               <p
-                className="text-3xl font-bold text-nowrap truncate w-60"
+                className="text-3xl font-bold text-nowrap truncate w-40"
                 title={text}
               >
                 {text}
               </p>
               {subText && (
                 <p
-                  className="text-gray-400 text-nowrap truncate w-60"
+                  className="text-gray-400 text-nowrap truncate w-40"
                   title={subText}
                 >
                   {subText}
