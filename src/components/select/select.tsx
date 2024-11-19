@@ -245,50 +245,57 @@ export function Select({
           className="w-full z-50 origin-top-right absolute border border-gray-300 right-0 mt-2 shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none"
           onClick={preOnSelect}
         >
-          {localDropdownOptions.map((o, index) => (
-            <li
-              className={`${o.selected ? "selected" : ""} text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 truncate`}
-              key={o.key}
-              data-key={o.key}
-              data-value={o.value}
-              data-index={index}
-              title={o.value}
-            >
-              <ul
-                className="flex items-center"
+          {localDropdownOptions.length > 0 &&
+            localDropdownOptions.map((o, index) => (
+              <li
+                className={`${o.selected ? "selected" : ""} text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 truncate`}
+                key={o.key}
                 data-key={o.key}
                 data-value={o.value}
                 data-index={index}
+                title={o.value}
               >
-                {isMulti?.enable && (
-                  <li
-                    className="mr-3"
-                    data-key={o.key}
-                    data-value={o.value}
-                    data-index={index}
-                  >
-                    <input
-                      type="checkbox"
-                      name=""
-                      readOnly
-                      checked={o.selected}
-                      data-key={o.key}
-                      data-value={o.value}
-                      data-index={index}
-                    />
-                  </li>
-                )}
-                <li
+                <ul
+                  className="flex items-center"
                   data-key={o.key}
                   data-value={o.value}
                   data-index={index}
-                  className="truncate"
                 >
-                  {o.value}
-                </li>
-              </ul>
+                  {isMulti?.enable && (
+                    <li
+                      className="mr-3"
+                      data-key={o.key}
+                      data-value={o.value}
+                      data-index={index}
+                    >
+                      <input
+                        type="checkbox"
+                        name=""
+                        readOnly
+                        checked={o.selected}
+                        data-key={o.key}
+                        data-value={o.value}
+                        data-index={index}
+                      />
+                    </li>
+                  )}
+                  <li
+                    data-key={o.key}
+                    data-value={o.value}
+                    data-index={index}
+                    className="truncate"
+                  >
+                    {o.value}
+                  </li>
+                </ul>
+              </li>
+            ))}
+
+          {localDropdownOptions.length === 0 && (
+            <li className="text-gray-700 block px-4 py-2 text-sm hover:bg-gray-100 truncate">
+              No fitlers available
             </li>
-          ))}
+          )}
         </ul>
       )}
     </section>

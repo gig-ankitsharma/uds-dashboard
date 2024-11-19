@@ -220,7 +220,7 @@ export const inputConfig = [
         mockFilters: [
           {
             name: "r3",
-            id: 1,
+            id: 2,
           },
         ],
         filters: [
