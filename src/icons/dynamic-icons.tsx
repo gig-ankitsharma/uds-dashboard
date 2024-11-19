@@ -4,17 +4,19 @@ import * as Icons from "@mui/icons-material";
 interface DYNMAIC_ICON_COMPONENT_TYPE {
   iconName: string; // Name of the MUI icon to load
   className?: string; // Optional className for styling
+  iconSize?: number;
 }
 
 export const DynamicIconComponent: FC<DYNMAIC_ICON_COMPONENT_TYPE> = ({
   iconName,
   className,
+  iconSize = 20,
 }) => {
   // @ts-ignore
   const IconComponent = Icons[iconName] ?? Icons.Analytics;
   return (
     <Suspense fallback={<span>Loading...</span>}>
-      <IconComponent className={className} />
+      <IconComponent sx={{ fontSize: iconSize + "px" }} className={className} />
     </Suspense>
   );
 };

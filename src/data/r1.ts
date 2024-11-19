@@ -374,8 +374,11 @@ export const r1 = [
   {
     aggr: [
       {
-        FunctionName: {
+        RequestStatus: {
           value: [],
+          ErrorReason: {
+            value: [],
+          },
         },
       },
       {

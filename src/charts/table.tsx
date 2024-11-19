@@ -330,9 +330,19 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
             </thead>
             <tbody className="text-gray-600 text-sm font-light">
               {rows.length === 0 && (
-                <tr className="border-b border-gray-100 hover:bg-gray-200">
+                <tr className="border-none">
                   <td colSpan={thead.length}>
-                    No Data matching any filters...
+                    <ul className="text-center">
+                      <li className="flex justify-center">
+                        <DynamicIconComponent
+                          iconName={config.options.noDataIcon}
+                          iconSize={200}
+                        />
+                      </li>
+                      <li>
+                        <b className="ml-3"> No Data matching any filters...</b>
+                      </li>
+                    </ul>
                   </td>
                 </tr>
               )}
@@ -344,12 +354,17 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
     );
   } else {
     return (
-      <section className="basic-table chart-wrapper py-8 flex items-center">
+      <section className="basic-table chart-wrapper py-8 flex items-center justify-center">
         <ul>
-          <li>
-            <DynamicIconComponent iconName={config.options.noDataIcon} />
+          <li className="flex justify-center">
+            <DynamicIconComponent
+              iconName={config.options.noDataIcon}
+              iconSize={200}
+            />
           </li>
-          <li>No Data</li>
+          <li className="text-center">
+            <b className="font-medium">No Data</b>
+          </li>
         </ul>
       </section>
     );

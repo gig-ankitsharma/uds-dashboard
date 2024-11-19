@@ -24,6 +24,16 @@ export const r3 = [
   {
     aggr: [
       {
+        data: [],
+        errors: {},
+        success: true,
+        status: "SUCCESS",
+      },
+    ],
+  },
+  {
+    aggr: [
+      {
         data: [
           { FunctionName: "da_36892_35dce427", value: 50591 },
           { FunctionName: "da_35361_055f42d9", value: 10976 },

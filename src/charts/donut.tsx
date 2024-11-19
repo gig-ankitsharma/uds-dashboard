@@ -307,12 +307,17 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
     );
   } else {
     return (
-      <section className="basic-donut chart-wrapper py-8 flex items-center">
+      <section className="basic-table chart-wrapper py-8 flex items-center justify-center">
         <ul>
-          <li>
-            <DynamicIconComponent iconName={config.options.noDataIcon} />
+          <li className="flex justify-center">
+            <DynamicIconComponent
+              iconName={config.options.noDataIcon}
+              iconSize={200}
+            />
           </li>
-          <li>No Data</li>
+          <li className="text-center">
+            <b className="font-medium">No Data</b>
+          </li>
         </ul>
       </section>
     );

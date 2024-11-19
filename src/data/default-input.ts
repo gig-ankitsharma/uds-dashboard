@@ -108,7 +108,7 @@ export const inputConfig = [
         mockFilters: [
           {
             name: "r1",
-            id: 2,
+            id: 1,
             key: "Client",
             value: "System",
             operator: "EQUAL",
