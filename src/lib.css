@@ -15,7 +15,8 @@
   #lsq-unified-dashboard-root {
     position: relative;
     section.within-popup-tooltip-portal-wrapper {
-      position: absolute;
+      position: fixed;
+      transform: translate(-50%, -50%);
       section.custom-tooltip {
         --light-light-greyish-color: #8b8b8b;
         width: 200px;

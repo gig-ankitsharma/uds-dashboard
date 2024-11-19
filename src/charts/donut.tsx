@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { CSSProperties, useEffect, useState } from "react";
+import React, { CSSProperties, useEffect, useRef, useState } from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
@@ -44,14 +44,10 @@ interface DONUT_CHART_TYPE {
 interface TOOLTIP_CONFIG_STATE_TYPE {
   show: boolean;
   seriesIndex: null | number;
-  x: number;
-  y: number;
 }
 const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
   show: false,
   seriesIndex: null,
-  x: 0,
-  y: 0,
 };
 
 export function DonutChart({ input }: DONUT_CHART_TYPE) {
@@ -63,6 +59,7 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
     [],
   );
 
+  const tooltipIsOpenRef = useRef<number>(0);
   const [tooltipConfig, setTooltipConfig] = useStateMemo(
     defaultTooltipState,
     (prevState, curState) => {
@@ -71,6 +68,14 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
   );
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
+
+  const withinPopupTooltipWrapper = document.createElement("section");
+  withinPopupTooltipWrapper.classList.add(
+    "within-popup-tooltip-portal-wrapper",
+  );
+  const tooltipTail = document.createElement("section");
+  tooltipTail.classList.add("tooltip-tail");
+  withinPopupTooltipWrapper.append(tooltipTail);
 
   useInit(() => {
     try {
@@ -165,6 +170,7 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
            */
           mouseLeave: function () {
             setTooltipConfig({ ...defaultTooltipState });
+            clearTimeout(tooltipIsOpenRef.current);
           },
           /**
            *
@@ -173,26 +179,28 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
            * @param config
            */
           // eslint-disable-next-line
-          dataPointMouseEnter: function ({}, {}, config) {
-            // Get the index of the hovered section
+          dataPointMouseEnter: function (event, context, config) {
             const hoveredIndex: number = config.dataPointIndex;
 
-            // Select the SVG path element for the hovered section
-            const hoveredPath = document.querySelector(
-              `.apexcharts-series[data\\:realIndex="${hoveredIndex}"] path`,
-            );
+            setTooltipConfig((curState) => ({
+              ...curState,
+              show: true,
+              seriesIndex: hoveredIndex,
+            }));
+          },
+          mouseMove: function (event, chartContext, config) {
+            // IMPORTANT: using the mouse move and mouse coordinates to
+            // directly set the coordinates on the tooltip
+            // coz using a state causes flicker as there are so many events
+            // gettting fired
+            // and only 1 instance of withinPopupTooltipWrapper is used
+            // i.e. only once and 1 dom element is attached in the root element
 
-            if (hoveredPath) {
-              const boundingRect = hoveredPath.getBoundingClientRect();
+            const x = event.clientX;
+            const y = event.clientY;
 
-              setTooltipConfig((curState) => ({
-                ...curState,
-                show: true,
-                seriesIndex: hoveredIndex,
-                x: boundingRect.x,
-                y: boundingRect.y,
-              }));
-            }
+            withinPopupTooltipWrapper.style.top = `${y - 40}px`;
+            withinPopupTooltipWrapper.style.left = `${x + 30}px`;
           },
         },
       },
@@ -292,6 +300,7 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
           <Portal
             normalizedData={normalizedData}
             tooltipConfig={tooltipConfig}
+            container={withinPopupTooltipWrapper}
           />
         )}
       </section>
@@ -313,40 +322,30 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
 const Portal = ({
   normalizedData,
   tooltipConfig,
+  container,
 }: {
   normalizedData: CHART_DATA_VALUE_TYPE[];
   tooltipConfig: TOOLTIP_CONFIG_STATE_TYPE;
+  container: HTMLElement;
 }) => {
   const rootContainer = document.querySelector(
     `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
   );
-  const withinPopupTooltipWrapper = document.createElement("section");
-  withinPopupTooltipWrapper.classList.add(
-    "within-popup-tooltip-portal-wrapper",
-  );
-  const tooltipTail = document.createElement("section");
-  tooltipTail.classList.add("tooltip-tail");
-  withinPopupTooltipWrapper.append(tooltipTail);
 
   useEffect(() => {
-    rootContainer?.appendChild(withinPopupTooltipWrapper);
+    rootContainer?.appendChild(container);
 
     return () => {
-      rootContainer?.removeChild(withinPopupTooltipWrapper);
+      rootContainer?.removeChild(container);
     };
   });
 
   const ToolTip = ({
     data,
     index,
-    coordinates: { x, y },
   }: {
     data: CHART_DATA_VALUE_TYPE[];
     index: number | null;
-    coordinates: {
-      x: number;
-      y: number;
-    };
   }) => {
     function MapNestedValueFieldComponent({
       val,
@@ -354,7 +353,11 @@ const Portal = ({
       val: number | string | CHART_DATA_VALUE_TYPE[];
     }) {
       if (typeof val === "number" || typeof val === "string") {
-        return <li>{val}</li>;
+        return (
+          <li>
+            <b>{val}</b>
+          </li>
+        );
       } else {
         return (
           <ul>
@@ -367,14 +370,16 @@ const Portal = ({
     }
 
     if (typeof index === "number") {
-      withinPopupTooltipWrapper.style.top = `${y}px`;
-      withinPopupTooltipWrapper.style.left = `${x}px`;
-
       return (
         <section className="custom-tooltip donut bg-white">
           <ul className="flex">
             <li>
-              <b>{data[index].label} :&nbsp;</b>
+              <b
+                className="whitespace-nowrap"
+                style={{ color: data[index].color }}
+              >
+                {data[index].label} :&nbsp;
+              </b>
             </li>
             {<MapNestedValueFieldComponent val={data[index].value} />}
           </ul>
@@ -384,11 +389,7 @@ const Portal = ({
   };
 
   return createPortal(
-    <ToolTip
-      data={normalizedData}
-      index={tooltipConfig.seriesIndex}
-      coordinates={{ x: tooltipConfig.x, y: tooltipConfig.y }}
-    />,
-    withinPopupTooltipWrapper,
+    <ToolTip data={normalizedData} index={tooltipConfig.seriesIndex} />,
+    container,
   );
 };
