@@ -6,6 +6,7 @@ import { apiHandler } from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
 import { TABS_TYPE } from "../row/column/column";
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE } from "../types";
+import { globalCommunicator } from "../inter-module-communicator";
 
 export interface COL_INDEX_TYPE {
   parentId: number;
@@ -49,12 +50,20 @@ export const switchTab = createAsyncThunk(
 
     const { api } = globalState.grid.config[configKey];
 
-    return await apiHandler.GET({
+    globalCommunicator.notifyAppLoaderStatus &&
+      globalCommunicator.notifyAppLoaderStatus(true);
+
+    const res = await apiHandler.GET({
       ...api.payload,
       range: filters.dateRange,
       host,
       token,
     });
+
+    if (globalCommunicator.notifyAppLoaderStatus)
+      globalCommunicator.notifyAppLoaderStatus(false);
+
+    return res;
   },
 );
 
@@ -276,6 +285,7 @@ export const gridSlice = createSlice({
           ...state.config[key].loading,
           show: true,
         };
+        state.config[key].data = null;
       })
       .addCase(fetchCol.fulfilled, (state, action) => {
         const key = action.meta.arg.configKey;
@@ -284,6 +294,8 @@ export const gridSlice = createSlice({
           show: false,
         };
 
+        // TODO: check why there is incopatibility
+        // @ts-ignore
         state.config[key].data = action.payload;
       })
       .addCase(fetchCol.rejected, (state, action) => {
@@ -324,6 +336,8 @@ export const gridSlice = createSlice({
           show: false,
         };
 
+        // TODO: check why there is incopatibility
+        // @ts-ignore
         state.config[configKey].data = action.payload;
 
         state.tabs[activeTabKey].config.isActive = true;

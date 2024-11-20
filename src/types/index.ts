@@ -4,11 +4,7 @@ import {
   API_PAYLOAD_DATA_TYPE,
   CONFIG_API_AGGREGATION_TYPE,
 } from "../data-fetch-layer";
-import {
-  BAR_CHART_RESPONSE_DATA_TYPE,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
-} from "../reducer";
-import { STAT_CARD_INPUT_DATA_TYPE } from "../row/stat-column/stat-column";
+import { STAT_CARD_DATA_DYNAMIC_MAPPER } from "../row/stat-column/stat-column";
 
 export enum CHART_TYPE {
   STAT_CARD = "stat-card",
@@ -60,28 +56,9 @@ export interface TRANSFORMED_TABLE_TBODY_DATA_TYPE {
   };
 }
 
-// generic mapper function
-export type DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE = (
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[],
-) => Promise<any> | any;
-
-// stat card mapper function
-export type STAT_CARD_DATA_DYNAMIC_MAPPER = (
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[],
-) => Promise<STAT_CARD_INPUT_DATA_TYPE> | STAT_CARD_INPUT_DATA_TYPE;
-
-// table col mapper function
-export type TABLE_COL_DATA_DYNAMIC_MAPPER = (
-  data: TRANSFORMED_TABLE_DATA_TYPE[],
-) => Promise<TRANSFORMED_TABLE_DATA_TYPE> | TRANSFORMED_TABLE_DATA_TYPE;
-
 interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
-  mappings:
-    | MAPPING_DETAILS_TYPE[]
-    | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE
-    | STAT_CARD_DATA_DYNAMIC_MAPPER
-    | TABLE_COL_DATA_DYNAMIC_MAPPER;
+  mappings: MAPPING_DETAILS_TYPE[] | Function;
   aggr: CONFIG_API_AGGREGATION_TYPE[];
   filters: API_FILTER_TYPE;
   mockFilters: API_FILTER_TYPE; // in case the localStorage.getItem("use-dummy-uds-apis") is "true"

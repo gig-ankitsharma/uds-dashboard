@@ -7,7 +7,6 @@ import {
   CHART_OPTIONS_TYPE,
   KEY_VALUE_PAIR_TYPE,
   NetworkError,
-  TABLE_COL_DATA_DYNAMIC_MAPPER,
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
   TRANSFORMED_TABLE_THEAD_DATA_TYPE,
 } from "../types";
@@ -23,6 +22,11 @@ import {
 import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
 import { useSelector } from "react-redux";
+
+// table col mapper function
+export type TABLE_COL_DATA_DYNAMIC_MAPPER = (
+  data: TRANSFORMED_TABLE_DATA_TYPE[],
+) => Promise<TRANSFORMED_TABLE_DATA_TYPE> | TRANSFORMED_TABLE_DATA_TYPE;
 
 interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
@@ -64,10 +68,6 @@ export const isTableColData = (
   return true;
 };
 
-const DEFAULT_TABLE_DATA_STATE = {
-  tbody: [],
-  thead: [],
-};
 const tabularDataTransformer = (
   res: TABULAR_CHART_RESPONSE_DATA_TYPE,
 ): TRANSFORMED_TABLE_DATA_TYPE => {
@@ -107,7 +107,10 @@ const tabularDataTransformer = (
       thead,
     };
   } else {
-    return DEFAULT_TABLE_DATA_STATE;
+    return {
+      tbody: [],
+      thead: [],
+    };
   }
 };
 
@@ -126,14 +129,19 @@ export function TableChart({ style, input }: TABLE_CHART_TYPE) {
   >([]);
   const [filterInputs, setFilterInputs] = useState<FILTER_INPUTS_TYPE[]>([]);
   const [normalizedTableData, setNormalizedTableData] =
-    useState<TRANSFORMED_TABLE_DATA_TYPE>(DEFAULT_TABLE_DATA_STATE);
+    useState<TRANSFORMED_TABLE_DATA_TYPE>({
+      tbody: [],
+      thead: [],
+    });
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
 
   useInit(async () => {
     try {
-      const normalizedTableData: TRANSFORMED_TABLE_DATA_TYPE =
-        DEFAULT_TABLE_DATA_STATE;
+      const normalizedTableData: TRANSFORMED_TABLE_DATA_TYPE = {
+        tbody: [],
+        thead: [],
+      };
 
       const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
       for (let i = 0; i < tableData.length; i++) {

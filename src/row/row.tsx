@@ -187,7 +187,6 @@ export function Rows({
           }
           // or the column is of flat level object
           else {
-            let curColMapping: MAPPING_ROW_DATA_TYPE = null;
             // chart column
             if ("title" in col) {
               const colData: CHART_COL = {
@@ -309,6 +308,14 @@ export function Rows({
     }
 
     try {
+      if (!globalCommunicator.notifyAppLoaderStatus) {
+        throw {
+          message: "Please provide function in notifyAppLoaderStatus prop",
+        };
+      }
+
+      globalCommunicator.notifyAppLoaderStatus(true);
+
       if (globalCommunicator.getToken) {
         const token = await globalCommunicator.getToken();
 
@@ -326,6 +333,9 @@ export function Rows({
       } else {
         setTokenError("Unknown error occurred");
       }
+
+      if (globalCommunicator.notifyAppLoaderStatus)
+        globalCommunicator.notifyAppLoaderStatus(false);
     }
 
     setTokenLoading(false);
@@ -333,7 +343,11 @@ export function Rows({
 
   useEffect(() => {
     if (canInitDataFetch.current) {
-      dispatch(refetchAllRows());
+      dispatch(
+        refetchAllRows({
+          filters,
+        }),
+      );
     }
   }, [filters]);
 

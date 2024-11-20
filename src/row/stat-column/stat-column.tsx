@@ -3,11 +3,7 @@ import React, { FC, useState } from "react";
 
 import "./stat-column.css";
 
-import {
-  CHART_OPTIONS_TYPE,
-  NetworkError,
-  STAT_CARD_DATA_DYNAMIC_MAPPER,
-} from "../../types";
+import { CHART_OPTIONS_TYPE, NetworkError } from "../../types";
 import { addAlphaToHex } from "../../common";
 import { icons } from "../../icons";
 import {
@@ -30,6 +26,11 @@ interface STAT_CARD_DATA_TYPE {
 export interface STAT_CARD_INPUT_DATA_TYPE {
   [key: string]: STAT_CARD_DATA_TYPE;
 }
+
+// stat card mapper function
+export type STAT_CARD_DATA_DYNAMIC_MAPPER = (
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[],
+) => Promise<STAT_CARD_INPUT_DATA_TYPE> | STAT_CARD_INPUT_DATA_TYPE;
 
 interface STAT_CARD_INPUT_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];

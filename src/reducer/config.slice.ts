@@ -1,9 +1,20 @@
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSlice,
+  Dispatch,
+  PayloadAction,
+  ThunkDispatch,
+} from "@reduxjs/toolkit";
 
 import urlsMap from "../data/url-lookup.json";
 import { API_RANGE_TYPE } from "../data-fetch-layer";
-import { ROOT_STORE_TYPE } from "./store";
-import { fetchCol } from "./rows.slice";
+import { ROOT_STORE_DISPATCH_TYPE, ROOT_STORE_TYPE } from "./store";
+import {
+  BAR_CHART_RESPONSE_DATA_TYPE,
+  fetchCol,
+  TABULAR_CHART_RESPONSE_DATA_TYPE,
+} from "./rows.slice";
+import { globalCommunicator } from "../inter-module-communicator";
 
 export enum ENV {
   dev = "dev",
@@ -54,19 +65,32 @@ const initialState: INITIAL_STATE_TYPE = {
 
 export const refetchAllRows = createAsyncThunk(
   "config/refetchAllRows",
-  async (req, { dispatch, getState }) => {
+  async (req: { filters: ROWS_FILTERS_TYPE }, { dispatch, getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
     const configKeys = globalState.grid.configKeys;
 
+    dispatch(setFilters(req.filters));
+
+    const waitFetchCol = [];
     for (const key of configKeys) {
-      dispatch(
-        fetchCol({
-          configKey: key,
-        }),
+      waitFetchCol.push(
+        dispatch(
+          fetchCol({
+            configKey: key,
+          }),
+        ),
       );
     }
 
-    return {};
+    if (globalCommunicator.notifyAppLoaderStatus) {
+      try {
+        globalCommunicator.notifyAppLoaderStatus(true);
+        await Promise.all(waitFetchCol);
+        globalCommunicator.notifyAppLoaderStatus(false);
+      } catch (error) {
+        globalCommunicator.notifyAppLoaderStatus(false);
+      }
+    }
   },
 );
 
@@ -89,19 +113,6 @@ export const configSlice = createSlice({
     setFilters: (state, action: PayloadAction<ROWS_FILTERS_TYPE>) => {
       state.filters = action.payload;
     },
-  },
-  extraReducers: (builder) => {
-    builder
-      // fetchCol - START
-      .addCase(refetchAllRows.pending, (state, action) => {
-        console.log(1);
-      })
-      .addCase(refetchAllRows.fulfilled, (state, action) => {
-        console.log(2);
-      })
-      .addCase(refetchAllRows.rejected, (state, action) => {
-        console.log(3);
-      });
   },
 });
 

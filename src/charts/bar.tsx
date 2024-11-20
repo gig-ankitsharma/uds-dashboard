@@ -11,11 +11,7 @@ import {
   ROOT_STORE_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
-import {
-  CHART_OPTIONS_TYPE,
-  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
-  NetworkError,
-} from "../types";
+import { CHART_OPTIONS_TYPE, NetworkError } from "../types";
 import {
   GENERAL_MAPPING_DATA_TYPE,
   MAPPING_ROW_DATA_TYPE,
@@ -30,9 +26,16 @@ import { useSelector } from "react-redux";
 import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
 
+interface TRANSFORMED_BAR_COL_DATA_TYPE {}
+
+// generic mapper function
+export type BAR_COL_DATA_DYNAMIC_MAPPER = (
+  data: CHART_DATA_VALUE_TYPE[],
+) => Promise<TRANSFORMED_BAR_COL_DATA_TYPE> | TRANSFORMED_BAR_COL_DATA_TYPE;
+
 interface BAR_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
-  mappings?: MAPPING_ROW_DATA_TYPE | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
+  mappings?: MAPPING_ROW_DATA_TYPE | BAR_COL_DATA_DYNAMIC_MAPPER;
 }
 
 interface BAR_CHART_PROP_TYPE {
@@ -71,16 +74,17 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
 
-  useInit(() => {
+  useInit(async () => {
     try {
-      if (typeof mappings === "function") {
-        // TODO: provide dynamic mappings
-      } else {
-        // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-        // for processing multiple aggregations use dynamic mapping function
-        const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-        const mutableData = convertToMutableData(rawData);
+      // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+      // for processing multiple aggregations use dynamic mapping function
+      const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
+      const mutableData = convertToMutableData(rawData);
 
+      if (typeof mappings === "function") {
+        const transData = await mappings(mutableData);
+        setNormalizedData(transData);
+      } else {
         if (mappings) {
           const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
             mutableData,

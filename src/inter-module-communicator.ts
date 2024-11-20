@@ -1,9 +1,3 @@
-import {
-  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
-  STAT_CARD_DATA_DYNAMIC_MAPPER,
-  TABLE_COL_DATA_DYNAMIC_MAPPER,
-} from "./types";
-
 export interface GENERAL_MAPPING_DATA_TYPE {
   [key: string]: {
     key: string;
@@ -13,15 +7,11 @@ export interface GENERAL_MAPPING_DATA_TYPE {
   };
 }
 
-export type MAPPING_ROW_DATA_TYPE =
-  | null
-  | GENERAL_MAPPING_DATA_TYPE
-  | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE
-  | STAT_CARD_DATA_DYNAMIC_MAPPER
-  | TABLE_COL_DATA_DYNAMIC_MAPPER;
+export type MAPPING_ROW_DATA_TYPE = null | GENERAL_MAPPING_DATA_TYPE | Function;
 
 interface GLOBAL_COMMUNICATOR_TYPE {
   getToken: null | (() => Promise<string>);
+  notifyAppLoaderStatus: null | ((loadingStatus: boolean) => void);
   mappings: {
     [key: string]: MAPPING_ROW_DATA_TYPE;
   };
@@ -60,9 +50,7 @@ function isGeneralMappingDataType(obj: any): obj is GENERAL_MAPPING_DATA_TYPE {
   return true;
 }
 
-function isDynamicMappingFunctionType(
-  data: any,
-): data is DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE {
+function isDynamicMappingFunctionType(data: any): data is Function {
   // Check if data is a function
   if (typeof data === "function") {
     return true;
@@ -88,4 +76,5 @@ export const isNonTabMapDataType = (
 export const globalCommunicator: GLOBAL_COMMUNICATOR_TYPE = {
   getToken: null,
   mappings: {},
+  notifyAppLoaderStatus: null,
 };

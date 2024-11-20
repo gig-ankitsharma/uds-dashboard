@@ -8,11 +8,7 @@ import "./donut.css";
 
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 import { useStateMemo } from "../hooks/useStateMemo";
-import {
-  CHART_OPTIONS_TYPE,
-  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
-  NetworkError,
-} from "../types";
+import { CHART_OPTIONS_TYPE, NetworkError } from "../types";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
   ROOT_STORE_TYPE,
@@ -31,9 +27,16 @@ import {
 import { DynamicIconComponent } from "../icons";
 import { LoadingTableShimmer } from "../row/row";
 
+interface TRANSFORMED_DONUT_COL_DATA_TYPE {}
+
+// generic mapper function
+export type DONUT_COL_DATA_DYNAMIC_MAPPER = (
+  data: CHART_DATA_VALUE_TYPE[],
+) => Promise<TRANSFORMED_DONUT_COL_DATA_TYPE> | TRANSFORMED_DONUT_COL_DATA_TYPE;
+
 interface DONUT_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
   data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
-  mappings?: MAPPING_ROW_DATA_TYPE | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
+  mappings?: MAPPING_ROW_DATA_TYPE | DONUT_COL_DATA_DYNAMIC_MAPPER;
 }
 
 interface DONUT_CHART_TYPE {
@@ -77,16 +80,17 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
   tooltipTail.classList.add("tooltip-tail");
   withinPopupTooltipWrapper.append(tooltipTail);
 
-  useInit(() => {
+  useInit(async () => {
+    // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+    // for processing multiple aggregations use dynamic mapping function
+    const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
+    const mutableData = convertToMutableData(rawData);
+
     try {
       if (typeof mappings === "function") {
-        // TODO: provide dynamic mappings
+        const transData = await mappings(mutableData);
+        setNormalizedData(transData);
       } else {
-        // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-        // for processing multiple aggregations use dynamic mapping function
-        const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-        const mutableData = convertToMutableData(rawData);
-
         if (mappings) {
           const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
             mutableData,

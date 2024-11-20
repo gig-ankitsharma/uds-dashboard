@@ -9,15 +9,14 @@ import { inputConfig } from "../../src/data/default-input";
 
 // import the unified dashboard library and type in your applicaiton
 import {
+  BAR_COL_DATA_DYNAMIC_MAPPER,
   ENV,
   MASTER_INPUT_BASIC_ROW_TYPE,
+  STAT_CARD_DATA_DYNAMIC_MAPPER,
   STAT_CARD_INPUT_DATA_TYPE,
 } from "../../src";
 import { useInit } from "../../src/hooks/useInit";
-import {
-  STAT_CARD_DATA_DYNAMIC_MAPPER,
-  TABLE_COL_DATA_DYNAMIC_MAPPER,
-} from "../../src/types";
+import { TABLE_COL_DATA_DYNAMIC_MAPPER } from "../../src/";
 
 import LSQ_DASHBOARD_LIB from "../../src";
 
@@ -205,17 +204,28 @@ export function App() {
       return normalizedStatData;
     };
 
+    const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
+      res,
+    ) => {
+      console.log(res);
+
+      return res;
+    };
+
     // @ts-ignore
     inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
+    // @ts-ignore
+    inputConfig[1].cols[0].tabs[0].mappings = topLappsExecutionMapper;
     // @ts-ignore
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    inputConfig.splice(1, 1);
-    inputConfig.splice(2, 1);
+    // inputConfig.splice(1, 1);
+    // inputConfig.splice(1, 1);
+    // inputConfig.splice(1, 2);
 
     // inputConfig.splice(2, 1);
-    // inputConfig.splice(3, 1);
+    inputConfig.splice(3, 1);
     // inputConfig[0].cols.splice(0, 1);
     // ignore all above ^ rowData inputs if required
 
@@ -254,6 +264,7 @@ export function App() {
       endDate: "2024-11-17T00:00:00.000Z",
     },
   });
+  const [dashboardLoading, setDashboardLoading] = useState(false);
 
   const onDateChange = (
     e: React.FormEvent<HTMLInputElement>,
@@ -304,12 +315,14 @@ export function App() {
                 type="date"
                 onChange={(e) => onDateChange(e, InputDateType.START)}
                 value={filters.dateRange.startDate.split("T")[0]}
+                disabled={dashboardLoading}
               ></input>
               &nbsp; &nbsp;
               <input
                 type="date"
                 onChange={(e) => onDateChange(e, InputDateType.END)}
                 value={filters.dateRange.endDate.split("T")[0]}
+                disabled={dashboardLoading}
               ></input>
             </section>
             <section className="outlet">
@@ -318,9 +331,12 @@ export function App() {
                   rowData={rowData}
                   env={ENV.dev}
                   filters={filters}
+                  getToken={getToken}
+                  notifyAppLoaderStatus={(loadingStatus) => {
+                    setDashboardLoading(loadingStatus);
+                  }}
                   // region={"ap-southeast-1"}
                   // host={"some-third-party-url"}
-                  getToken={getToken}
                 ></LSQ_DASHBOARD_LIB>
               }
             </section>

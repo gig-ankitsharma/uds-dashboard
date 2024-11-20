@@ -22,6 +22,7 @@ export default function LSQ_DASHBOARD_LIB({
   filters,
   options = { noDataIcon: "VapingRooms" },
   getToken,
+  notifyAppLoaderStatus,
   // TODO: use the below arguments
   // region,
 }: {
@@ -32,8 +33,10 @@ export default function LSQ_DASHBOARD_LIB({
   options?: LIB_GLOBAL_OPTIONS_TYPE;
   // region: string;
   getToken: () => Promise<string>;
+  notifyAppLoaderStatus: (loadingStatus: boolean) => void;
 }) {
   globalCommunicator.getToken = getToken;
+  globalCommunicator.notifyAppLoaderStatus = notifyAppLoaderStatus;
 
   return (
     <Provider store={store}>
