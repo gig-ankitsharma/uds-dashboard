@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import "./row.css";
@@ -21,6 +21,7 @@ import {
   ENV,
   initConfig,
   LIB_GLOBAL_OPTIONS_TYPE,
+  refetchAllRows,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
   ROWS_FILTERS_TYPE,
@@ -92,6 +93,7 @@ export function Rows({
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const [tokenError, setTokenError] = useState("");
   const [tokenLoading, setTokenLoading] = useState(true);
+  const canInitDataFetch = useRef(false);
 
   useInit(async () => {
     let colCount = 0,
@@ -311,6 +313,10 @@ export function Rows({
         const token = await globalCommunicator.getToken();
 
         dispatch(initConfig({ env, host, token, filters, options }));
+
+        // after the token is fetched the Unified dashboard is properly
+        // rendered in the application, so we can accept API calls requests safely
+        canInitDataFetch.current = true;
       }
     } catch (e) {
       if (e instanceof NetworkError) {
@@ -326,7 +332,9 @@ export function Rows({
   });
 
   useEffect(() => {
-    // dispatch(refetchAllRows({ filters }));
+    if (canInitDataFetch.current) {
+      dispatch(refetchAllRows());
+    }
   }, [filters]);
 
   // load the rows from the store

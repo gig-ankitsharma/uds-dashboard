@@ -3,6 +3,7 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import urlsMap from "../data/url-lookup.json";
 import { API_RANGE_TYPE } from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
+import { fetchCol } from "./rows.slice";
 
 export enum ENV {
   dev = "dev",
@@ -55,10 +56,14 @@ export const refetchAllRows = createAsyncThunk(
   "config/refetchAllRows",
   async ({}, { dispatch, getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const configs = globalState.grid.config;
+    const configKeys = globalState.grid.configKeys;
 
-    // TODO: fix the refetch all data
-    for (const key in configs) {
+    for (const key of configKeys) {
+      dispatch(
+        fetchCol({
+          configKey: key,
+        }),
+      );
     }
 
     return {};
