@@ -30,7 +30,6 @@ interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
 }
 
 interface TABLE_CHART_TYPE {
-  id: number;
   input: TABLE_INPUT_TYPE;
   style: CSSProperties;
 }
@@ -112,7 +111,7 @@ const tabularDataTransformer = (
   }
 };
 
-export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
+export function TableChart({ style, input }: TABLE_CHART_TYPE) {
   const { options, data, mappings } = input;
 
   // assign correct type to data
@@ -283,7 +282,6 @@ export function TableChart({ id, style, input }: TABLE_CHART_TYPE) {
 
     return (
       <section
-        key={id}
         style={style}
         className="basic-table chart-wrapper flex flex-col"
       >

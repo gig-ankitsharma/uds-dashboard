@@ -20,13 +20,11 @@ export type MAPPING_ROW_DATA_TYPE =
   | STAT_CARD_DATA_DYNAMIC_MAPPER
   | TABLE_COL_DATA_DYNAMIC_MAPPER;
 
-export interface TAB_MAPPPING_ROW_DATA_TYPE {
-  tabs: MAPPING_ROW_DATA_TYPE[];
-}
-
 interface GLOBAL_COMMUNICATOR_TYPE {
   getToken: null | (() => Promise<string>);
-  mappings: (MAPPING_ROW_DATA_TYPE | TAB_MAPPPING_ROW_DATA_TYPE)[][];
+  mappings: {
+    [key: string]: MAPPING_ROW_DATA_TYPE;
+  };
 }
 
 // Type guard function
@@ -87,68 +85,7 @@ export const isNonTabMapDataType = (
   return false;
 };
 
-/** example of mappings coming as an input config
-const mappings = [
-  // row 1
-  [
-    // col 1
-    (data: any[]) => {
-      // dynamic mapper function
-
-      return {};
-    },
-    // col 2
-    {
-      total_lapps: {
-        key: "total_lapps",
-        value: "Total Lapps",
-        icon: "list",
-      },
-      published_to_live: {
-        key: "published_to_live",
-        value: "Published to live",
-        icon: "listChecked",
-      },
-    },
-    // // col 3 - tab type
-    {
-      tabs: [
-        {
-          item7: { key: "item7Key", value: "Item 7 Value" },
-        },
-        null, // null in tabs array
-        {
-          item8: { key: "item8Key", color: "yellow" },
-        },
-      ],
-    },
-  ],
-  // row 2
-  [
-    // col 1
-    {
-      Success: {
-        key: "Success",
-        color: "#189F3F",
-      },
-      Error: {
-        key: "Error",
-        color: "#DE323B",
-      },
-      Queued: {
-        key: "Queued",
-        color: "#DC7A6E",
-      },
-      InProgress: {
-        key: "InProgress",
-        value: "In Progress",
-      },
-    },
-  ],
-];
-*/
-
 export const globalCommunicator: GLOBAL_COMMUNICATOR_TYPE = {
   getToken: null,
-  mappings: [],
+  mappings: {},
 };

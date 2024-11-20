@@ -3,7 +3,7 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import urlsMap from "../data/url-lookup.json";
 import { API_RANGE_TYPE } from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
-import { setLoading } from "./rows.slice";
+import { fetchCol } from "./rows.slice";
 
 export enum ENV {
   dev = "dev",
@@ -54,30 +54,19 @@ const initialState: INITIAL_STATE_TYPE = {
 
 export const refetchAllRows = createAsyncThunk(
   "config/refetchAllRows",
-  async (req: { filters: ROWS_FILTERS_TYPE }, { dispatch, getState }) => {
+  async (req, { dispatch, getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const allRowsData = globalState.rows;
+    const configKeys = globalState.grid.configKeys;
 
-    dispatch(setFilters(req.filters));
-
-    for (let i = 0; i < allRowsData.length; i++) {
-      const row = allRowsData[i];
-
-      for (let j = 0; j < row.cols.length; j++) {
-        const column = row.cols[j];
-
-        if ("tabs" in column) {
-          for (let k = 0; k < column.tabs.length; k++) {
-            const curTab = column.tabs[k];
-            if (curTab.isActive) {
-              dispatch(setLoading({ parentId: i, childId: j, tabId: k }));
-            }
-          }
-        } else {
-          dispatch(setLoading({ parentId: i, childId: j }));
-        }
-      }
+    for (const key of configKeys) {
+      dispatch(
+        fetchCol({
+          configKey: key,
+        }),
+      );
     }
+
+    return {};
   },
 );
 
@@ -100,6 +89,19 @@ export const configSlice = createSlice({
     setFilters: (state, action: PayloadAction<ROWS_FILTERS_TYPE>) => {
       state.filters = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      // fetchCol - START
+      .addCase(refetchAllRows.pending, (state, action) => {
+        console.log(1);
+      })
+      .addCase(refetchAllRows.fulfilled, (state, action) => {
+        console.log(2);
+      })
+      .addCase(refetchAllRows.rejected, (state, action) => {
+        console.log(3);
+      });
   },
 });
 

@@ -1,22 +1,24 @@
 // @ts-ignore
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import "./row.css";
 
 import {
-  CardColumn,
   CHART_COL,
   Column,
   STAT_COL,
   TAB_COL,
-  TabColumn,
   TABS_TYPE,
 } from "./column/column";
 import { useInit } from "../hooks";
 import {
+  addCol,
+  addData,
+  addRow,
+  addTab,
+  CONFIG_DATA_TYPE,
   ENV,
-  init,
   initConfig,
   LIB_GLOBAL_OPTIONS_TYPE,
   refetchAllRows,
@@ -25,7 +27,6 @@ import {
   ROWS_FILTERS_TYPE,
 } from "../reducer";
 import {
-  CHART_TYPE,
   LABEL_MAPPING_TYPE,
   MASTER_INPUT_BASIC_ROW_TYPE,
   NetworkError,
@@ -34,17 +35,11 @@ import {
 import {
   globalCommunicator,
   MAPPING_ROW_DATA_TYPE,
-  TAB_MAPPPING_ROW_DATA_TYPE,
 } from "../inter-module-communicator";
 import { arrayToObject } from "../common";
 import { colors } from "../theme";
 
-type COLS_DATA_TYPE = STAT_COL | CHART_COL | TAB_COL;
-
-export interface ROW_TYPE {
-  id: number;
-  cols: COLS_DATA_TYPE[];
-}
+export type COLS_DATA_TYPE = STAT_COL | CHART_COL | TAB_COL;
 
 // a temperary logic to use mock APIs
 const filterKey =
@@ -66,37 +61,16 @@ function initializeColorsForMapping<
   return mappings;
 }
 
-function isStatCol(col: any): col is STAT_COL {
-  if (col.type === CHART_TYPE.STAT_CARD) return true;
-
-  return false;
-}
-
-export function isTabCol(col: any): col is TAB_COL {
-  if ("tabs" in col) return true;
-
-  return false;
-}
-
-function Row({ id }: { id: number }) {
-  const cols = useSelector((state: ROOT_STORE_TYPE) => state.rows[id].cols);
+function Row({ id }: { id: string }) {
+  const curRowColKeys = useSelector(
+    (state: ROOT_STORE_TYPE) => state.grid.rows[id].colsRef,
+  );
 
   return (
     <section key={id} className="row flex flex-wrap gap-6">
-      {cols.map((input, i) => {
-        // col is of tab type
-        if ("tabs" in input) {
-          return <TabColumn key={i} id={id} keyIndex={i} input={input} />;
-        }
-        // otherwise its a single level chart data
-        else {
-          if (isStatCol(input)) {
-            return <CardColumn key={i} id={id} keyIndex={i} input={input} />;
-          } else {
-            return <Column key={i} id={id} keyIndex={i} input={input} />;
-          }
-        }
-      })}
+      {curRowColKeys.map((colKey) => (
+        <Column key={colKey} colKey={colKey} />
+      ))}
     </section>
   );
 }
@@ -119,22 +93,20 @@ export function Rows({
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const [tokenError, setTokenError] = useState("");
   const [tokenLoading, setTokenLoading] = useState(true);
+  const canInitDataFetch = useRef(false);
 
   useInit(async () => {
-    const rowConfigs: ROW_TYPE[] = [];
+    let colCount = 0,
+      tabsCount = 0,
+      configCount = 0;
     for (let i = 0; i < input.length; ++i) {
       const curConf = input[i];
       if ("cols" in curConf) {
-        const r: ROW_TYPE = {
-          id: i,
-          cols: [],
-        };
-
-        const colsMapping: (
-          | MAPPING_ROW_DATA_TYPE
-          | TAB_MAPPPING_ROW_DATA_TYPE
-        )[] = [];
+        const colsRef: string[] = [];
         for (const col of curConf.cols) {
+          const colKey = `col-${colCount++}`;
+          colsRef.push(colKey);
+
           // column is of tab type
           if ("tabs" in col) {
             const colData: TAB_COL = {
@@ -144,13 +116,17 @@ export function Rows({
               span: col.span,
             };
 
-            const tabMappings: TAB_MAPPPING_ROW_DATA_TYPE = {
-              tabs: [],
-            };
+            const tabKeys: string[] = [];
             for (const tab of col.tabs) {
+              const tabKey = `tab-${tabsCount++}`;
+              tabKeys.push(tabKey);
+
               const curTabData: TABS_TYPE = {
                 value: tab.value,
                 isActive: tab.isActive ? true : false,
+              };
+
+              const config: CONFIG_DATA_TYPE = {
                 type: tab.type,
                 data: null,
                 api: {
@@ -165,31 +141,49 @@ export function Rows({
                 error: "",
               };
 
+              if (tab.options) {
+                config.options = tab.options;
+              }
+
+              const configKey = `config-${configCount++}`;
+              dispatch(
+                addData({
+                  config,
+                  configKey,
+                }),
+              );
+              dispatch(
+                addTab({
+                  tabKey,
+                  config: curTabData,
+                  configKey,
+                }),
+              );
+
               if (tab.mappings) {
                 if (typeof tab.mappings === "function") {
-                  tabMappings.tabs.push(tab.mappings);
+                  globalCommunicator.mappings[configKey] = tab.mappings;
                 } else {
-                  let curData = arrayToObject(tab.mappings, (item) => item.key);
-
-                  curData = initializeColorsForMapping(curData);
-
-                  tabMappings.tabs.push(curData);
+                  const curData = arrayToObject(
+                    tab.mappings,
+                    (item) => item.key,
+                  );
+                  globalCommunicator.mappings[configKey] =
+                    initializeColorsForMapping(curData);
                 }
-              }
-              // adding a null to preserve tab index in the row mapping -> column mappings
-              else {
-                tabMappings.tabs.push(null);
-              }
-
-              if (tab.options) {
-                curTabData.options = tab.options;
               }
 
               colData.tabs.push(curTabData);
             }
 
-            r.cols.push(colData);
-            colsMapping.push(tabMappings);
+            dispatch(
+              addCol({
+                colKey,
+                config: colData,
+                isTab: true,
+                tabKeys,
+              }),
+            );
           }
           // or the column is of flat level object
           else {
@@ -197,47 +191,69 @@ export function Rows({
             // chart column
             if ("title" in col) {
               const colData: CHART_COL = {
-                type: col.type,
-                data: null,
                 title: col.title,
                 iconName: col.icon,
+                span: col.span,
+              };
+
+              const configKey = `config-${configCount++}`;
+              const config: CONFIG_DATA_TYPE = {
+                type: col.type,
+                data: null,
                 api: {
                   payload: {
                     filters: col[filterKey],
                     aggregations: col.aggr,
                   },
                 },
-                span: col.span,
                 loading: {
                   show: true,
                 },
                 error: "",
               };
 
+              if (col.options) {
+                config.options = col.options;
+              }
+
+              dispatch(
+                addData({
+                  configKey,
+                  config,
+                }),
+              );
+
+              dispatch(
+                addCol({
+                  colKey,
+                  config: colData,
+                  isTab: false,
+                  configKey,
+                }),
+              );
+
               if (col.mappings) {
                 if (typeof col.mappings === "function") {
-                  curColMapping = col.mappings;
+                  globalCommunicator.mappings[configKey] = col.mappings;
                 } else {
                   if (col.mappings) {
-                    curColMapping = arrayToObject(
+                    const curColMapping = arrayToObject(
                       col.mappings,
                       (item) => item.key,
                     );
 
-                    curColMapping = initializeColorsForMapping(curColMapping);
+                    globalCommunicator.mappings[configKey] =
+                      initializeColorsForMapping(curColMapping);
                   }
                 }
               }
-
-              if (col.options) {
-                colData.options = col.options;
-              }
-
-              r.cols.push(colData);
             }
             // stat column
             else {
-              const colData: STAT_COL = {
+              const colData: STAT_COL = {};
+
+              const configKey = `config-${configCount++}`;
+              const config: CONFIG_DATA_TYPE = {
                 type: col.type,
                 api: {
                   payload: {
@@ -253,22 +269,42 @@ export function Rows({
                 error: "",
               };
 
+              dispatch(
+                addData({
+                  config,
+                  configKey,
+                }),
+              );
+
+              dispatch(
+                addCol({
+                  colKey,
+                  config: colData,
+                  isTab: false,
+                  configKey,
+                }),
+              );
+
               if (typeof col.mappings === "function") {
-                curColMapping = col.mappings;
+                globalCommunicator.mappings[configKey] = col.mappings;
               } else {
-                curColMapping = arrayToObject(col.mappings, (item) => item.key);
-                curColMapping = initializeColorsForMapping(curColMapping);
+                const curColMapping = arrayToObject(
+                  col.mappings,
+                  (item) => item.key,
+                );
+                globalCommunicator.mappings[configKey] =
+                  initializeColorsForMapping(curColMapping);
               }
-
-              r.cols.push(colData);
             }
-
-            colsMapping.push(curColMapping);
           }
         }
 
-        globalCommunicator.mappings.push(colsMapping);
-        rowConfigs.push(r);
+        dispatch(
+          addRow({
+            rowKey: `row-${i}`,
+            colsRef,
+          }),
+        );
       }
     }
 
@@ -277,7 +313,10 @@ export function Rows({
         const token = await globalCommunicator.getToken();
 
         dispatch(initConfig({ env, host, token, filters, options }));
-        dispatch(init(rowConfigs));
+
+        // after the token is fetched the Unified dashboard is properly
+        // rendered in the application, so we can accept API calls requests safely
+        canInitDataFetch.current = true;
       }
     } catch (e) {
       if (e instanceof NetworkError) {
@@ -293,25 +332,29 @@ export function Rows({
   });
 
   useEffect(() => {
-    dispatch(refetchAllRows({ filters }));
+    if (canInitDataFetch.current) {
+      dispatch(refetchAllRows());
+    }
   }, [filters]);
 
   // load the rows from the store
-  const rows = useSelector((state: ROOT_STORE_TYPE) => state.rows);
+  const rows = useSelector((state: ROOT_STORE_TYPE) => state.grid.rowkeys);
 
   if (tokenLoading) {
     return <LoadingTableShimmer />;
   }
 
   if (tokenError) {
-    return <section className="token-error">{tokenError}</section>;
+    return (
+      <section className="token-error p-10 text-center">{tokenError}</section>
+    );
   }
 
   if (rows.length) {
     return (
       <>
         {rows.map((r) => {
-          return <Row key={r.id} id={r.id} />;
+          return <Row key={r} id={r} />;
         })}
       </>
     );

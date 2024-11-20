@@ -1,10 +1,10 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { rowReducer } from "./rows.slice";
+import { gridReducer } from "./rows.slice";
 import { configReducer } from "./config.slice";
 
 export const store = configureStore({
   reducer: {
-    rows: rowReducer,
+    grid: gridReducer,
     config: configReducer,
   },
 });
