@@ -209,13 +209,14 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
             if (hoveredPath) {
               const boundingRect = hoveredPath.getBoundingClientRect();
 
-              setTooltipConfig((curState) => ({
-                ...curState,
-                show: true,
-                seriesIndex: hoveredIndex,
-                x: boundingRect.x,
-                y: boundingRect.y,
-              }));
+              // TODO: add the tooltip later
+              // setTooltipConfig((curState) => ({
+              //   ...curState,
+              //   show: true,
+              //   seriesIndex: hoveredIndex,
+              //   x: boundingRect.x,
+              //   y: boundingRect.y,
+              // }));
             }
           },
         },

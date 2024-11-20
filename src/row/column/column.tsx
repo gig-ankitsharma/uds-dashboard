@@ -316,8 +316,8 @@ export function isTabCol(col: any): col is TAB_COL {
   return false;
 }
 
-function isStatCol(col: any): col is STAT_COL {
-  if (col.type === CHART_TYPE.STAT_CARD) return true;
+function isGenCol(col: any): col is CHART_COL {
+  if ("title" in col) return true;
 
   return false;
 }
@@ -331,10 +331,10 @@ export const Column = ({ colKey }: { colKey: string }) => {
       <TabColumn tabKeys={tabKeys as string[]} config={config as TAB_COL} />
     );
   } else {
-    if (isStatCol(config)) {
-      return <StatColumn configKey={configKey as string} config={config} />;
-    } else {
+    if (isGenCol(config)) {
       return <GeneralColumn configKey={configKey as string} config={config} />;
+    } else {
+      return <StatColumn configKey={configKey as string} config={config} />;
     }
   }
 };
