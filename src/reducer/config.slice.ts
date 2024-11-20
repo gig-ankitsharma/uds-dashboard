@@ -3,7 +3,6 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import urlsMap from "../data/url-lookup.json";
 import { API_RANGE_TYPE } from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
-import { setLoading } from "./rows.slice";
 
 export enum ENV {
   dev = "dev",
@@ -54,30 +53,15 @@ const initialState: INITIAL_STATE_TYPE = {
 
 export const refetchAllRows = createAsyncThunk(
   "config/refetchAllRows",
-  async (req: { filters: ROWS_FILTERS_TYPE }, { dispatch, getState }) => {
+  async ({}, { dispatch, getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const allRowsData = globalState.rows;
+    const configs = globalState.grid.config;
 
-    dispatch(setFilters(req.filters));
-
-    for (let i = 0; i < allRowsData.length; i++) {
-      const row = allRowsData[i];
-
-      for (let j = 0; j < row.cols.length; j++) {
-        const column = row.cols[j];
-
-        if ("tabs" in column) {
-          for (let k = 0; k < column.tabs.length; k++) {
-            const curTab = column.tabs[k];
-            if (curTab.isActive) {
-              dispatch(setLoading({ parentId: i, childId: j, tabId: k }));
-            }
-          }
-        } else {
-          dispatch(setLoading({ parentId: i, childId: j }));
-        }
-      }
+    // TODO: fix the refetch all data
+    for (const key in configs) {
     }
+
+    return {};
   },
 );
 

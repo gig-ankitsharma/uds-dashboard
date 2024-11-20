@@ -4,42 +4,21 @@ import { useDispatch, useSelector } from "react-redux";
 
 import "./column.css";
 
-import { API_DATA_TYPE, CHART_OPTIONS_TYPE, CHART_TYPE } from "../../types";
+import { CHART_TYPE } from "../../types";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
 import { icons } from "../../icons";
 import { TableChart } from "../../charts/table";
 import {
   ROOT_STORE_TYPE,
   ROOT_STORE_DISPATCH_TYPE,
-  COL_INDEX_TYPE,
   fetchCol,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
-  BAR_CHART_RESPONSE_DATA_TYPE,
   switchTab,
 } from "../../reducer";
 import { LoadingTableShimmer } from "../row";
-import {
-  globalCommunicator,
-  isNonTabMapDataType,
-  MAPPING_ROW_DATA_TYPE,
-} from "../../inter-module-communicator";
+import { globalCommunicator } from "../../inter-module-communicator";
 import { StatCards } from "../stat-column/stat-column";
 
-interface BASIC_CHART_DATA_TYPE {
-  type: CHART_TYPE;
-  data:
-    | null
-    | TABULAR_CHART_RESPONSE_DATA_TYPE[]
-    | BAR_CHART_RESPONSE_DATA_TYPE[];
-  api: API_DATA_TYPE;
-  loading: {
-    show: boolean;
-    isMulti?: boolean;
-  };
-  error: string;
-}
-
-export interface TABS_TYPE extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
+export interface TABS_TYPE {
   value: string;
   isActive: boolean;
 }
@@ -51,37 +30,30 @@ export interface TAB_COL {
   span?: number;
 }
 
-export interface CHART_COL extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
+export interface CHART_COL {
   title: string;
   iconName: string;
   span?: number;
 }
 
-export interface STAT_COL extends CHART_OPTIONS_TYPE, BASIC_CHART_DATA_TYPE {
-  data: null | TABULAR_CHART_RESPONSE_DATA_TYPE[];
+export interface STAT_COL {
   span?: number;
 }
 
-function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
+interface RENDER_CHART_PROP_TYPE {
+  configKey: string;
+}
+
+function RenderCharts({ configKey }: RENDER_CHART_PROP_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const style: CSSProperties = {};
 
-  const curColData = useSelector((state: ROOT_STORE_TYPE) => {
-    const curRow = state.rows[parentId];
-
-    const curCol = curRow.cols[childId];
-
-    if ("tabs" in curCol) {
-      if (typeof tabId === "number") {
-        return curCol.tabs[tabId];
-      }
-    } else {
-      return curCol;
-    }
+  const curColConfig = useSelector((state: ROOT_STORE_TYPE) => {
+    return state.grid.config[configKey];
   });
 
-  if (curColData) {
-    const { type, data, api, options, loading, error } = curColData;
+  if (curColConfig) {
+    const { type, options, data, loading, error } = curColConfig;
 
     useEffect(() => {
       // TODO: check why the useEffect is not triggered when loading
@@ -91,8 +63,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
       if (loading.show) {
         dispatch(
           fetchCol({
-            payload: api.payload,
-            colIdIndexes: { parentId, childId, tabId },
+            configKey,
           }),
         );
       }
@@ -100,23 +71,13 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
 
     const mappingsDetails = useMemo(() => {
       const globalMapping = globalCommunicator.mappings;
-      let curMappings: MAPPING_ROW_DATA_TYPE = null;
-      if (globalMapping) {
-        const curRowMapping = globalMapping[parentId];
-        if (curRowMapping) {
-          const curColMappings = curRowMapping[childId];
-          if (isNonTabMapDataType(curColMappings)) {
-            // TODO: check if the color are added here
-            curMappings = curColMappings;
-          } else {
-            if (typeof tabId === "number")
-              curMappings = curColMappings.tabs[tabId];
-          }
-        }
+
+      if (globalMapping && globalMapping[configKey]) {
+        return globalMapping[configKey];
       }
 
-      return curMappings;
-    }, [type]);
+      return null;
+    }, []);
 
     if (loading.show) {
       if (loading.isMulti) {
@@ -145,6 +106,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
             <BarChart
               style={style}
               input={{
+                type,
                 data,
                 options,
                 mappings: mappingsDetails,
@@ -155,6 +117,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
             <HistogramChart
               style={style}
               input={{
+                type,
                 data,
                 options,
                 mappings: mappingsDetails,
@@ -165,6 +128,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
             <DonutChart
               style={style}
               input={{
+                type,
                 data,
                 options,
                 mappings: mappingsDetails,
@@ -173,13 +137,12 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
           )}
           {type === CHART_TYPE.BASIC_TABLE && (
             <TableChart
-              id={parentId}
               style={style}
-              input={{ data, options, mappings: mappingsDetails }}
+              input={{ type, data, options, mappings: mappingsDetails }}
             />
           )}
           {type === CHART_TYPE.STAT_CARD && (
-            <StatCards input={{ data, mappings: mappingsDetails }} />
+            <StatCards input={{ type, data, mappings: mappingsDetails }} />
           )}
         </>
       );
@@ -187,7 +150,7 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
 
     if (error) {
       return (
-        <section key={parentId} className="error">
+        <section className="error">
           <p>{error}</p>
         </section>
       );
@@ -195,26 +158,41 @@ function RenderCharts({ parentId, childId, tabId }: COL_INDEX_TYPE) {
   }
 
   return (
-    <section key={parentId} className="invalid-configs">
+    <section className="invalid-configs">
       <p>Invalid Configs</p>
     </section>
   );
 }
 
 interface TABS_COLUMN_TYPE {
-  id: number;
-  keyIndex: number;
-  input: TAB_COL;
+  tabKeys: string[];
+  config: TAB_COL;
 }
 
-export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
+function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
-  const { tabs, title, iconName, span } = input;
+  const tabs = useSelector((state: ROOT_STORE_TYPE) => {
+    const allTabs = state.grid.tabs;
+
+    const selectedTabs = [] as {
+      tabKey: string;
+      config: TABS_TYPE;
+      configKey: string;
+    }[];
+    for (let i = 0; i < tabKeys.length; i++) {
+      selectedTabs.push({ ...allTabs[tabKeys[i]], tabKey: tabKeys[i] });
+    }
+
+    return selectedTabs;
+  });
+
+  const { title, iconName, span } = config;
+
   let activeIndex = 0;
-  for (let j = 1; j < tabs.length; ++j) {
-    if (tabs[j].isActive) {
-      activeIndex = j;
+  for (let i = 1; i < tabs.length; ++i) {
+    if (tabs[i].config.isActive) {
+      activeIndex = i;
       break;
     }
   }
@@ -227,7 +205,6 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
 
   return (
     <section
-      key={keyIndex}
       style={style}
       className="col flex-grow col-with-tabs bg-white shadow-lg p-5"
     >
@@ -241,46 +218,41 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
       </ul>
       <section className="col-data-section">
         <section className="tabs-buttons pt-4">
-          {tabs.map((t, tabIndex) => {
-            if (t.isActive) {
+          {tabs.map((t) => {
+            const tab = t.config;
+            if (tab.isActive) {
               return (
                 <button
-                  key={t.value}
+                  key={tab.value}
                   className="tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
                 >
-                  {t.value}
+                  {tab.value}
                 </button>
               );
             } else {
               return (
                 <button
-                  key={t.value}
+                  key={tab.value}
                   className="tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
                   onClick={() =>
                     dispatch(
                       switchTab({
-                        colIdIndexes: {
-                          parentId: id,
-                          childId: keyIndex,
-                          tabId: tabIndex,
-                        },
+                        activeTabKey: t.tabKey,
+                        curTabKeys: tabKeys,
                       }),
                     )
                   }
                 >
-                  {t.value}
+                  {tab.value}
                 </button>
               );
             }
           })}
         </section>
         <section className="tabs-outlet py-4">
+          {/* TODO fix the TAB */}
           {tabs[activeIndex] && (
-            <RenderCharts
-              parentId={id}
-              childId={keyIndex}
-              tabId={activeIndex}
-            />
+            <RenderCharts configKey={tabs[activeIndex].configKey} />
           )}
         </section>
       </section>
@@ -288,13 +260,12 @@ export function TabColumn({ id, keyIndex, input }: TABS_COLUMN_TYPE) {
   );
 }
 
-interface COLUMN_TYPE {
-  id: number;
-  keyIndex: number;
-  input: CHART_COL;
+interface GENERAL_COLUMN_TYPE {
+  config: CHART_COL;
+  configKey: string;
 }
-export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
-  const { title, span, iconName } = input;
+function GeneralColumn({ config, configKey }: GENERAL_COLUMN_TYPE) {
+  const { title, span, iconName } = config;
 
   const ColIcon = icons[iconName] ?? icons.default;
 
@@ -304,7 +275,6 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
 
   return (
     <section
-      key={keyIndex}
       className="col flex-grow col-with-chart bg-white shadow-md p-5"
       style={style}
     >
@@ -317,26 +287,54 @@ export function Column({ id, keyIndex, input }: COLUMN_TYPE) {
         <li>{title}</li>
       </ul>
       <section className="py-4 chart-wrapper-parent">
-        <RenderCharts parentId={id} childId={keyIndex} />
+        <RenderCharts configKey={configKey} />
       </section>
     </section>
   );
 }
 
 interface RENDER_STATS_CARDS_TYPE {
-  id: number;
-  keyIndex: number;
-  input: STAT_COL;
+  config: STAT_COL;
+  configKey: string;
 }
-export function CardColumn({ id, keyIndex, input }: RENDER_STATS_CARDS_TYPE) {
-  const { span } = input;
+function StatColumn({ config, configKey }: RENDER_STATS_CARDS_TYPE) {
+  const { span } = config;
   const style: CSSProperties = {
     flexGrow: span,
   };
 
   return (
     <section style={style} className="col flex flex-col flex-grow stat-cards">
-      <RenderCharts parentId={id} childId={keyIndex} />
+      <RenderCharts configKey={configKey} />
     </section>
   );
 }
+
+export function isTabCol(col: any): col is TAB_COL {
+  if ("tabs" in col) return true;
+
+  return false;
+}
+
+function isStatCol(col: any): col is STAT_COL {
+  if (col.type === CHART_TYPE.STAT_CARD) return true;
+
+  return false;
+}
+
+export const Column = ({ colKey }: { colKey: string }) => {
+  const col = useSelector((state: ROOT_STORE_TYPE) => state.grid.cols[colKey]);
+  const { config, configKey, tabKeys } = col;
+
+  if (tabKeys) {
+    return (
+      <TabColumn tabKeys={tabKeys as string[]} config={config as TAB_COL} />
+    );
+  } else {
+    if (isStatCol(config)) {
+      return <StatColumn configKey={configKey as string} config={config} />;
+    } else {
+      return <GeneralColumn configKey={configKey as string} config={config} />;
+    }
+  }
+};

@@ -108,7 +108,7 @@ export const inputConfig = [
         mockFilters: [
           {
             name: "r1",
-            id: 1,
+            id: 2,
             key: "Client",
             value: "System",
             operator: "EQUAL",
@@ -130,6 +130,115 @@ export const inputConfig = [
           label: "Total Requests",
         },
         span: 2,
+      },
+    ],
+  },
+  // tabs
+  {
+    type: "basic-row",
+    cols: [
+      {
+        title: "Top 15 Lapps Execution",
+        icon: "trend",
+        tabs: [
+          {
+            type: "basic-bars",
+            value: "View Bar Graph",
+            isActive: true,
+            mappings: [
+              {
+                key: "Success",
+                color: "#189F3F",
+              },
+              {
+                key: "Error",
+                color: "#DE323B",
+              },
+            ],
+            aggr: [
+              {
+                endpoint: "/v1/es/dashboard/chart",
+                isFlatData: true,
+                aggr: {
+                  field: "FunctionName",
+                  subAgg: {
+                    field: "RequestStatus",
+                  },
+                },
+              },
+            ],
+            mockFilters: [
+              {
+                name: "r2",
+                id: 0,
+                tabId: 0,
+                isTab: true,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
+          },
+          {
+            type: "basic-table",
+            value: "View Table Data",
+            mappings: [
+              {
+                key: "FunctionName",
+                value: "Function Name",
+              },
+              {
+                key: "RequestStatus",
+                value: "Request Status",
+              },
+              {
+                key: "value",
+                value: "Value",
+              },
+            ],
+            aggr: [
+              {
+                endpoint: "/v1/es/dashboard/tabular",
+                isFlatData: true,
+                aggr: {
+                  field: "FunctionName",
+                  subAgg: {
+                    field: "RequestStatus",
+                  },
+                },
+              },
+            ],
+            mockFilters: [
+              {
+                name: "r2",
+                id: 0,
+                tabId: 1,
+                isTab: true,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
+          },
+        ],
       },
     ],
   },
@@ -259,115 +368,6 @@ export const inputConfig = [
             attr: "FunctionName",
           },
         },
-      },
-    ],
-  },
-  // tabs
-  {
-    type: "basic-row",
-    cols: [
-      {
-        title: "Top 15 Lapps Execution",
-        icon: "trend",
-        tabs: [
-          {
-            type: "basic-bars",
-            value: "View Bar Graph",
-            isActive: true,
-            mappings: [
-              {
-                key: "Success",
-                color: "#189F3F",
-              },
-              {
-                key: "Error",
-                color: "#DE323B",
-              },
-            ],
-            aggr: [
-              {
-                endpoint: "/v1/es/dashboard/chart",
-                isFlatData: true,
-                aggr: {
-                  field: "FunctionName",
-                  subAgg: {
-                    field: "RequestStatus",
-                  },
-                },
-              },
-            ],
-            mockFilters: [
-              {
-                name: "r2",
-                id: 0,
-                tabId: 0,
-                isTab: true,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-            ],
-          },
-          {
-            type: "basic-table",
-            value: "View Table Data",
-            mappings: [
-              {
-                key: "FunctionName",
-                value: "Function Name",
-              },
-              {
-                key: "RequestStatus",
-                value: "Request Status",
-              },
-              {
-                key: "value",
-                value: "Value",
-              },
-            ],
-            aggr: [
-              {
-                endpoint: "/v1/es/dashboard/tabular",
-                isFlatData: true,
-                aggr: {
-                  field: "FunctionName",
-                  subAgg: {
-                    field: "RequestStatus",
-                  },
-                },
-              },
-            ],
-            mockFilters: [
-              {
-                name: "r2",
-                id: 0,
-                tabId: 1,
-                isTab: true,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-            ],
-          },
-        ],
       },
     ],
   },

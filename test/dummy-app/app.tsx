@@ -208,10 +208,13 @@ export function App() {
     // @ts-ignore
     inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
     // @ts-ignore
-    inputConfig[1].cols[1].mappings = errorDetailsPerLappDataMapper;
+    inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    inputConfig.splice(2, 2);
+    // inputConfig.splice(0, 2);
+    inputConfig.splice(3, 1);
+
+    // inputConfig.splice(2, 1);
     // inputConfig.splice(3, 1);
     // inputConfig[0].cols.splice(0, 1);
     // ignore all above ^ rowData inputs if required

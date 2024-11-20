@@ -34,6 +34,7 @@ export interface API_DATA_TYPE {
 
 // CHART_OPTIONS_TYPE is used in /src/row/column/column.tsx
 export interface CHART_OPTIONS_TYPE {
+  type: CHART_TYPE;
   options?: {
     filter?: {
       enable: boolean;
