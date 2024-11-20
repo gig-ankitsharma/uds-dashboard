@@ -54,7 +54,7 @@ const initialState: INITIAL_STATE_TYPE = {
 
 export const refetchAllRows = createAsyncThunk(
   "config/refetchAllRows",
-  async ({}, { dispatch, getState }) => {
+  async (req, { dispatch, getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
     const configKeys = globalState.grid.configKeys;
 
@@ -89,6 +89,19 @@ export const configSlice = createSlice({
     setFilters: (state, action: PayloadAction<ROWS_FILTERS_TYPE>) => {
       state.filters = action.payload;
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      // fetchCol - START
+      .addCase(refetchAllRows.pending, (state, action) => {
+        console.log(1);
+      })
+      .addCase(refetchAllRows.fulfilled, (state, action) => {
+        console.log(2);
+      })
+      .addCase(refetchAllRows.rejected, (state, action) => {
+        console.log(3);
+      });
   },
 });
 
