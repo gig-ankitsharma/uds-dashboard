@@ -172,25 +172,16 @@ interface TABS_COLUMN_TYPE {
 function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
-  const tabs = useSelector((state: ROOT_STORE_TYPE) => {
-    const allTabs = state.grid.tabs;
-
-    const selectedTabs = [] as {
-      tabKey: string;
-      config: TABS_TYPE;
-      configKey: string;
-    }[];
-    for (let i = 0; i < tabKeys.length; i++) {
-      selectedTabs.push({ ...allTabs[tabKeys[i]], tabKey: tabKeys[i] });
-    }
-
-    return selectedTabs;
+  const allTabs = useSelector((state: ROOT_STORE_TYPE) => {
+    return state.grid.tabs;
   });
+
+  const tabs = tabKeys.map((tabKey) => ({ ...allTabs[tabKey], tabKey }));
 
   const { title, iconName, span } = config;
 
-  let activeIndex = 0;
-  for (let i = 1; i < tabs.length; ++i) {
+  let activeIndex: null | number = null;
+  for (let i = 0; i < tabs.length; ++i) {
     if (tabs[i].config.isActive) {
       activeIndex = i;
       break;
@@ -220,28 +211,45 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
         <section className="tabs-buttons pt-4">
           {tabs.map((t) => {
             const tab = t.config;
-            if (tab.isActive) {
-              return (
-                <button
-                  key={tab.value}
-                  className="tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
-                >
-                  {tab.value}
-                </button>
-              );
+
+            if (typeof activeIndex === "number") {
+              if (tab.isActive) {
+                return (
+                  <button
+                    key={tab.value}
+                    className={
+                      "tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
+                    }
+                  >
+                    {tab.value}
+                  </button>
+                );
+              } else {
+                return (
+                  <button
+                    key={tab.value}
+                    className={
+                      "tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
+                    }
+                    onClick={() =>
+                      dispatch(
+                        switchTab({
+                          activeTabKey: t.tabKey,
+                          curTabKeys: tabKeys,
+                        }),
+                      )
+                    }
+                  >
+                    {tab.value}
+                  </button>
+                );
+              }
             } else {
               return (
                 <button
                   key={tab.value}
-                  className="tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
-                  onClick={() =>
-                    dispatch(
-                      switchTab({
-                        activeTabKey: t.tabKey,
-                        curTabKeys: tabKeys,
-                      }),
-                    )
-                  }
+                  className={"tab-buttons py-2 px-6 border focus:outline-none"}
+                  disabled={true}
                 >
                   {tab.value}
                 </button>
@@ -250,8 +258,8 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
           })}
         </section>
         <section className="tabs-outlet py-4">
-          {/* TODO fix the TAB */}
-          {tabs[activeIndex] && (
+          {activeIndex === null && <LoadingTableShimmer />}
+          {typeof activeIndex == "number" && tabs[activeIndex] && (
             <RenderCharts configKey={tabs[activeIndex].configKey} />
           )}
         </section>

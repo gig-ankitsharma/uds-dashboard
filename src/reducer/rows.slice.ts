@@ -350,6 +350,8 @@ export const gridSlice = createSlice({
 
         state.config[configKey].error =
           error || "Something went wrong, Please try again";
+
+        state.tabs[activeTabKey].config.isActive = true;
       });
     // switchTab - END
   },

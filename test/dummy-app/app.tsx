@@ -19,6 +19,10 @@ import { useInit } from "../../src/hooks/useInit";
 import { TABLE_COL_DATA_DYNAMIC_MAPPER } from "../../src/";
 
 import LSQ_DASHBOARD_LIB from "../../src";
+import {
+  addColorNestedBarResData,
+  CHART_DATA_VALUE_TYPE,
+} from "../../src/charts";
 
 enum InputDateType {
   START = "start",
@@ -205,11 +209,140 @@ export function App() {
     };
 
     const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
-      res,
+      data,
     ) => {
-      console.log(res);
+      function getErrSuccCount(errSuccData: { label: string; value: number }) {
+        let err: null | number = null,
+          succ: null | number = null;
+        if (errSuccData.label === "Error") {
+          err = errSuccData.value ?? 0;
+        }
 
-      return res;
+        if (errSuccData.label === "Success") {
+          succ = errSuccData.value ?? 0;
+        }
+
+        return {
+          err,
+          succ,
+        };
+      }
+
+      data.sort((a, b) => {
+        if (a.value && b.value) {
+          const aVal = a.value;
+          const bVal = b.value;
+
+          let aErrCount = 0,
+            aSuccCount = 0;
+          if (aVal[0]) {
+            const { err, succ } = getErrSuccCount(aVal[0]);
+            if (typeof err === "number") aErrCount = err;
+
+            if (typeof succ === "number") aSuccCount = succ;
+          }
+
+          if (aVal[1]) {
+            const { err, succ } = getErrSuccCount(aVal[1]);
+            if (typeof err === "number") aErrCount = err;
+
+            if (typeof succ === "number") aSuccCount = succ;
+          }
+
+          let bErrCount = 0,
+            bSuccCount = 0;
+          if (bVal[0]) {
+            const { err, succ } = getErrSuccCount(bVal[0]);
+            if (typeof err === "number") bErrCount = err;
+
+            if (typeof succ === "number") bSuccCount = succ;
+          }
+
+          if (bVal[1]) {
+            const { err, succ } = getErrSuccCount(bVal[1]);
+            if (typeof err === "number") bErrCount = err;
+
+            if (typeof succ === "number") bSuccCount = succ;
+          }
+
+          return bErrCount + bSuccCount - (aErrCount + aSuccCount);
+        } else {
+          return 0;
+        }
+      });
+
+      const trimmedData = data.slice(0, 15);
+
+      const colappings = {
+        Success: {
+          key: "Success",
+          color: "#189F3F",
+        },
+        Error: {
+          key: "Error",
+          color: "#DE323B",
+        },
+      };
+
+      const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+        trimmedData,
+        colappings,
+      );
+
+      const getAllLappIdsName: Promise<AxiosResponse<any, any>>[] = [];
+      for (let i = 0; i < transData.length; ++i) {
+        const lappErrors = transData[i];
+
+        const rowData = {
+          method: "get",
+          url: `https://localhost:5002/api/DeveloperApp/RetrieveById?id=${lappErrors.label}_1`,
+          headers: {
+            // @ts-ignore
+            Authorization: import.meta.env.VITE_LAPP_API_KEY,
+          },
+        };
+
+        // TODO: enable the actual api call to fetch the lapps example
+        getAllLappIdsName.push(
+          axios
+            .request(rowData)
+            .then((response) => response) // If success, return the data
+            .catch((error) => error), // If failed, return an error message
+        );
+      }
+
+      try {
+        // Wait for all API calls to resolve
+        const results = await Promise.all(getAllLappIdsName);
+
+        // Map the results back to an object where keys are the ids and values are the data
+        const lappNames = results.reduce(
+          (acc, result) => {
+            // check if the API call was successfull
+            if (
+              result.data &&
+              result.data.Data &&
+              result.data.Data.FunctionName
+            ) {
+              acc[result.data.Data.FunctionName] = result.data.Data.Name;
+            }
+
+            return acc;
+          },
+          {} as Record<string, string>,
+        );
+
+        for (let i = 0; i < transData.length; ++i) {
+          const lappError = transData[i];
+          if (lappNames[lappError.label]) {
+            lappError.label = lappNames[lappError.label];
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+
+      return transData;
     };
 
     // @ts-ignore
@@ -220,12 +353,12 @@ export function App() {
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    // inputConfig.splice(1, 1);
-    // inputConfig.splice(1, 1);
+    inputConfig.splice(0, 1);
+    inputConfig.splice(1, 2);
     // inputConfig.splice(1, 2);
 
     // inputConfig.splice(2, 1);
-    inputConfig.splice(3, 1);
+    // inputConfig.splice(3, 1);
     // inputConfig[0].cols.splice(0, 1);
     // ignore all above ^ rowData inputs if required
 
