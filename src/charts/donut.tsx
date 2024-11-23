@@ -36,12 +36,14 @@ import {
 import { DynamicIconComponent } from "../icons";
 import { LoadingTableShimmer } from "../row/row";
 
-interface TRANSFORMED_DONUT_COL_DATA_TYPE {}
+interface TRANSFORMED_DONUT_COL_DATA_TYPE extends CHART_DATA_VALUE_TYPE {}
 
 // generic mapper function
 export type DONUT_COL_DATA_DYNAMIC_MAPPER = (
   data: CHART_DATA_VALUE_TYPE[],
-) => Promise<TRANSFORMED_DONUT_COL_DATA_TYPE> | TRANSFORMED_DONUT_COL_DATA_TYPE;
+) =>
+  | Promise<TRANSFORMED_DONUT_COL_DATA_TYPE[]>
+  | TRANSFORMED_DONUT_COL_DATA_TYPE[];
 
 interface TOOLTIP_CONFIG_STATE_TYPE {
   show: boolean;
@@ -118,7 +120,9 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
 
       try {
         if (typeof mappings === "function") {
-          const transData = await mappings(mutableData);
+          const correctedTypeMapFunc =
+            mappings as DONUT_COL_DATA_DYNAMIC_MAPPER;
+          const transData = await correctedTypeMapFunc(mutableData);
           setNormalizedData(transData);
         } else {
           if (mappings) {
