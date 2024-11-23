@@ -6,12 +6,16 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import ArrowDropUpIcon from "@mui/icons-material/ArrowDropUp";
 
 import "./table.css";
 
 import {
   KEY_VALUE_PAIR_TYPE,
   NetworkError,
+  SORT_DIRECTIONS,
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
   TRANSFORMED_TABLE_THEAD_DATA_TYPE,
 } from "../types";
@@ -30,7 +34,7 @@ import {
 } from "../reducer";
 import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
-import { useDispatch, useSelector } from "react-redux";
+import { ON_CLICK_HTML_ELEMENT_TYPE } from "../types/events";
 
 // table col mapper function
 export type TABLE_COL_DATA_DYNAMIC_MAPPER = (
@@ -113,6 +117,13 @@ const tabularDataTransformer = (
   }
 };
 
+const sortTableData = (
+  data: TRANSFORMED_TABLE_DATA_TYPE,
+  sortColumn: string,
+): TRANSFORMED_TABLE_DATA_TYPE => {
+  return data;
+};
+
 interface TABLE_CHART_TYPE {
   style: CSSProperties;
   configKey: string;
@@ -130,6 +141,10 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
   // because input -> data is of TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[]
   const tableData = data as TABULAR_CHART_RESPONSE_DATA_TYPE[];
 
+  const [sortColKey, setSortColKey] = useState<{
+    key: string;
+    direction: SORT_DIRECTIONS;
+  }>({ key: "", direction: SORT_DIRECTIONS.ASC });
   const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilterOption, setSelectedFilterOption] = useState<
@@ -143,6 +158,31 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
     });
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
+
+  const onSortColClick: ON_CLICK_HTML_ELEMENT_TYPE<HTMLTableCellElement> = (
+    e,
+  ) => {
+    const curHeader = e.currentTarget as HTMLTableCellElement;
+
+    const sortColumn = curHeader.dataset.sortAttr as string;
+
+    const normalizedTableDataReplica = { ...normalizedTableData };
+
+    const { tbody } = sortTableData(normalizedTableDataReplica, sortColumn);
+    normalizedTableDataReplica.tbody = tbody;
+
+    if (sortColKey.key === sortColumn) {
+      if (sortColKey.direction === SORT_DIRECTIONS.ASC) {
+        setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.DSC });
+      } else {
+        setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.ASC });
+      }
+    } else {
+      setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.ASC });
+    }
+
+    setNormalizedTableData(normalizedTableDataReplica);
+  };
 
   const mappings = useMemo(() => {
     const globalMapping = globalCommunicator.mappings;
@@ -224,6 +264,17 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
             );
 
             setFilterInputs(currentFilterInputs);
+          }
+
+          if (normalizedTableData.thead.length > 0) {
+            const sortColumn = options?.sortAttr
+              ? options.sortAttr
+              : normalizedTableData.thead[0].key;
+
+            setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.ASC });
+
+            const { tbody } = sortTableData(normalizedTableData, sortColumn);
+            normalizedTableData.tbody = tbody;
           }
 
           setNormalizedTableData({ ...normalizedTableData });
@@ -381,8 +432,27 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
             <thead className="sticky top-0 z-10">
               <tr className="bg-gray-100 text-gray-600 text-sm leading-normal">
                 {thead.map((th) => (
-                  <th className="py-3 px-4 text-left" key={th.key}>
-                    {th.mappedKey || th.key}
+                  <th
+                    className="py-3 px-4 text-left"
+                    key={th.key}
+                    data-sort-attr={th.key}
+                    onClick={onSortColClick}
+                  >
+                    <ul>
+                      <li>{th.mappedKey || th.key}</li>
+                      <li>
+                        {sortColKey.key === th.key && (
+                          <>
+                            {sortColKey.direction === SORT_DIRECTIONS.ASC && (
+                              <ArrowDropDownIcon />
+                            )}
+                            {sortColKey.direction === SORT_DIRECTIONS.DSC && (
+                              <ArrowDropUpIcon />
+                            )}
+                          </>
+                        )}
+                      </li>
+                    </ul>
                   </th>
                 ))}
               </tr>

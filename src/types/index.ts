@@ -41,6 +41,7 @@ export interface CHART_OPTIONS_TYPE {
       attr: string;
     };
     label?: string;
+    sortAttr?: string;
   };
 }
 
@@ -105,4 +106,9 @@ export class NetworkError extends Error {
 export interface KEY_VALUE_PAIR_TYPE {
   key: string;
   value: string;
+}
+
+export enum SORT_DIRECTIONS {
+  ASC = "asc",
+  DSC = "dsc",
 }

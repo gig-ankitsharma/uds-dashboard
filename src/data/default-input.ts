@@ -381,6 +381,7 @@ export const inputConfig = [
             enable: true,
             attr: "FunctionName",
           },
+          sortAttr: "value",
         },
       },
     ],
