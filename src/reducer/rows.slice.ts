@@ -152,6 +152,11 @@ export const isTabularChartResArrayType = (
   return true;
 };
 
+export interface CHART_BASIC_INPUT_PROPS_DATA_TYPE {
+  loading: boolean;
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+}
+
 export interface CONFIG_DATA_TYPE extends CHART_OPTIONS_TYPE {
   data:
     | null
@@ -160,7 +165,6 @@ export interface CONFIG_DATA_TYPE extends CHART_OPTIONS_TYPE {
   api: API_DATA_TYPE;
   loading: {
     show: boolean;
-    isMulti?: boolean;
   };
   error: string;
 }
@@ -297,6 +301,8 @@ export const gridSlice = createSlice({
         // TODO: check why there is incopatibility
         // @ts-ignore
         state.config[key].data = action.payload;
+
+        state.config[key].fetchDataStatus = false;
       })
       .addCase(fetchCol.rejected, (state, action) => {
         const error = action.error.message;
@@ -308,6 +314,8 @@ export const gridSlice = createSlice({
 
         state.config[key].error =
           error || "Something went wrong, Please try again";
+
+        state.config[key].fetchDataStatus = false;
       })
       // fetchCol - END
       // switchTab - START

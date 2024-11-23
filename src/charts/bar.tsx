@@ -1,5 +1,12 @@
 // @ts-ignore
-import React, { CSSProperties, FC, useEffect, useState } from "react";
+import React, {
+  CSSProperties,
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
 
@@ -8,12 +15,16 @@ import "./bar.css";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
+  CHART_BASIC_INPUT_PROPS_DATA_TYPE,
+  fetchCol,
+  ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
+  setLoading,
 } from "../reducer";
 import { CHART_OPTIONS_TYPE, NetworkError } from "../types";
 import {
   GENERAL_MAPPING_DATA_TYPE,
+  globalCommunicator,
   MAPPING_ROW_DATA_TYPE,
 } from "../inter-module-communicator";
 import {
@@ -21,8 +32,8 @@ import {
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
 } from ".";
-import { useInit, useStateMemo } from "../hooks";
-import { useSelector } from "react-redux";
+import { useStateMemo } from "../hooks";
+import { useDispatch, useSelector } from "react-redux";
 import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
 
@@ -32,16 +43,6 @@ interface TRANSFORMED_BAR_COL_DATA_TYPE {}
 export type BAR_COL_DATA_DYNAMIC_MAPPER = (
   data: CHART_DATA_VALUE_TYPE[],
 ) => Promise<TRANSFORMED_BAR_COL_DATA_TYPE> | TRANSFORMED_BAR_COL_DATA_TYPE;
-
-interface BAR_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
-  mappings?: MAPPING_ROW_DATA_TYPE | BAR_COL_DATA_DYNAMIC_MAPPER;
-}
-
-interface BAR_CHART_PROP_TYPE {
-  style: CSSProperties;
-  input: BAR_INPUT_DATA_TYPE;
-}
 
 interface TOOLTIP_CONFIG_STATE_TYPE {
   show: boolean;
@@ -56,10 +57,26 @@ const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
   y: 0,
 };
 
-export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
-  const { options, data, mappings } = input;
+interface BAR_INPUT_DATA_TYPE
+  extends CHART_OPTIONS_TYPE,
+    CHART_BASIC_INPUT_PROPS_DATA_TYPE {
+  mappings?: MAPPING_ROW_DATA_TYPE | BAR_COL_DATA_DYNAMIC_MAPPER;
+}
 
-  const [loading, setLoading] = useState(true);
+interface BAR_CHART_PROP_TYPE {
+  style: CSSProperties;
+  configKey: string;
+}
+
+export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
+  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
+
+  const curChartDataConfig = useSelector(
+    (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
+  );
+
+  const { options, data, loading, fetchDataStatus } = curChartDataConfig;
+
   const [error, setError] = useState("");
   const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
     [],
@@ -74,55 +91,99 @@ export function BarChart({ input }: BAR_CHART_PROP_TYPE) {
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
 
-  useInit(async () => {
-    try {
-      // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-      // for processing multiple aggregations use dynamic mapping function
-      const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-      const mutableData = convertToMutableData(rawData);
+  const mappings = useMemo(() => {
+    const globalMapping = globalCommunicator.mappings;
 
-      if (typeof mappings === "function") {
-        const transData = await mappings(mutableData);
-        setNormalizedData(transData);
+    if (globalMapping && globalMapping[configKey]) {
+      const curMappings = globalMapping[configKey];
+
+      if (typeof curMappings === "function") {
+        return globalMapping[configKey] as BAR_COL_DATA_DYNAMIC_MAPPER;
       } else {
-        if (mappings) {
-          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-            mutableData,
-            mappings,
-          );
-
-          setNormalizedData(transData);
-        } else {
-          const firstLvlMapping = rawData.reduce((acc, cur) => {
-            acc[cur.label] = {
-              key: cur.label,
-            };
-
-            return acc;
-          }, {} as GENERAL_MAPPING_DATA_TYPE);
-
-          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-            mutableData,
-            firstLvlMapping,
-          );
-
-          setNormalizedData(transData);
-        }
-      }
-    } catch (e) {
-      if (e instanceof NetworkError) {
-        setError(`Network error with status: ${e.statusCode}`);
-      } else if (e instanceof Error) {
-        setError(`General error: ${e.message}`);
-      } else {
-        setError("Unknown error occurred");
+        return globalMapping[configKey] as MAPPING_ROW_DATA_TYPE;
       }
     }
 
-    setLoading(false);
-  });
+    return null;
+  }, []);
 
-  if (loading) {
+  const fetchData = useCallback(async () => {
+    if (data) {
+      dispatch(
+        setLoading({
+          configKey,
+          loading: true,
+        }),
+      );
+
+      try {
+        // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+        // for processing multiple aggregations use dynamic mapping function
+        const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
+        const mutableData = convertToMutableData(rawData);
+
+        if (typeof mappings === "function") {
+          const transData = await mappings(mutableData);
+          setNormalizedData(transData);
+        } else {
+          if (mappings) {
+            const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+              mutableData,
+              mappings,
+            );
+
+            setNormalizedData(transData);
+          } else {
+            const firstLvlMapping = rawData.reduce((acc, cur) => {
+              acc[cur.label] = {
+                key: cur.label,
+              };
+
+              return acc;
+            }, {} as GENERAL_MAPPING_DATA_TYPE);
+
+            const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+              mutableData,
+              firstLvlMapping,
+            );
+
+            setNormalizedData(transData);
+          }
+        }
+      } catch (e) {
+        if (e instanceof NetworkError) {
+          setError(`Network error with status: ${e.statusCode}`);
+        } else if (e instanceof Error) {
+          setError(`General error: ${e.message}`);
+        } else {
+          setError("Unknown error occurred");
+        }
+      }
+
+      dispatch(
+        setLoading({
+          configKey,
+          loading: false,
+        }),
+      );
+    }
+  }, [data]);
+
+  useEffect(() => {
+    fetchData();
+  }, [data]);
+
+  useEffect(() => {
+    if (fetchDataStatus) {
+      dispatch(
+        fetchCol({
+          configKey,
+        }),
+      );
+    }
+  }, [fetchDataStatus]);
+
+  if (loading.show) {
     return (
       <section className="chart-wrapper">
         <LoadingTableShimmer />

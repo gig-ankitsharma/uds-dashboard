@@ -2,29 +2,12 @@
 import React, { CSSProperties } from "react";
 import ReactApexChart from "react-apexcharts";
 
-import {
-  BAR_CHART_RESPONSE_DATA_TYPE,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
-} from "../reducer";
-import {
-  CHART_OPTIONS_TYPE,
-  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
-} from "../types";
-import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
-
-interface HISTOGRAM_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
-  mappings?: MAPPING_ROW_DATA_TYPE | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
-}
-
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
-  input: HISTOGRAM_INPUT_DATA_TYPE;
+  configKey: string;
 }
 
-export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
-  const { data, options, mappings } = input;
-
+export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
   const chartOptions: ApexCharts.ApexOptions = {
     chart: {
       type: "area",

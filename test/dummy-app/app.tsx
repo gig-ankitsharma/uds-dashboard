@@ -353,15 +353,16 @@ export function App() {
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    inputConfig.splice(0, 1);
-    inputConfig.splice(1, 2);
+    // inputConfig.splice(0, 1);
+    // inputConfig.splice(1, 2);
     // inputConfig.splice(1, 2);
 
     // inputConfig.splice(2, 1);
-    // inputConfig.splice(3, 1);
+    inputConfig.splice(3, 1);
     // inputConfig[0].cols.splice(0, 1);
     // ignore all above ^ rowData inputs if required
 
+    // @ts-ignore
     setRowData(inputConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
   };
 

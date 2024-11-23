@@ -1,10 +1,15 @@
 // @ts-ignore
-import React, { CSSProperties, useState } from "react";
+import React, {
+  CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import "./table.css";
 
 import {
-  CHART_OPTIONS_TYPE,
   KEY_VALUE_PAIR_TYPE,
   NetworkError,
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
@@ -12,31 +17,25 @@ import {
 } from "../types";
 import { Input } from "../components/input/input";
 import { Select } from "../components/select/select";
-import { useInit } from "../hooks/useInit";
-import { MAPPING_ROW_DATA_TYPE } from "../inter-module-communicator";
 import {
-  BAR_CHART_RESPONSE_DATA_TYPE,
+  globalCommunicator,
+  MAPPING_ROW_DATA_TYPE,
+} from "../inter-module-communicator";
+import {
+  fetchCol,
+  ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
+  setLoading,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
 import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 // table col mapper function
 export type TABLE_COL_DATA_DYNAMIC_MAPPER = (
   data: TRANSFORMED_TABLE_DATA_TYPE[],
 ) => Promise<TRANSFORMED_TABLE_DATA_TYPE> | TRANSFORMED_TABLE_DATA_TYPE;
-
-interface TABLE_INPUT_TYPE extends CHART_OPTIONS_TYPE {
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
-  mappings?: MAPPING_ROW_DATA_TYPE | TABLE_COL_DATA_DYNAMIC_MAPPER;
-}
-
-interface TABLE_CHART_TYPE {
-  input: TABLE_INPUT_TYPE;
-  style: CSSProperties;
-}
 
 interface FILTER_INPUTS_TYPE {
   key: string;
@@ -114,14 +113,23 @@ const tabularDataTransformer = (
   }
 };
 
-export function TableChart({ style, input }: TABLE_CHART_TYPE) {
-  const { options, data, mappings } = input;
+interface TABLE_CHART_TYPE {
+  style: CSSProperties;
+  configKey: string;
+}
+
+export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
+  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
+
+  const curChartDataConfig = useSelector(
+    (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
+  );
+  const { options, data, loading, fetchDataStatus } = curChartDataConfig;
 
   // assign correct type to data
   // because input -> data is of TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[]
   const tableData = data as TABULAR_CHART_RESPONSE_DATA_TYPE[];
 
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilterOption, setSelectedFilterOption] = useState<
@@ -136,79 +144,124 @@ export function TableChart({ style, input }: TABLE_CHART_TYPE) {
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
 
-  useInit(async () => {
-    try {
-      const normalizedTableData: TRANSFORMED_TABLE_DATA_TYPE = {
-        tbody: [],
-        thead: [],
-      };
+  const mappings = useMemo(() => {
+    const globalMapping = globalCommunicator.mappings;
 
-      const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
-      for (let i = 0; i < tableData.length; i++) {
-        const transData = tabularDataTransformer(tableData[i]);
-        curTransformedTableData.push(transData);
+    if (globalMapping && globalMapping[configKey]) {
+      const curMappings = globalMapping[configKey];
+
+      if (typeof curMappings === "function") {
+        return globalMapping[configKey] as TABLE_COL_DATA_DYNAMIC_MAPPER;
+      } else {
+        return globalMapping[configKey] as MAPPING_ROW_DATA_TYPE;
       }
+    }
 
-      // check if its a dynamic mapper function
-      if (typeof mappings === "function") {
-        // TODO: create a type guard to check if the function is of
-        // promise type or not
-        if (isTableColData(mappings)) {
-          const mappedTableData = await mappings(curTransformedTableData);
-          if (mappedTableData.tbody && mappedTableData.thead) {
-            normalizedTableData.thead = mappedTableData.thead;
-            normalizedTableData.tbody = mappedTableData.tbody;
-          }
+    return null;
+  }, []);
+
+  const fetchData = useCallback(async () => {
+    if (data) {
+      dispatch(
+        setLoading({
+          configKey,
+          loading: true,
+        }),
+      );
+
+      try {
+        const normalizedTableData: TRANSFORMED_TABLE_DATA_TYPE = {
+          tbody: [],
+          thead: [],
+        };
+
+        const curTransformedTableData: TRANSFORMED_TABLE_DATA_TYPE[] = [];
+        for (let i = 0; i < tableData.length; i++) {
+          const transData = tabularDataTransformer(tableData[i]);
+          curTransformedTableData.push(transData);
         }
-      }
-      // its a static mapping
-      else {
-        if (mappings) {
-          // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-          // for processing multiple aggregations use dynamic mapping function
-          for (const curThead of curTransformedTableData[0].thead) {
-            const mappingData = mappings[curThead.key];
-            if (mappingData && mappingData.value) {
-              curThead.mappedKey = mappingData.value;
+
+        // check if its a dynamic mapper function
+        if (typeof mappings === "function") {
+          // TODO: create a type guard to check if the function is of
+          // promise type or not
+          if (isTableColData(mappings)) {
+            const mappedTableData = await mappings(curTransformedTableData);
+            if (mappedTableData.tbody && mappedTableData.thead) {
+              normalizedTableData.thead = mappedTableData.thead;
+              normalizedTableData.tbody = mappedTableData.tbody;
             }
           }
         }
-
-        normalizedTableData.thead = curTransformedTableData[0].thead;
-        normalizedTableData.tbody = curTransformedTableData[0].tbody;
-      }
-
-      if (normalizedTableData.thead && normalizedTableData.tbody) {
-        if (options?.filter?.enable) {
-          const filterMenuOptions = new Set<string>();
-          for (const curTableRowData of normalizedTableData.tbody) {
-            const menuKey = curTableRowData[options.filter.attr];
-            if (menuKey) filterMenuOptions.add(menuKey.originalVal);
+        // its a static mapping
+        else {
+          if (mappings) {
+            // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+            // for processing multiple aggregations use dynamic mapping function
+            for (const curThead of curTransformedTableData[0].thead) {
+              const mappingData = mappings[curThead.key];
+              if (mappingData && mappingData.value) {
+                curThead.mappedKey = mappingData.value;
+              }
+            }
           }
 
-          const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
-          filterMenuOptions.forEach((v) =>
-            currentFilterInputs.push({ key: v, value: v }),
-          );
-
-          setFilterInputs(currentFilterInputs);
+          normalizedTableData.thead = curTransformedTableData[0].thead;
+          normalizedTableData.tbody = curTransformedTableData[0].tbody;
         }
 
-        setNormalizedTableData({ ...normalizedTableData });
-      }
-    } catch (e) {
-      if (e instanceof NetworkError) {
-        setError(`Network error with status: ${e.statusCode}`);
-      } else if (e instanceof Error) {
-        setError(`General error: ${e.message}`);
-      } else {
-        setError("Unknown error occurred");
-      }
-    }
-    setLoading(false);
-  });
+        if (normalizedTableData.thead && normalizedTableData.tbody) {
+          if (options?.filter?.enable) {
+            const filterMenuOptions = new Set<string>();
+            for (const curTableRowData of normalizedTableData.tbody) {
+              const menuKey = curTableRowData[options.filter.attr];
+              if (menuKey) filterMenuOptions.add(menuKey.originalVal);
+            }
 
-  if (loading) {
+            const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
+            filterMenuOptions.forEach((v) =>
+              currentFilterInputs.push({ key: v, value: v }),
+            );
+
+            setFilterInputs(currentFilterInputs);
+          }
+
+          setNormalizedTableData({ ...normalizedTableData });
+        }
+      } catch (e) {
+        if (e instanceof NetworkError) {
+          setError(`Network error with status: ${e.statusCode}`);
+        } else if (e instanceof Error) {
+          setError(`General error: ${e.message}`);
+        } else {
+          setError("Unknown error occurred");
+        }
+      }
+
+      dispatch(
+        setLoading({
+          configKey,
+          loading: false,
+        }),
+      );
+    }
+  }, [data]);
+
+  useEffect(() => {
+    fetchData();
+  }, [data]);
+
+  useEffect(() => {
+    if (fetchDataStatus) {
+      dispatch(
+        fetchCol({
+          configKey,
+        }),
+      );
+    }
+  }, [fetchDataStatus]);
+
+  if (loading.show) {
     return (
       <section className="chart-wrapper">
         <LoadingTableShimmer />
