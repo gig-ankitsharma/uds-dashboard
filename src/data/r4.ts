@@ -1,53 +1,244 @@
 // histogram widget row
-export const r4 = {
-  tabs: [
-    {
-      aggr: [
-        {
-          data: [
-            {
-              name: "series1",
-              data: [109, 100],
-            },
-            {
-              name: "series2",
-              data: [52, 41],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      aggr: [
-        {
-          data: [
-            {
-              name: "series1",
-              data: [31, 40, 28, 51, 42, 109, 100, 28, 51],
-            },
-            {
-              name: "series2",
-              data: [11, 32, 45, 32, 34, 52, 41, 45, 32],
-            },
-          ],
-        },
-      ],
-    },
-    {
-      aggr: [
-        {
-          data: [
-            {
-              name: "series1",
-              data: [31, 40, 42, 109, 100],
-            },
-            {
-              name: "series2",
-              data: [11, 32, 34, 52, 41],
-            },
-          ],
-        },
-      ],
-    },
-  ],
-};
+export const r4 = [
+  {
+    tabs: [
+      {
+        aggr: [
+          {
+            data: [
+              {
+                label: 1731996000000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1731999600000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1732014000000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1732021200000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732024800000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732032000000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                  {
+                    label: "Success",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732104000000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 14,
+                  },
+                  {
+                    label: "Success",
+                    value: 6,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        aggr: [
+          {
+            data: [
+              {
+                label: 1731996000000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1731999600000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1732014000000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1732021200000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732024800000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732032000000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                  {
+                    label: "Success",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732104000000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 14,
+                  },
+                  {
+                    label: "Success",
+                    value: 6,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        aggr: [
+          {
+            data: [
+              {
+                label: 1731996000000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1731999600000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1732014000000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 2,
+                  },
+                ],
+              },
+              {
+                label: 1732021200000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732024800000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732032000000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
+                  {
+                    label: "Success",
+                    value: 1,
+                  },
+                ],
+              },
+              {
+                label: 1732104000000,
+                value: [
+                  {
+                    label: "Error",
+                    value: 14,
+                  },
+                  {
+                    label: "Success",
+                    value: 6,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+];

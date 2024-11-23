@@ -382,19 +382,37 @@ export const inputConfig = [
             type: "basic-histo",
             value: "All (1004)",
             isActive: true,
-            mappings: [],
+            mappings: [
+              {
+                key: "Success",
+                color: "#FFF",
+              },
+              {
+                key: "Error",
+                color: "#DE323B",
+              },
+            ],
             aggr: [
               {
-                field: "FunctionName",
-                subAgg: {
-                  field: "ErrorReason",
+                endpoint: "/v1/es/dashboard/chart",
+                aggr: {
+                  field: "@timestamp",
+                  func: "date_histogram",
+                  // funcMeta: {
+                  //   interval: "1h",
+                  // },
+                  subAgg: {
+                    field: "RequestStatus",
+                  },
                 },
+                isFlatData: true,
               },
             ],
             mockFilters: [
               {
-                name: "r6",
+                name: "r4",
                 id: 0,
+                tabId: 0,
                 isTab: true,
               },
             ],
@@ -414,19 +432,33 @@ export const inputConfig = [
           {
             type: "basic-histo",
             value: "Success (802)",
-            mappings: [],
+            mappings: [
+              {
+                key: "Success",
+                color: "#189F3F",
+              },
+            ],
             aggr: [
               {
-                field: "FunctionName",
-                subAgg: {
-                  field: "ErrorReason",
+                endpoint: "/v1/es/dashboard/chart",
+                aggr: {
+                  field: "@timestamp",
+                  func: "date_histogram",
+                  // funcMeta: {
+                  //   interval: "1h",
+                  // },
+                  subAgg: {
+                    field: "RequestStatus",
+                  },
                 },
+                isFlatData: true,
               },
             ],
             mockFilters: [
               {
-                name: "r6",
-                id: 1,
+                name: "r4",
+                id: 0,
+                tabId: 1,
                 isTab: true,
               },
             ],
@@ -439,6 +471,11 @@ export const inputConfig = [
               {
                 key: "Stage",
                 value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Success",
                 operator: "EQUAL",
               },
             ],
@@ -446,19 +483,33 @@ export const inputConfig = [
           {
             type: "basic-histo",
             value: "Errors (202)",
-            mappings: [],
+            mappings: [
+              {
+                key: "Error",
+                color: "#DE323B",
+              },
+            ],
             aggr: [
               {
-                field: "FunctionName",
-                subAgg: {
-                  field: "ErrorReason",
+                endpoint: "/v1/es/dashboard/chart",
+                aggr: {
+                  field: "@timestamp",
+                  func: "date_histogram",
+                  // funcMeta: {
+                  //   interval: "1h",
+                  // },
+                  subAgg: {
+                    field: "RequestStatus",
+                  },
                 },
+                isFlatData: true,
               },
             ],
             mockFilters: [
               {
-                name: "r6",
-                id: 2,
+                name: "r4",
+                id: 0,
+                tabId: 2,
                 isTab: true,
               },
             ],
@@ -471,6 +522,11 @@ export const inputConfig = [
               {
                 key: "Stage",
                 value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Error",
                 operator: "EQUAL",
               },
             ],

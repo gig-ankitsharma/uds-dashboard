@@ -1,3 +1,5 @@
+import moment from "moment";
+
 // NOTE: this lsq-unified-dashboard-root value is also referenced in
 // the file postcss.config.js
 // so chnaging this will break all the css
@@ -31,4 +33,30 @@ export const addAlphaToHex = (hex: string, alphaPercentage: number) => {
   const alphaHex = alpha.toString(16).padStart(2, "0");
 
   return `#${hex}${alphaHex}`;
+};
+
+export const getIntervalForHistogram = (startDate: string, endDate: string) => {
+  const start = moment(startDate);
+  const end = moment(endDate);
+
+  // Check if in days
+  const diffInDays = start.diff(end, "days");
+  if (diffInDays > 1) {
+    if (diffInDays > 12) return "2d";
+    return "1d";
+  }
+
+  const diffInHours = start.diff(end, "hours");
+  if (diffInHours > 1) {
+    if (diffInHours > 12) return "2h";
+    return "1h";
+  }
+
+  const diffInMin = start.diff(end, "minutes");
+  if (diffInMin > 1) {
+    if (diffInMin > 10) return "10min";
+    return "1min";
+  }
+
+  return "1d";
 };
