@@ -15,14 +15,13 @@ import "./bar.css";
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
-  CHART_BASIC_INPUT_PROPS_DATA_TYPE,
   fetchCol,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
   setError,
   setLoading,
 } from "../reducer";
-import { CHART_OPTIONS_TYPE, NetworkError } from "../types";
+import { NetworkError } from "../types";
 import {
   GENERAL_MAPPING_DATA_TYPE,
   globalCommunicator,
@@ -57,12 +56,6 @@ const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
   x: 0,
   y: 0,
 };
-
-interface BAR_INPUT_DATA_TYPE
-  extends CHART_OPTIONS_TYPE,
-    CHART_BASIC_INPUT_PROPS_DATA_TYPE {
-  mappings?: MAPPING_ROW_DATA_TYPE | BAR_COL_DATA_DYNAMIC_MAPPER;
-}
 
 interface BAR_CHART_PROP_TYPE {
   style: CSSProperties;

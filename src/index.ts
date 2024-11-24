@@ -21,3 +21,5 @@ export { ENV } from "./reducer";
 export type { TABLE_COL_DATA_DYNAMIC_MAPPER } from "./charts";
 
 export type { BAR_COL_DATA_DYNAMIC_MAPPER } from "./charts";
+
+export { addColorNestedBarResData } from "./charts";
