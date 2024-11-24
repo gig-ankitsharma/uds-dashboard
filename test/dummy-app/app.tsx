@@ -18,11 +18,8 @@ import {
 import { useInit } from "../../src/hooks/useInit";
 import { TABLE_COL_DATA_DYNAMIC_MAPPER } from "../../src/";
 
-import LSQ_DASHBOARD_LIB from "../../src";
-import {
-  addColorNestedBarResData,
-  CHART_DATA_VALUE_TYPE,
-} from "../../src/charts";
+import LSQ_DASHBOARD_LIB, { addColorNestedBarResData } from "../../src";
+import { CHART_DATA_VALUE_TYPE } from "../../src/charts";
 
 enum InputDateType {
   START = "start",
