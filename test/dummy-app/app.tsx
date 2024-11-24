@@ -41,7 +41,7 @@ export function App() {
           {
             ErrorReason: {
               key: "ErrorReason",
-              value: "Error Reason",
+              value: "Error Type",
             },
             FunctionName: {
               key: "FunctionName",
@@ -353,8 +353,8 @@ export function App() {
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    // inputConfig.splice(0, 1);
-    // inputConfig.splice(1, 2);
+    // inputConfig.splice(0, 2);
+    // inputConfig.splice(1, 1);
     // inputConfig.splice(1, 2);
 
     // inputConfig.splice(2, 1);
@@ -367,7 +367,7 @@ export function App() {
   };
 
   const getToken = async () => {
-    if (localStorage.getItem("use-dummy-uds-apis") === "true") {
+    if (localStorage.getItem("use-dummy-uds-apis-token") === "true") {
       const dummyToken = "dummy token";
       return dummyToken;
     }

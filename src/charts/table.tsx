@@ -29,6 +29,7 @@ import {
   fetchCol,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
+  setError,
   setLoading,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "../reducer";
@@ -120,7 +121,35 @@ const tabularDataTransformer = (
 const sortTableData = (
   data: TRANSFORMED_TABLE_DATA_TYPE,
   sortColumn: string,
+  direction: SORT_DIRECTIONS,
 ): TRANSFORMED_TABLE_DATA_TYPE => {
+  const compareValues = (a: string | number, b: string | number) => {
+    if (typeof a === "string" && typeof b === "string") {
+      return a.localeCompare(b, undefined, {
+        sensitivity: "base",
+      });
+    } else {
+      return (a as number) - (b as number);
+    }
+  };
+
+  data.tbody.sort((a, b) => {
+    if (a[sortColumn] && b[sortColumn]) {
+      if (direction === SORT_DIRECTIONS.ASC) {
+        return compareValues(
+          a[sortColumn].originalVal,
+          b[sortColumn].originalVal,
+        );
+      } else {
+        return compareValues(
+          b[sortColumn].originalVal,
+          a[sortColumn].originalVal,
+        );
+      }
+    }
+
+    return 0;
+  });
   return data;
 };
 
@@ -135,7 +164,7 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
   const curChartDataConfig = useSelector(
     (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
   );
-  const { options, data, loading, fetchDataStatus } = curChartDataConfig;
+  const { options, data, loading, fetchDataStatus, error } = curChartDataConfig;
 
   // assign correct type to data
   // because input -> data is of TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[]
@@ -145,7 +174,6 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
     key: string;
     direction: SORT_DIRECTIONS;
   }>({ key: "", direction: SORT_DIRECTIONS.ASC });
-  const [error, setError] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [selectedFilterOption, setSelectedFilterOption] = useState<
     KEY_VALUE_PAIR_TYPE[]
@@ -166,21 +194,24 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
 
     const sortColumn = curHeader.dataset.sortAttr as string;
 
-    const normalizedTableDataReplica = { ...normalizedTableData };
-
-    const { tbody } = sortTableData(normalizedTableDataReplica, sortColumn);
-    normalizedTableDataReplica.tbody = tbody;
-
+    let direction = SORT_DIRECTIONS.ASC;
     if (sortColKey.key === sortColumn) {
       if (sortColKey.direction === SORT_DIRECTIONS.ASC) {
-        setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.DSC });
+        direction = SORT_DIRECTIONS.DSC;
       } else {
-        setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.ASC });
+        direction = SORT_DIRECTIONS.ASC;
       }
-    } else {
-      setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.ASC });
     }
 
+    setSortColKey({ key: sortColumn, direction });
+
+    const normalizedTableDataReplica = { ...normalizedTableData };
+    const { tbody } = sortTableData(
+      normalizedTableDataReplica,
+      sortColumn,
+      direction,
+    );
+    normalizedTableDataReplica.tbody = tbody;
     setNormalizedTableData(normalizedTableDataReplica);
   };
 
@@ -271,9 +302,13 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
               ? options.sortAttr
               : normalizedTableData.thead[0].key;
 
-            setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.ASC });
+            setSortColKey({ key: sortColumn, direction: SORT_DIRECTIONS.DSC });
 
-            const { tbody } = sortTableData(normalizedTableData, sortColumn);
+            const { tbody } = sortTableData(
+              normalizedTableData,
+              sortColumn,
+              SORT_DIRECTIONS.DSC,
+            );
             normalizedTableData.tbody = tbody;
           }
 
@@ -281,11 +316,26 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
         }
       } catch (e) {
         if (e instanceof NetworkError) {
-          setError(`Network error with status: ${e.statusCode}`);
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `Network error with status: ${e.statusCode}`,
+            }),
+          );
         } else if (e instanceof Error) {
-          setError(`General error: ${e.message}`);
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `General error: ${e.message}`,
+            }),
+          );
         } else {
-          setError("Unknown error occurred");
+          dispatch(
+            setError({
+              configKey,
+              errMsg: "Unknown error occurred",
+            }),
+          );
         }
       }
 
@@ -438,18 +488,23 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
                     data-sort-attr={th.key}
                     onClick={onSortColClick}
                   >
-                    <ul>
+                    <ul className="flex">
                       <li>{th.mappedKey || th.key}</li>
                       <li>
                         {sortColKey.key === th.key && (
                           <>
                             {sortColKey.direction === SORT_DIRECTIONS.ASC && (
-                              <ArrowDropDownIcon />
-                            )}
-                            {sortColKey.direction === SORT_DIRECTIONS.DSC && (
                               <ArrowDropUpIcon />
                             )}
+                            {sortColKey.direction === SORT_DIRECTIONS.DSC && (
+                              <ArrowDropDownIcon />
+                            )}
                           </>
+                        )}
+                        {sortColKey.key != th.key && (
+                          <section className="w-4 opacity-0">
+                            <ArrowDropDownIcon />
+                          </section>
                         )}
                       </li>
                     </ul>

@@ -279,6 +279,13 @@ export const gridSlice = createSlice({
         show: loading,
       };
     },
+    setError: (
+      state,
+      action: PayloadAction<{ configKey: string; errMsg: string }>,
+    ) => {
+      const { configKey, errMsg } = action.payload;
+      state.config[configKey].error = errMsg;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -366,7 +373,7 @@ export const gridSlice = createSlice({
 });
 
 // Action creators are generated for each case reducer function
-export const { addRow, addCol, addTab, addData, setLoading } =
+export const { addRow, addCol, addTab, addData, setLoading, setError } =
   gridSlice.actions;
 
 export const gridReducer = gridSlice.reducer;

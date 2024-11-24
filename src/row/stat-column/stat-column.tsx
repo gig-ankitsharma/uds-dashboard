@@ -13,6 +13,7 @@ import {
   TABULAR_CHART_RESPONSE_DATA_TYPE,
   fetchCol,
   isTabularChartResArrayType,
+  setError,
   setLoading,
 } from "../../reducer";
 import {
@@ -75,9 +76,8 @@ export function StatCards({ configKey }: STAT_CARD_TYPE) {
   const curChartDataConfig = useSelector(
     (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
   );
-  const { data, loading, fetchDataStatus } = curChartDataConfig;
+  const { data, loading, fetchDataStatus, error } = curChartDataConfig;
 
-  const [error, setError] = useState("");
   const [normalizedStatData, setNormalizedStatData] =
     useState<STAT_CARD_INPUT_DATA_TYPE>();
 
@@ -164,11 +164,26 @@ export function StatCards({ configKey }: STAT_CARD_TYPE) {
         }
       } catch (e) {
         if (e instanceof NetworkError) {
-          setError(`Network error with status: ${e.statusCode}`);
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `Network error with status: ${e.statusCode}`,
+            }),
+          );
         } else if (e instanceof Error) {
-          setError(`General error: ${e.message}`);
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `General error: ${e.message}`,
+            }),
+          );
         } else {
-          setError("Unknown error occurred");
+          dispatch(
+            setError({
+              configKey,
+              errMsg: "Unknown error occurred",
+            }),
+          );
         }
       }
 

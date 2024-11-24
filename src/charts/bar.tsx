@@ -19,6 +19,7 @@ import {
   fetchCol,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
+  setError,
   setLoading,
 } from "../reducer";
 import { CHART_OPTIONS_TYPE, NetworkError } from "../types";
@@ -75,9 +76,8 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
   );
 
-  const { options, data, loading, fetchDataStatus } = curChartDataConfig;
+  const { options, data, loading, fetchDataStatus, error } = curChartDataConfig;
 
-  const [error, setError] = useState("");
   const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
     [],
   );
@@ -152,11 +152,26 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
         }
       } catch (e) {
         if (e instanceof NetworkError) {
-          setError(`Network error with status: ${e.statusCode}`);
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `Network error with status: ${e.statusCode}`,
+            }),
+          );
         } else if (e instanceof Error) {
-          setError(`General error: ${e.message}`);
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `General error: ${e.message}`,
+            }),
+          );
         } else {
-          setError("Unknown error occurred");
+          dispatch(
+            setError({
+              configKey,
+              errMsg: "Unknown error occurred",
+            }),
+          );
         }
       }
 
