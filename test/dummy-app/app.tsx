@@ -268,7 +268,34 @@ export function App() {
         }
       });
 
-      const trimmedData = data.slice(0, 15);
+      const trimmedData = data.slice(0, 15).map((lappData) => {
+        if (Array.isArray(lappData.value)) {
+          if (lappData.value) {
+            let addSuccessCount = true,
+              addErrorCount = true;
+            for (let i = 0; i < lappData.value.length; i++) {
+              const executionCountData = lappData.value[i];
+              if (executionCountData.label === "Success") {
+                addSuccessCount = false;
+              }
+
+              if (executionCountData.label === "Error") {
+                addErrorCount = false;
+              }
+            }
+
+            if (addSuccessCount) {
+              lappData.value.unshift({ label: "Success", value: 0 });
+            }
+
+            if (addErrorCount) {
+              lappData.value.push({ label: "Error", value: 0 });
+            }
+          }
+        }
+
+        return lappData;
+      });
 
       const colappings = {
         Success: {
@@ -350,13 +377,13 @@ export function App() {
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    inputConfig.splice(0, 2);
-    inputConfig.splice(1, 1);
+    inputConfig.splice(0, 1);
+    inputConfig.splice(1, 2);
     // inputConfig.splice(1, 2);
 
     // inputConfig.splice(2, 1);
     // inputConfig.splice(3, 1);
-    inputConfig[0].cols.splice(1, 1);
+    // inputConfig[0].cols.splice(1, 1);
     // ignore all above ^ rowData inputs if required
 
     // @ts-ignore
@@ -460,7 +487,7 @@ export function App() {
               {
                 <LSQ_DASHBOARD_LIB
                   rowData={rowData}
-                  env={ENV.dev}
+                  env={ENV.test}
                   filters={filters}
                   getToken={getToken}
                   notifyAppLoaderStatus={(loadingStatus) => {

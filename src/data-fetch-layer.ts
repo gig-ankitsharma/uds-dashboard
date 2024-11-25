@@ -338,7 +338,7 @@ axios.interceptors.response.use(
     // Check if it's a 403 status and if it hasn't been retried yet
     if (
       error.response &&
-      error.response.status === 403 &&
+      (error.response.status === 403 || error.response.status === 401) &&
       !originalRequest._retry
     ) {
       originalRequest._retry = true; // Mark the request as retried to avoid infinite loops

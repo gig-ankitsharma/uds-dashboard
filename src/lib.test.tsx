@@ -19,6 +19,7 @@ test("renders lsq unified dashboard library entry component", () => {
       }}
       // region=""
       host=""
+      notifyAppLoaderStatus={() => {}}
     />,
   );
   const headerElem = screen.getByText(/Lapps Dasboard/i);

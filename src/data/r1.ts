@@ -1,3 +1,91 @@
+const actualApiData = [
+  {
+    aggr: [
+      {
+        data: [
+          {
+            label: "Success",
+            value: [],
+          },
+          {
+            label: "Error",
+            value: [
+              {
+                label: "InvalidInvocation",
+                value: 20,
+              },
+              {
+                label: "CodeError",
+                value: 3,
+              },
+            ],
+          },
+        ],
+        errors: {},
+        success: true,
+        status: "SUCCESS",
+      },
+    ],
+  },
+  {
+    aggr: [
+      {
+        data: [
+          {
+            label: "Success",
+            value: 2072,
+          },
+          {
+            label: "Error",
+            value: 1000,
+          },
+          {
+            label: "Queued",
+            value: 628,
+          },
+          {
+            label: "Scheduled",
+            value: 639,
+          },
+          {
+            label: "Deferred",
+            value: 180,
+          },
+          {
+            label: "Awaiting",
+            value: 746,
+          },
+        ],
+      },
+    ],
+  },
+  // sub fields of donut tooltip
+  {
+    data: [
+      {
+        label: "Success",
+        value: [],
+      },
+      {
+        label: "Error",
+        value: [
+          {
+            label: "InvalidInvocation",
+            value: 14,
+          },
+          {
+            label: "CodeError",
+            value: 3,
+          },
+        ],
+      },
+    ],
+    errors: {},
+    success: true,
+    status: "SUCCESS",
+  },
+];
+
 export const r1 = [
   // stat cards 1, 2, and 3
   {
@@ -425,69 +513,6 @@ export const r1 = [
             ],
           },
         },
-      },
-    ],
-  },
-];
-
-const actualApiData = [
-  {
-    aggr: [
-      {
-        data: [
-          {
-            label: "Success",
-            value: [],
-          },
-          {
-            label: "Error",
-            value: [
-              {
-                label: "InvalidInvocation",
-                value: 20,
-              },
-              {
-                label: "CodeError",
-                value: 3,
-              },
-            ],
-          },
-        ],
-        errors: {},
-        success: true,
-        status: "SUCCESS",
-      },
-    ],
-  },
-  {
-    aggr: [
-      {
-        data: [
-          {
-            label: "Success",
-            value: 2072,
-          },
-          {
-            label: "Error",
-            value: 1000,
-          },
-          {
-            label: "Queued",
-            value: 628,
-          },
-          {
-            label: "Scheduled",
-            value: 639,
-          },
-          {
-            label: "Deferred",
-            value: 180,
-          },
-          {
-            label: "Awaiting",
-            value: 746,
-          },
-        ],
       },
     ],
   },

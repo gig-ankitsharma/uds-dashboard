@@ -181,6 +181,9 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     fetchData();
   }, [data]);
 
+  // usually fetchDataStatus is set true only once
+  // i.e. when the app is loaded in the browser for
+  // the first time
   useEffect(() => {
     if (fetchDataStatus) {
       dispatch(
