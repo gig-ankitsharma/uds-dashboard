@@ -152,6 +152,11 @@ export const isTabularChartResArrayType = (
   return true;
 };
 
+export interface CHART_BASIC_INPUT_PROPS_DATA_TYPE {
+  loading: boolean;
+  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
+}
+
 export interface CONFIG_DATA_TYPE extends CHART_OPTIONS_TYPE {
   data:
     | null
@@ -160,7 +165,6 @@ export interface CONFIG_DATA_TYPE extends CHART_OPTIONS_TYPE {
   api: API_DATA_TYPE;
   loading: {
     show: boolean;
-    isMulti?: boolean;
   };
   error: string;
 }
@@ -275,6 +279,13 @@ export const gridSlice = createSlice({
         show: loading,
       };
     },
+    setError: (
+      state,
+      action: PayloadAction<{ configKey: string; errMsg: string }>,
+    ) => {
+      const { configKey, errMsg } = action.payload;
+      state.config[configKey].error = errMsg;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -297,6 +308,8 @@ export const gridSlice = createSlice({
         // TODO: check why there is incopatibility
         // @ts-ignore
         state.config[key].data = action.payload;
+
+        state.config[key].fetchDataStatus = false;
       })
       .addCase(fetchCol.rejected, (state, action) => {
         const error = action.error.message;
@@ -308,6 +321,8 @@ export const gridSlice = createSlice({
 
         state.config[key].error =
           error || "Something went wrong, Please try again";
+
+        state.config[key].fetchDataStatus = false;
       })
       // fetchCol - END
       // switchTab - START
@@ -350,13 +365,15 @@ export const gridSlice = createSlice({
 
         state.config[configKey].error =
           error || "Something went wrong, Please try again";
+
+        state.tabs[activeTabKey].config.isActive = true;
       });
     // switchTab - END
   },
 });
 
 // Action creators are generated for each case reducer function
-export const { addRow, addCol, addTab, addData, setLoading } =
+export const { addRow, addCol, addTab, addData, setLoading, setError } =
   gridSlice.actions;
 
 export const gridReducer = gridSlice.reducer;

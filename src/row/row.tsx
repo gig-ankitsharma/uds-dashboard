@@ -32,10 +32,7 @@ import {
   NetworkError,
   STAT_COL_MAPPING_DETAILS_TYPE,
 } from "../types";
-import {
-  globalCommunicator,
-  MAPPING_ROW_DATA_TYPE,
-} from "../inter-module-communicator";
+import { globalCommunicator } from "../inter-module-communicator";
 import { arrayToObject } from "../common";
 import { colors } from "../theme";
 
@@ -127,6 +124,7 @@ export function Rows({
               };
 
               const config: CONFIG_DATA_TYPE = {
+                fetchDataStatus: true,
                 type: tab.type,
                 data: null,
                 api: {
@@ -197,6 +195,7 @@ export function Rows({
 
               const configKey = `config-${configCount++}`;
               const config: CONFIG_DATA_TYPE = {
+                fetchDataStatus: true,
                 type: col.type,
                 data: null,
                 api: {
@@ -253,6 +252,7 @@ export function Rows({
 
               const configKey = `config-${configCount++}`;
               const config: CONFIG_DATA_TYPE = {
+                fetchDataStatus: true,
                 type: col.type,
                 api: {
                   payload: {
@@ -263,7 +263,6 @@ export function Rows({
                 data: null,
                 loading: {
                   show: true,
-                  isMulti: true,
                 },
                 error: "",
               };
@@ -322,7 +321,8 @@ export function Rows({
         dispatch(initConfig({ env, host, token, filters, options }));
 
         // after the token is fetched the Unified dashboard is properly
-        // rendered in the application, so we can accept API calls requests safely
+        // rendered in the application, so we can initiate API calls requests
+        // to fetch the data for columns safely at this point
         canInitDataFetch.current = true;
       }
     } catch (e) {

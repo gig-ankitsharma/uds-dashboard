@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { CSSProperties, useEffect, useMemo } from "react";
+import React, { CSSProperties } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import "./column.css";
@@ -11,11 +11,8 @@ import { TableChart } from "../../charts/table";
 import {
   ROOT_STORE_TYPE,
   ROOT_STORE_DISPATCH_TYPE,
-  fetchCol,
   switchTab,
 } from "../../reducer";
-import { LoadingTableShimmer } from "../row";
-import { globalCommunicator } from "../../inter-module-communicator";
 import { StatCards } from "../stat-column/stat-column";
 
 export interface TABS_TYPE {
@@ -45,7 +42,6 @@ interface RENDER_CHART_PROP_TYPE {
 }
 
 function RenderCharts({ configKey }: RENDER_CHART_PROP_TYPE) {
-  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const style: CSSProperties = {};
 
   const curColConfig = useSelector((state: ROOT_STORE_TYPE) => {
@@ -53,108 +49,25 @@ function RenderCharts({ configKey }: RENDER_CHART_PROP_TYPE) {
   });
 
   if (curColConfig) {
-    const { type, options, data, loading, error } = curColConfig;
+    const { type } = curColConfig;
 
-    useEffect(() => {
-      // TODO: check why the useEffect is not triggered when loading
-      // changes when switching rapidly between tabs
-      // console.log(tabId, loading.show, "triggered api call");
-
-      if (loading.show) {
-        dispatch(
-          fetchCol({
-            configKey,
-          }),
-        );
-      }
-    }, [loading.show]);
-
-    const mappingsDetails = useMemo(() => {
-      const globalMapping = globalCommunicator.mappings;
-
-      if (globalMapping && globalMapping[configKey]) {
-        return globalMapping[configKey];
-      }
-
-      return null;
-    }, [configKey]);
-
-    if (loading.show) {
-      if (loading.isMulti) {
-        return (
-          <ul>
-            <li className="bg-white shadow-md">
-              <LoadingTableShimmer size={1} />
-            </li>
-            <li className="bg-white shadow-md my-4">
-              <LoadingTableShimmer size={1} />
-            </li>
-            <li className="bg-white shadow-md">
-              <LoadingTableShimmer size={1} />
-            </li>
-          </ul>
-        );
-      } else {
-        return <LoadingTableShimmer />;
-      }
-    }
-
-    if (data) {
-      return (
-        <>
-          {type === CHART_TYPE.BASIC_BARS && (
-            <BarChart
-              style={style}
-              input={{
-                type,
-                data,
-                options,
-                mappings: mappingsDetails,
-              }}
-            />
-          )}
-          {type === CHART_TYPE.BASIC_HISTOGRAM && (
-            <HistogramChart
-              style={style}
-              input={{
-                type,
-                data,
-                options,
-                mappings: mappingsDetails,
-              }}
-            />
-          )}
-          {type === CHART_TYPE.BASIC_DONUT && (
-            <DonutChart
-              style={style}
-              input={{
-                type,
-                data,
-                options,
-                mappings: mappingsDetails,
-              }}
-            />
-          )}
-          {type === CHART_TYPE.BASIC_TABLE && (
-            <TableChart
-              style={style}
-              input={{ type, data, options, mappings: mappingsDetails }}
-            />
-          )}
-          {type === CHART_TYPE.STAT_CARD && (
-            <StatCards input={{ type, data, mappings: mappingsDetails }} />
-          )}
-        </>
-      );
-    }
-
-    if (error) {
-      return (
-        <section className="error">
-          <p>{error}</p>
-        </section>
-      );
-    }
+    return (
+      <>
+        {type === CHART_TYPE.BASIC_BARS && (
+          <BarChart style={style} configKey={configKey} />
+        )}
+        {type === CHART_TYPE.BASIC_HISTOGRAM && (
+          <HistogramChart style={style} configKey={configKey} />
+        )}
+        {type === CHART_TYPE.BASIC_DONUT && (
+          <DonutChart style={style} configKey={configKey} />
+        )}
+        {type === CHART_TYPE.BASIC_TABLE && (
+          <TableChart style={style} configKey={configKey} />
+        )}
+        {type === CHART_TYPE.STAT_CARD && <StatCards configKey={configKey} />}
+      </>
+    );
   }
 
   return (
@@ -172,20 +85,11 @@ interface TABS_COLUMN_TYPE {
 function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
-  const tabs = useSelector((state: ROOT_STORE_TYPE) => {
-    const allTabs = state.grid.tabs;
-
-    const selectedTabs = [] as {
-      tabKey: string;
-      config: TABS_TYPE;
-      configKey: string;
-    }[];
-    for (let i = 0; i < tabKeys.length; i++) {
-      selectedTabs.push({ ...allTabs[tabKeys[i]], tabKey: tabKeys[i] });
-    }
-
-    return selectedTabs;
+  const allTabs = useSelector((state: ROOT_STORE_TYPE) => {
+    return state.grid.tabs;
   });
+
+  const tabs = tabKeys.map((tabKey) => ({ ...allTabs[tabKey], tabKey }));
 
   const { title, iconName, span } = config;
 
@@ -196,6 +100,12 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
       break;
     }
   }
+
+  const loading = useSelector((state: ROOT_STORE_TYPE) => {
+    const allConfigs = state.grid.config;
+    const activeTabConfigs = allConfigs[tabs[activeIndex].configKey];
+    return activeTabConfigs.loading.show;
+  });
 
   const style: CSSProperties = {
     flexGrow: span,
@@ -220,37 +130,53 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
         <section className="tabs-buttons pt-4">
           {tabs.map((t) => {
             const tab = t.config;
-            if (tab.isActive) {
+
+            if (loading) {
               return (
                 <button
                   key={tab.value}
-                  className="tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
+                  className={"tab-buttons py-2 px-6 border focus:outline-none"}
+                  disabled={true}
                 >
                   {tab.value}
                 </button>
               );
             } else {
-              return (
-                <button
-                  key={tab.value}
-                  className="tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
-                  onClick={() =>
-                    dispatch(
-                      switchTab({
-                        activeTabKey: t.tabKey,
-                        curTabKeys: tabKeys,
-                      }),
-                    )
-                  }
-                >
-                  {tab.value}
-                </button>
-              );
+              if (tab.isActive) {
+                return (
+                  <button
+                    key={tab.value}
+                    className={
+                      "tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
+                    }
+                  >
+                    {tab.value}
+                  </button>
+                );
+              } else {
+                return (
+                  <button
+                    key={tab.value}
+                    className={
+                      "tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
+                    }
+                    onClick={() =>
+                      dispatch(
+                        switchTab({
+                          activeTabKey: t.tabKey,
+                          curTabKeys: tabKeys,
+                        }),
+                      )
+                    }
+                  >
+                    {tab.value}
+                  </button>
+                );
+              }
             }
           })}
         </section>
         <section className="tabs-outlet py-4">
-          {/* TODO fix the TAB */}
           {tabs[activeIndex] && (
             <RenderCharts configKey={tabs[activeIndex].configKey} />
           )}

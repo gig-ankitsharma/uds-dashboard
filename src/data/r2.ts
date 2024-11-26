@@ -68,32 +68,32 @@ export const r2 = [
             data: [
               {
                 FunctionName: "da_36272_c73a4737",
-                ErrorReason: "InvalidInvocation",
+                RequestStatus: "InvalidInvocation",
                 value: 6,
               },
               {
                 FunctionName: "da_35926_7c431089",
-                ErrorReason: "CodeError",
+                RequestStatus: "CodeError",
                 value: 5,
               },
               {
                 FunctionName: "da_35466_6032c105",
-                ErrorReason: "CodeError",
+                RequestStatus: "CodeError",
                 value: 3,
               },
               {
                 FunctionName: "da_35361_49fcb46d",
-                ErrorReason: "CodeError",
+                RequestStatus: "CodeError",
                 value: 2,
               },
               {
                 FunctionName: "da_35361_d0e6accd",
-                ErrorReason: "InternalLambdaError",
+                RequestStatus: "InternalLambdaError",
                 value: 1,
               },
               {
                 FunctionName: "da_35466_70a3b0eb",
-                ErrorReason: "CodeError",
+                RequestStatus: "CodeError",
                 value: 1,
               },
             ],

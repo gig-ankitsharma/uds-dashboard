@@ -33,7 +33,7 @@ interface HISTOGRAM_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
 
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
-  input: HISTOGRAM_INPUT_DATA_TYPE;
+  configKey: string;
 }
 
 export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {

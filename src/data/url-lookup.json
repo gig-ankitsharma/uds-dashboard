@@ -1,5 +1,5 @@
 {
-  "dev": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
+  "dev": "http://localhost:5000",
   "test": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
   "stage": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
   "prod": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com"

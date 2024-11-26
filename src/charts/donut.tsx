@@ -1,22 +1,32 @@
 // @ts-ignore
-import React, { CSSProperties, useEffect, useRef, useState } from "react";
+import React, {
+  CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 import "./donut.css";
 
 import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 import { useStateMemo } from "../hooks/useStateMemo";
-import { CHART_OPTIONS_TYPE, NetworkError } from "../types";
+import { NetworkError } from "../types";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
+  fetchCol,
+  ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
+  setError,
+  setLoading,
 } from "../reducer";
-import { useInit } from "../hooks";
 import {
   GENERAL_MAPPING_DATA_TYPE,
+  globalCommunicator,
   MAPPING_ROW_DATA_TYPE,
 } from "../inter-module-communicator";
 import {
@@ -27,22 +37,14 @@ import {
 import { DynamicIconComponent } from "../icons";
 import { LoadingTableShimmer } from "../row/row";
 
-interface TRANSFORMED_DONUT_COL_DATA_TYPE {}
+interface TRANSFORMED_DONUT_COL_DATA_TYPE extends CHART_DATA_VALUE_TYPE {}
 
 // generic mapper function
 export type DONUT_COL_DATA_DYNAMIC_MAPPER = (
   data: CHART_DATA_VALUE_TYPE[],
-) => Promise<TRANSFORMED_DONUT_COL_DATA_TYPE> | TRANSFORMED_DONUT_COL_DATA_TYPE;
-
-interface DONUT_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
-  mappings?: MAPPING_ROW_DATA_TYPE | DONUT_COL_DATA_DYNAMIC_MAPPER;
-}
-
-interface DONUT_CHART_TYPE {
-  style: CSSProperties;
-  input: DONUT_INPUT_DATA_TYPE;
-}
+) =>
+  | Promise<TRANSFORMED_DONUT_COL_DATA_TYPE[]>
+  | TRANSFORMED_DONUT_COL_DATA_TYPE[];
 
 interface TOOLTIP_CONFIG_STATE_TYPE {
   show: boolean;
@@ -52,12 +54,18 @@ const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
   show: false,
   seriesIndex: null,
 };
+interface DONUT_CHART_TYPE {
+  style: CSSProperties;
+  configKey: string;
+}
+export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
+  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
-export function DonutChart({ input }: DONUT_CHART_TYPE) {
-  const { options, data, mappings } = input;
+  const curChartDataConfig = useSelector(
+    (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
+  );
+  const { options, data, loading, fetchDataStatus, error } = curChartDataConfig;
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
     [],
   );
@@ -80,52 +88,114 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
   tooltipTail.classList.add("tooltip-tail");
   withinPopupTooltipWrapper.append(tooltipTail);
 
-  useInit(async () => {
-    // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-    // for processing multiple aggregations use dynamic mapping function
-    const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-    const mutableData = convertToMutableData(rawData);
+  const mappings = useMemo(() => {
+    const globalMapping = globalCommunicator.mappings;
 
-    try {
-      if (typeof mappings === "function") {
-        const transData = await mappings(mutableData);
-        setNormalizedData(transData);
+    if (globalMapping && globalMapping[configKey]) {
+      const curMappings = globalMapping[configKey];
+
+      if (typeof curMappings === "function") {
+        return globalMapping[configKey] as DONUT_COL_DATA_DYNAMIC_MAPPER;
       } else {
-        if (mappings) {
-          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-            mutableData,
-            mappings,
-          );
-
-          setNormalizedData(transData);
-        } else {
-          const firstLvlMapping = rawData.reduce((acc, cur) => {
-            acc[cur.label] = {
-              key: cur.label,
-            };
-
-            return acc;
-          }, {} as GENERAL_MAPPING_DATA_TYPE);
-
-          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-            mutableData,
-            firstLvlMapping,
-          );
-
-          setNormalizedData(transData);
-        }
-      }
-    } catch (e) {
-      if (e instanceof NetworkError) {
-        setError(`Network error with status: ${e.statusCode}`);
-      } else if (e instanceof Error) {
-        setError(`General error: ${e.message}`);
-      } else {
-        setError("Unknown error occurred");
+        return globalMapping[configKey] as MAPPING_ROW_DATA_TYPE;
       }
     }
-    setLoading(false);
-  });
+
+    return null;
+  }, []);
+
+  const fetchData = useCallback(async () => {
+    if (data) {
+      dispatch(
+        setLoading({
+          configKey,
+          loading: true,
+        }),
+      );
+
+      // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+      // for processing multiple aggregations use dynamic mapping function
+      const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
+      const mutableData = convertToMutableData(rawData);
+
+      try {
+        if (typeof mappings === "function") {
+          const correctedTypeMapFunc =
+            mappings as DONUT_COL_DATA_DYNAMIC_MAPPER;
+          const transData = await correctedTypeMapFunc(mutableData);
+          setNormalizedData(transData);
+        } else {
+          if (mappings) {
+            const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+              mutableData,
+              mappings,
+            );
+
+            setNormalizedData(transData);
+          } else {
+            const firstLvlMapping = rawData.reduce((acc, cur) => {
+              acc[cur.label] = {
+                key: cur.label,
+              };
+
+              return acc;
+            }, {} as GENERAL_MAPPING_DATA_TYPE);
+
+            const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+              mutableData,
+              firstLvlMapping,
+            );
+
+            setNormalizedData(transData);
+          }
+        }
+      } catch (e) {
+        if (e instanceof NetworkError) {
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `Network error with status: ${e.statusCode}`,
+            }),
+          );
+        } else if (e instanceof Error) {
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `General error: ${e.message}`,
+            }),
+          );
+        } else {
+          dispatch(
+            setError({
+              configKey,
+              errMsg: "Unknown error occurred",
+            }),
+          );
+        }
+      }
+
+      dispatch(
+        setLoading({
+          configKey,
+          loading: false,
+        }),
+      );
+    }
+  }, [data]);
+
+  useEffect(() => {
+    fetchData();
+  }, [data]);
+
+  useEffect(() => {
+    if (fetchDataStatus) {
+      dispatch(
+        fetchCol({
+          configKey,
+        }),
+      );
+    }
+  }, [fetchDataStatus]);
 
   const label = options?.label ?? "";
   let chartLabelText = "";
@@ -145,7 +215,7 @@ export function DonutChart({ input }: DONUT_CHART_TYPE) {
     chartLabelText = sum.toString();
   }
 
-  if (loading) {
+  if (loading.show) {
     return (
       <section className="chart-wrapper">
         <LoadingTableShimmer />

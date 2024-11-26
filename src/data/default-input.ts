@@ -104,6 +104,15 @@ export const inputConfig = [
               },
             },
           },
+          {
+            endpoint: "/v1/es/dashboard/chart",
+            aggr: {
+              field: "RequestStatus",
+              subAgg: {
+                field: "ErrorReason",
+              },
+            },
+          },
         ],
         mockFilters: [
           {
@@ -306,6 +315,11 @@ export const inputConfig = [
             value: "Closed",
             operator: "EQUAL",
           },
+          {
+            key: "RequestStatus",
+            value: "Error",
+            operator: "EQUAL",
+          },
         ],
         options: {
           label: "Errors",
@@ -367,6 +381,7 @@ export const inputConfig = [
             enable: true,
             attr: "FunctionName",
           },
+          sortAttr: "value",
         },
       },
     ],

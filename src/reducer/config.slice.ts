@@ -1,19 +1,14 @@
 import {
   createAsyncThunk,
   createSlice,
-  Dispatch,
   PayloadAction,
   ThunkDispatch,
 } from "@reduxjs/toolkit";
 
 import urlsMap from "../data/url-lookup.json";
 import { API_RANGE_TYPE } from "../data-fetch-layer";
-import { ROOT_STORE_DISPATCH_TYPE, ROOT_STORE_TYPE } from "./store";
-import {
-  BAR_CHART_RESPONSE_DATA_TYPE,
-  fetchCol,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
-} from "./rows.slice";
+import { ROOT_STORE_TYPE } from "./store";
+import { fetchCol } from "./rows.slice";
 import { globalCommunicator } from "../inter-module-communicator";
 
 export enum ENV {

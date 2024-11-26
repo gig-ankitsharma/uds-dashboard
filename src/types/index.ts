@@ -1,4 +1,3 @@
-import { TRANSFORMED_TABLE_DATA_TYPE } from "../charts";
 import {
   API_FILTER_TYPE,
   API_PAYLOAD_DATA_TYPE,
@@ -30,6 +29,7 @@ export interface API_DATA_TYPE {
 
 // CHART_OPTIONS_TYPE is used in /src/row/column/column.tsx
 export interface CHART_OPTIONS_TYPE {
+  fetchDataStatus: boolean;
   type: CHART_TYPE;
   options?: {
     filter?: {
@@ -41,6 +41,7 @@ export interface CHART_OPTIONS_TYPE {
       attr: string;
     };
     label?: string;
+    sortAttr?: string;
   };
 }
 
@@ -105,4 +106,9 @@ export class NetworkError extends Error {
 export interface KEY_VALUE_PAIR_TYPE {
   key: string;
   value: string;
+}
+
+export enum SORT_DIRECTIONS {
+  ASC = "asc",
+  DSC = "dsc",
 }
