@@ -177,7 +177,7 @@ export const inputConfig = [
         tabs: [
           {
             type: "basic-bars",
-            value: "View Bar Graph",
+            icon: "BarChart",
             isActive: true,
             mappings: [
               {
@@ -224,7 +224,7 @@ export const inputConfig = [
           },
           {
             type: "basic-table",
-            value: "View Table Data",
+            icon: "TableRestaurant",
             aggr: [
               {
                 endpoint: "/v1/es/dashboard/tabular",

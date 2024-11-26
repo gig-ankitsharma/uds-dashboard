@@ -6,7 +6,7 @@ import "./column.css";
 
 import { CHART_TYPE } from "../../types";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
-import { icons } from "../../icons";
+import { DynamicIconComponent, icons } from "../../icons";
 import { TableChart } from "../../charts/table";
 import {
   ROOT_STORE_TYPE,
@@ -16,7 +16,8 @@ import {
 import { StatCards } from "../stat-column/stat-column";
 
 export interface TABS_TYPE {
-  value: string;
+  value?: string;
+  icon?: string;
   isActive: boolean;
 }
 
@@ -138,6 +139,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
                   className={"tab-buttons py-2 px-6 border focus:outline-none"}
                   disabled={true}
                 >
+                  {tab.icon && <DynamicIconComponent iconName={tab.icon} />}
                   {tab.value}
                 </button>
               );
@@ -150,6 +152,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
                       "tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
                     }
                   >
+                    {tab.icon && <DynamicIconComponent iconName={tab.icon} />}
                     {tab.value}
                   </button>
                 );
@@ -169,6 +172,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
                       )
                     }
                   >
+                    {tab.icon && <DynamicIconComponent iconName={tab.icon} />}
                     {tab.value}
                   </button>
                 );

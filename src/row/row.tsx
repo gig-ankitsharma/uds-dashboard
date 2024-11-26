@@ -114,6 +114,7 @@ export function Rows({
 
               const curTabData: TABS_TYPE = {
                 value: tab.value,
+                icon: tab.icon,
                 isActive: tab.isActive ? true : false,
               };
 

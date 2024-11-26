@@ -72,7 +72,8 @@ interface CHART_COL extends PLAIN_CHART_DETAILS {
 }
 
 interface TAB_DETAILS extends PLAIN_CHART_DETAILS {
-  value: string;
+  value?: string;
+  icon?: string;
   isActive?: boolean;
 }
 
