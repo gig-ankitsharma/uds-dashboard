@@ -1,4 +1,5 @@
 import { configureStore, Middleware } from "@reduxjs/toolkit";
+
 import { gridReducer } from "./rows.slice";
 import { configReducer } from "./config.slice";
 import listenerMiddleware from "./listener";

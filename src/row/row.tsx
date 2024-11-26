@@ -134,7 +134,7 @@ export function Rows({
                   },
                 },
                 loading: {
-                  show: true,
+                  show: tab.isActive ? true : false,
                 },
                 error: "",
               };

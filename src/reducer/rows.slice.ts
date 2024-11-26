@@ -60,9 +60,6 @@ export const switchTab = createAsyncThunk(
       token,
     });
 
-    if (globalCommunicator.notifyAppLoaderStatus)
-      globalCommunicator.notifyAppLoaderStatus(false);
-
     return res;
   },
 );
@@ -327,18 +324,19 @@ export const gridSlice = createSlice({
       // fetchCol - END
       // switchTab - START
       .addCase(switchTab.pending, (state, action) => {
-        const { curTabKeys } = action.meta.arg;
+        const { curTabKeys, activeTabKey } = action.meta.arg;
+
+        const configKey = state.tabs[activeTabKey].configKey;
+
+        state.config[configKey].loading = {
+          ...state.config[configKey].loading,
+          show: true,
+        };
 
         for (const index in curTabKeys) {
           const key = curTabKeys[index];
 
           state.tabs[key].config.isActive = false;
-          const configKey = state.tabs[key].configKey;
-
-          state.config[configKey].loading = {
-            ...state.config[configKey].loading,
-            show: true,
-          };
         }
       })
       .addCase(switchTab.fulfilled, (state, action) => {
