@@ -31,7 +31,8 @@ export interface CONFIG_API_AGGREGATION_TYPE {
 
 export type API_FILTER_TYPE = {
   key: string;
-  value: string;
+  value?: string;
+  values?: string[];
   operator: string;
 }[];
 

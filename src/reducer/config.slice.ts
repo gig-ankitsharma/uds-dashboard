@@ -6,7 +6,7 @@ import {
 } from "@reduxjs/toolkit";
 
 import urlsMap from "../data/url-lookup.json";
-import { API_RANGE_TYPE } from "../data-fetch-layer";
+import { API_FILTER_TYPE, API_RANGE_TYPE } from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
 import { fetchCol } from "./rows.slice";
 import { globalCommunicator } from "../inter-module-communicator";
@@ -18,8 +18,9 @@ export enum ENV {
   prod = "prod",
 }
 
-export interface ROWS_FILTERS_TYPE {
+export interface ROWS_QUERY_TYPE {
   dateRange: API_RANGE_TYPE;
+  filters: API_FILTER_TYPE;
 }
 
 export interface LIB_GLOBAL_OPTIONS_TYPE {
@@ -30,7 +31,7 @@ interface MASTER_CONFIG_DATA_TYPE {
   host?: string;
   env: ENV;
   token: string;
-  filters: ROWS_FILTERS_TYPE;
+  query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
 }
 
@@ -38,7 +39,7 @@ export interface INITIAL_STATE_TYPE {
   host: string;
   env: ENV;
   token: string;
-  filters: ROWS_FILTERS_TYPE;
+  query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
 }
 
@@ -46,12 +47,13 @@ const initialState: INITIAL_STATE_TYPE = {
   host: "",
   env: ENV.dev,
   token: "",
-  filters: {
+  query: {
     dateRange: {
       key: "",
       startDate: "",
       endDate: "",
     },
+    filters: [],
   },
   options: {
     noDataIcon: "",
@@ -60,11 +62,11 @@ const initialState: INITIAL_STATE_TYPE = {
 
 export const refetchAllRows = createAsyncThunk(
   "config/refetchAllRows",
-  async (req: { filters: ROWS_FILTERS_TYPE }, { dispatch, getState }) => {
+  async (req: { query: ROWS_QUERY_TYPE }, { dispatch, getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
     const configKeys = globalState.grid.configKeys;
 
-    dispatch(setFilters(req.filters));
+    dispatch(setFilters(req.query));
 
     const waitFetchCol = [];
     for (const key of configKeys) {
@@ -94,7 +96,7 @@ export const configSlice = createSlice({
   initialState,
   reducers: {
     initConfig: (state, action: PayloadAction<MASTER_CONFIG_DATA_TYPE>) => {
-      const { host, env, token, filters, options } = action.payload;
+      const { host, env, token, query, options } = action.payload;
       if (host) {
         state.host = host;
       } else {
@@ -102,11 +104,11 @@ export const configSlice = createSlice({
       }
       state.env = env;
       state.token = token;
-      state.filters = filters;
+      state.query = query;
       state.options = options;
     },
-    setFilters: (state, action: PayloadAction<ROWS_FILTERS_TYPE>) => {
-      state.filters = action.payload;
+    setFilters: (state, action: PayloadAction<ROWS_QUERY_TYPE>) => {
+      state.query = action.payload;
     },
   },
 });

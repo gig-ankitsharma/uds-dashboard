@@ -10,12 +10,13 @@ test("renders lsq unified dashboard library entry component", () => {
       getToken={() => {
         return new Promise((res) => res(""));
       }}
-      filters={{
+      query={{
         dateRange: {
           key: "@timestamp",
           startDate: "2023-10-16T00:00:00.000Z",
           endDate: "2024-11-17T00:00:00.000Z",
         },
+        filters: [],
       }}
       // region=""
       host=""

@@ -421,6 +421,13 @@ export function App() {
       startDate: "2023-12-16T00:00:00.000Z",
       endDate: "2024-11-17T00:00:00.000Z",
     },
+    filters: [
+      {
+        key: "FunctionName",
+        values: ["da_35361_db59a4cc", "da_35361_f88a52c8", "da_35361_156b3570"],
+        operator: "IN",
+      },
+    ],
   });
   const [dashboardLoading, setDashboardLoading] = useState(false);
 
@@ -451,6 +458,7 @@ export function App() {
         datePayload.end = val + "T00:00:00.000Z";
 
       return {
+        ...filters,
         dateRange: {
           ...filters.dateRange,
           startDate: datePayload.start,
@@ -488,7 +496,7 @@ export function App() {
                 <LSQ_DASHBOARD_LIB
                   rowData={rowData}
                   env={ENV.test}
-                  filters={filters}
+                  query={filters}
                   getToken={getToken}
                   notifyAppLoaderStatus={(loadingStatus) => {
                     setDashboardLoading(loadingStatus);

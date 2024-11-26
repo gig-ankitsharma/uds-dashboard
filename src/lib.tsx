@@ -3,7 +3,7 @@ import React from "react";
 import {
   store,
   ENV,
-  ROWS_FILTERS_TYPE,
+  ROWS_QUERY_TYPE,
   LIB_GLOBAL_OPTIONS_TYPE,
 } from "./reducer";
 import { Provider } from "react-redux";
@@ -19,7 +19,7 @@ export default function LSQ_DASHBOARD_LIB({
   rowData,
   env,
   host,
-  filters,
+  query,
   options = { noDataIcon: "VapingRooms" },
   getToken,
   notifyAppLoaderStatus,
@@ -29,7 +29,7 @@ export default function LSQ_DASHBOARD_LIB({
   rowData: MASTER_INPUT_BASIC_ROW_TYPE[];
   env: ENV;
   host?: string; // optional otherwise use lookup for url
-  filters: ROWS_FILTERS_TYPE;
+  query: ROWS_QUERY_TYPE;
   options?: LIB_GLOBAL_OPTIONS_TYPE;
   // region: string;
   getToken: () => Promise<string>;
@@ -45,7 +45,7 @@ export default function LSQ_DASHBOARD_LIB({
           input={rowData}
           env={env}
           host={host}
-          filters={filters}
+          query={query}
           options={options}
         />
       </section>

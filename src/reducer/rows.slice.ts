@@ -22,13 +22,20 @@ export const fetchCol = createAsyncThunk(
   "rows/fetchCol",
   async (req: FETCH_COL_REQUEST_TYPE, { getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token, filters } = globalState.config;
+    const { host, token, query } = globalState.config;
 
     const { api } = globalState.grid.config[req.configKey];
 
+    const { filters: localFilters, aggregations } = api.payload;
+
+    const normalizedApiReqPayload = {
+      filters: [...localFilters, ...query.filters],
+      aggregations,
+      range: query.dateRange,
+    };
+
     return await apiHandler.GET({
-      ...api.payload,
-      range: filters.dateRange,
+      ...normalizedApiReqPayload,
       host,
       token,
     });
@@ -44,7 +51,7 @@ export const switchTab = createAsyncThunk(
   "rows/switchTab",
   async (req: FETCH_TAB_COL_REQUEST_TYPE, { getState, dispatch }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token, filters } = globalState.config;
+    const { host, token, query } = globalState.config;
 
     const configKey = globalState.grid.tabs[req.activeTabKey].configKey;
 
@@ -53,9 +60,16 @@ export const switchTab = createAsyncThunk(
     globalCommunicator.notifyAppLoaderStatus &&
       globalCommunicator.notifyAppLoaderStatus(true);
 
+    const { filters: localFilters, aggregations } = api.payload;
+
+    const normalizedApiReqPayload = {
+      filters: [...localFilters, ...query.filters],
+      aggregations,
+      range: query.dateRange,
+    };
+
     const res = await apiHandler.GET({
-      ...api.payload,
-      range: filters.dateRange,
+      ...normalizedApiReqPayload,
       host,
       token,
     });

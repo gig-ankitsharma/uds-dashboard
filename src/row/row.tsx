@@ -24,7 +24,7 @@ import {
   refetchAllRows,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
-  ROWS_FILTERS_TYPE,
+  ROWS_QUERY_TYPE,
 } from "../reducer";
 import {
   LABEL_MAPPING_TYPE,
@@ -76,7 +76,7 @@ interface ROWS_INPUT_DATA_TYPE {
   input: MASTER_INPUT_BASIC_ROW_TYPE[];
   env: ENV;
   host?: string;
-  filters: ROWS_FILTERS_TYPE;
+  query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
 }
 
@@ -84,7 +84,7 @@ export function Rows({
   input,
   env,
   host,
-  filters,
+  query,
   options,
 }: ROWS_INPUT_DATA_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
@@ -318,7 +318,7 @@ export function Rows({
       if (globalCommunicator.getToken) {
         const token = await globalCommunicator.getToken();
 
-        dispatch(initConfig({ env, host, token, filters, options }));
+        dispatch(initConfig({ env, host, token, query, options }));
 
         // after the token is fetched the Unified dashboard is properly
         // rendered in the application, so we can initiate API calls requests
@@ -345,11 +345,11 @@ export function Rows({
     if (canInitDataFetch.current) {
       dispatch(
         refetchAllRows({
-          filters,
+          query,
         }),
       );
     }
-  }, [filters]);
+  }, [query]);
 
   // load the rows from the store
   const rows = useSelector((state: ROOT_STORE_TYPE) => state.grid.rowkeys);
