@@ -199,26 +199,26 @@ export const inputConfig = [
                     field: "RequestStatus",
                   },
                 },
-              },
-            ],
-            mockFilters: [
-              {
-                name: "r2",
-                id: 0,
-                tabId: 0,
-                isTab: true,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
+                mockFilters: [
+                  {
+                    name: "r2",
+                    id: 0,
+                    tabId: 0,
+                    isTab: true,
+                  },
+                ],
+                filters: [
+                  {
+                    key: "Client",
+                    value: "System",
+                    operator: "EQUAL",
+                  },
+                  {
+                    key: "Stage",
+                    value: "Closed",
+                    operator: "EQUAL",
+                  },
+                ],
               },
             ],
           },
@@ -235,26 +235,26 @@ export const inputConfig = [
                     field: "RequestStatus",
                   },
                 },
-              },
-            ],
-            mockFilters: [
-              {
-                name: "r2",
-                id: 0,
-                tabId: 1,
-                isTab: true,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
+                mockFilters: [
+                  {
+                    name: "r2",
+                    id: 0,
+                    tabId: 1,
+                    isTab: true,
+                  },
+                ],
+                filters: [
+                  {
+                    key: "Client",
+                    value: "System",
+                    operator: "EQUAL",
+                  },
+                  {
+                    key: "Stage",
+                    value: "Closed",
+                    operator: "EQUAL",
+                  },
+                ],
               },
             ],
           },
@@ -307,29 +307,29 @@ export const inputConfig = [
             aggr: {
               field: "ErrorReason",
             },
-          },
-        ],
-        mockFilters: [
-          {
-            name: "r3",
-            id: 0,
-          },
-        ],
-        filters: [
-          {
-            key: "Client",
-            value: "System",
-            operator: "EQUAL",
-          },
-          {
-            key: "Stage",
-            value: "Closed",
-            operator: "EQUAL",
-          },
-          {
-            key: "RequestStatus",
-            value: "Error",
-            operator: "EQUAL",
+            mockFilters: [
+              {
+                name: "r3",
+                id: 0,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Error",
+                operator: "EQUAL",
+              },
+            ],
           },
         ],
         options: {
@@ -349,24 +349,24 @@ export const inputConfig = [
                 field: "ErrorReason",
               },
             },
-          },
-        ],
-        mockFilters: [
-          {
-            name: "r3",
-            id: 2,
-          },
-        ],
-        filters: [
-          {
-            key: "Client",
-            value: "System",
-            operator: "EQUAL",
-          },
-          {
-            key: "Stage",
-            value: "Closed",
-            operator: "EQUAL",
+            mockFilters: [
+              {
+                name: "r3",
+                id: 2,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
           },
         ],
         mappings: [

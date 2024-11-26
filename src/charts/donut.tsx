@@ -276,7 +276,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
            * @param opts
            */
           mouseLeave: function () {
-            // setTooltipConfig({ ...defaultTooltipState });
+            setTooltipConfig({ ...defaultTooltipState });
           },
           /**
            *
