@@ -36,27 +36,33 @@ export const addAlphaToHex = (hex: string, alphaPercentage: number) => {
 };
 
 export const getIntervalForHistogram = (startDate: string, endDate: string) => {
-  const start = moment(startDate);
-  const end = moment(endDate);
+  const IntervalTimeMapping = [
+    { unit: "m", ms: 60 * 1000, allowedMultiples: [30, 15, 1] },
+    { unit: "h", ms: 60 * 60 * 1000, allowedMultiples: [12, 6, 3, 1] },
+    { unit: "d", ms: 24 * 60 * 60 * 1000, allowedMultiples: [3, 2, 1] },
+    { unit: "w", ms: 7 * 24 * 60 * 60 * 1000, allowedMultiples: [2, 1] },
+    { unit: "M", ms: 30 * 24 * 60 * 60 * 1000, allowedMultiples: [6, 3, 2, 1] },
+    { unit: "y", ms: 365 * 24 * 60 * 60 * 1000 },
+  ];
 
-  // Check if in days
-  const diffInDays = start.diff(end, "days");
-  if (diffInDays > 1) {
-    if (diffInDays > 12) return "2d";
-    return "1d";
+  const timeDifference =
+    new Date(endDate).getTime() - new Date(startDate).getTime();
+
+  for (const timeMapping of IntervalTimeMapping) {
+    if (Array.isArray(timeMapping.allowedMultiples)) {
+      let prevMultiple: number | null = null;
+      for (const multiple of timeMapping.allowedMultiples) {
+        const abcd = Math.round(timeDifference / (multiple * timeMapping.ms));
+        if (8 >= abcd || 12 >= abcd) {
+          prevMultiple = multiple;
+        } else if (prevMultiple) break;
+      }
+      if (prevMultiple) return `${prevMultiple}${timeMapping.unit}`;
+    } else {
+      const multiple = Math.round(timeDifference / 8);
+      return `${multiple}${timeMapping.unit}`;
+    }
   }
 
-  const diffInHours = start.diff(end, "hours");
-  if (diffInHours > 1) {
-    if (diffInHours > 12) return "2h";
-    return "1h";
-  }
-
-  const diffInMin = start.diff(end, "minutes");
-  if (diffInMin > 1) {
-    if (diffInMin > 10) return "10min";
-    return "1min";
-  }
-
-  return "1d";
+  return "1y";
 };

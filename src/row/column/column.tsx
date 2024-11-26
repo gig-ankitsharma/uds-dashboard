@@ -77,7 +77,7 @@ function RenderCharts({ configKey }: RENDER_CHART_PROP_TYPE) {
       }
 
       return null;
-    }, []);
+    }, [configKey]);
 
     if (loading.show) {
       if (loading.isMulti) {

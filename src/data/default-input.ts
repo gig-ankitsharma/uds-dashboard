@@ -380,12 +380,11 @@ export const inputConfig = [
         tabs: [
           {
             type: "basic-histo",
-            value: "All (1004)",
-            isActive: true,
+            value: "All",
             mappings: [
               {
                 key: "Success",
-                color: "#FFF",
+                color: "#189F3F",
               },
               {
                 key: "Error",
@@ -431,7 +430,7 @@ export const inputConfig = [
           },
           {
             type: "basic-histo",
-            value: "Success (802)",
+            value: "Success",
             mappings: [
               {
                 key: "Success",
@@ -482,7 +481,8 @@ export const inputConfig = [
           },
           {
             type: "basic-histo",
-            value: "Errors (202)",
+            value: "Errors",
+            isActive: true,
             mappings: [
               {
                 key: "Error",

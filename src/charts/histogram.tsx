@@ -44,13 +44,7 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
   const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
     [],
   );
-
-  // const [tooltipConfig, setTooltipConfig] = useStateMemo(
-  //   defaultTooltipState,
-  //   (prevState, curState) => {
-  //     return prevState.seriesIndex !== curState.seriesIndex;
-  //   },
-  // );
+  const colorMapping = [];
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
 
@@ -58,6 +52,7 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
     try {
       // for static mapping only one aggregation data (i.e. first aggregation) will be processed
       // for processing multiple aggregations use dynamic mapping function
+      // TODO: for date-histogram generate all the possible data points and then insert the api data into it. 
       const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
       const mutableData = convertToMutableData(rawData);
       if (typeof mappings === "function") {
@@ -119,7 +114,7 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
     for (let i = 0; i < normalizedData.length; ++i) {
       const curSeries = normalizedData[i];
       xAxisLabelSet.add(curSeries.label);
-
+      // TODO: show the datetime in user date format
       // captures the second level value attribute in the normalizedData
       if (Array.isArray(curSeries.value)) {
         for (let j = 0; j < curSeries.value.length; ++j) {
@@ -154,6 +149,10 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
         name: label,
         data: serializedData,
       });
+
+      if (mappings?.[label]?.color) {
+        colorMapping.push(mappings[label].color);
+      }
     }
 
     const chartOptions: ApexCharts.ApexOptions = {
@@ -166,46 +165,27 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
           enabled: false,
         },
       },
-      // plotOptions: {
-      //   bar: {
-      //     horizontal: false,
-      //     dataLabels: {
-      //       position: "top",
-      //     },
-      //   },
-      // },
-      // dataLabels: {
-      //   enabled: true,
-      //   offsetX: 0,
-      //   offsetY: 5,
-      //   style: {
-      //     fontSize: "12px",
-      //     colors: ["#fff"],
-      //   },
-      // },
-      // stroke: {
-      //   show: true,
-      //   width: 2,
-      //   colors: ["#fff"],
-      // },
       xaxis: {
-        // type: "datetime",
-        // categories: ["123", "234"],
         categories: [...xAxisLabelSet],
+        axisBorder: {
+          show: false,
+        },
+        axisTicks: {
+          show: false,
+        },
       },
-      // tooltip: {
-      //   x: {
-      //     format: "dd/MM/yy HH:mm",
-      //   },
-      // },
+      tooltip: {
+        x: {
+          format: "dd/MM/yy HH:mm",
+        },
+      },
       yaxis: [
         {
-          axisTicks: {
-            show: true,
-          },
           axisBorder: {
-            show: true,
-            color: "#929292",
+            show: false,
+          },
+          axisTicks: {
+            show: false,
           },
           labels: {
             style: {
@@ -217,22 +197,27 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
           },
         },
       ],
-      // colors: [
-      //   // TODO: bug bar color changes when hovered over the bars
-      //   // @ts-ignore
-      //   function (props) {
-      //     const { seriesIndex, dataPointIndex } = props;
-      //     const curSeriesVal = normalizedData[dataPointIndex].value;
-
-      //     if (Array.isArray(curSeriesVal)) {
-      //       if (curSeriesVal && curSeriesVal[seriesIndex]) {
-      //         return curSeriesVal[seriesIndex].color;
-      //       }
-      //     }
-
-      //     return "#000000";
-      //   },
-      // ],
+      stroke: {
+        width: 2,
+        curve: "smooth",
+      },
+      markers: {
+        size: 4,
+      },
+      colors: colorMapping,
+      grid: {
+        xaxis: {
+          lines: {
+            show: true,
+          },
+        },
+        yaxis: {
+          lines: {
+            show: true,
+          },
+        },
+        strokeDashArray: 3,
+      },
     };
 
     return (
@@ -269,107 +254,4 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
       </section>
     );
   }
-
-  return (
-    // <ReactApexChart
-    //   options={
-    //     {
-    //       chart: {
-    //         type: "line",
-    //         toolbar: {
-    //           show: false,
-    //         },
-    //         zoom: {
-    //           enabled: false,
-    //         },
-    //       },
-    //       dataLabels: {
-    //         enabled: false,
-    //       },
-    //       stroke: {
-    //         curve: "straight",
-    //       },
-    //       title: {
-    //         text: "Product Trends by Month",
-    //         align: "left",
-    //       },
-    //       // grid: {
-    //       //   row: {
-    //       //     colors: ["#f3f3f3", "transparent"], // takes an array which will be repeated on columns
-    //       //     opacity: 0.5,
-    //       //   },
-    //       // },
-    //       xaxis: {
-    //         type: "category",
-    //         categories: [
-    //           "Jan",
-    //           "Feb",
-    //           "Mar",
-    //           "Apr",
-    //           "May",
-    //           "Jun",
-    //           "Jul",
-    //           "Aug",
-    //           "Sep",
-    //         ],
-    //       },
-    //     }
-    //     // chartOptions
-    //   }
-    //   series={[
-    //     {
-    //       name: "Desktops",
-    //       data: [10, 41, 35, 51, 49, 62, 69, 91, 148],
-    //     },
-    //     {
-    //       name: "Laptops",
-    //       data: [148, 91, 69, 62, 49, 51, 35, 41, 10],
-    //     },
-    //   ]}
-    //   type="line"
-    //   height={350}
-    // />
-    <ReactApexChart
-      type="line"
-      series={[
-        {
-          name: "Series 1",
-          data: [
-            [1731996000000, 34],
-            [1731999600000, 43],
-            [1732003200000, 31],
-            [1732006800000, 43],
-            [1732014000000, 33],
-            [1732017600000, 52],
-          ],
-        },
-      ]}
-      options={{
-        chart: {
-          type: "line",
-          toolbar: {
-            show: false,
-          },
-          zoom: {
-            enabled: false,
-          },
-          // id: "basic-bar",
-        },
-        dataLabels: {
-          enabled: false,
-        },
-        stroke: {
-          curve: "smooth",
-        },
-        xaxis: {
-          type: "datetime",
-        },
-        markers: {
-          size: 2,
-        },
-      }}
-      height={"100%"}
-      width={"100%"}
-    ></ReactApexChart>
-  );
 }

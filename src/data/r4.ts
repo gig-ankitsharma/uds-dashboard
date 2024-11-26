@@ -13,6 +13,10 @@ export const r4 = [
                     label: "Success",
                     value: 2,
                   },
+                  {
+                    label: "Error",
+                    value: 1,
+                  },
                 ],
               },
               {
