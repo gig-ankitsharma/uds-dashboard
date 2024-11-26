@@ -2,9 +2,11 @@ import lib from "./lib";
 
 export default lib;
 
-export type { MASTER_INPUT_BASIC_ROW_TYPE } from "./types";
-
-export type { TRANSFORMED_TABLE_DATA_TYPE } from "./charts";
+export type {
+  MASTER_INPUT_BASIC_ROW_TYPE,
+  TRANSFORMED_TABLE_TBODY_DATA_TYPE,
+  TRANSFORMED_TABLE_THEAD_DATA_TYPE,
+} from "./types";
 
 export type {
   BAR_CHART_RESPONSE_DATA_TYPE,
@@ -18,8 +20,13 @@ export type {
 
 export { ENV } from "./reducer";
 
-export type { TABLE_COL_DATA_DYNAMIC_MAPPER } from "./charts";
-
-export type { BAR_COL_DATA_DYNAMIC_MAPPER } from "./charts";
+export type {
+  TABLE_COL_DATA_DYNAMIC_MAPPER,
+  BAR_COL_DATA_DYNAMIC_MAPPER,
+  DONUT_COL_DATA_DYNAMIC_MAPPER,
+  CHART_DATA_VALUE_TYPE,
+  TRANSFORMED_TABLE_DATA_TYPE,
+  TRANSFORMED_DONUT_COL_DATA_TYPE,
+} from "./charts";
 
 export { addColorNestedBarResData } from "./charts";

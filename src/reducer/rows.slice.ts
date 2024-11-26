@@ -2,7 +2,11 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
 import { COLS_DATA_TYPE } from "../row/row";
-import { apiHandler } from "../data-fetch-layer";
+import {
+  API_PAYLOAD_DATA_TYPE,
+  apiHandler,
+  CONFIG_API_AGGREGATION_TYPE,
+} from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
 import { TABS_TYPE } from "../row/column/column";
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE } from "../types";
@@ -24,12 +28,10 @@ export const fetchCol = createAsyncThunk(
     const globalState = getState() as ROOT_STORE_TYPE;
     const { host, token, query } = globalState.config;
 
-    const { api } = globalState.grid.config[req.configKey];
+    const { aggregations } = globalState.grid.config[req.configKey];
 
-    const { filters: localFilters, aggregations } = api.payload;
-
-    const normalizedApiReqPayload = {
-      filters: [...localFilters, ...query.filters],
+    const normalizedApiReqPayload: API_PAYLOAD_DATA_TYPE = {
+      globalFilters: query.filters,
       aggregations,
       range: query.dateRange,
     };
@@ -55,15 +57,13 @@ export const switchTab = createAsyncThunk(
 
     const configKey = globalState.grid.tabs[req.activeTabKey].configKey;
 
-    const { api } = globalState.grid.config[configKey];
+    const { aggregations } = globalState.grid.config[configKey];
 
     globalCommunicator.notifyAppLoaderStatus &&
       globalCommunicator.notifyAppLoaderStatus(true);
 
-    const { filters: localFilters, aggregations } = api.payload;
-
-    const normalizedApiReqPayload = {
-      filters: [...localFilters, ...query.filters],
+    const normalizedApiReqPayload: API_PAYLOAD_DATA_TYPE = {
+      globalFilters: query.filters,
       aggregations,
       range: query.dateRange,
     };
@@ -173,7 +173,7 @@ export interface CONFIG_DATA_TYPE extends CHART_OPTIONS_TYPE {
     | null
     | TABULAR_CHART_RESPONSE_DATA_TYPE[]
     | BAR_CHART_RESPONSE_DATA_TYPE[];
-  api: API_DATA_TYPE;
+  aggregations: CONFIG_API_AGGREGATION_TYPE[];
   loading: {
     show: boolean;
   };

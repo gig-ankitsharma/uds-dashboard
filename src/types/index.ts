@@ -61,7 +61,6 @@ interface PLAIN_CHART_DETAILS extends CHART_OPTIONS_TYPE {
   type: CHART_TYPE;
   mappings: MAPPING_DETAILS_TYPE[] | Function;
   aggr: CONFIG_API_AGGREGATION_TYPE[];
-  filters: API_FILTER_TYPE;
   mockFilters: API_FILTER_TYPE; // in case the localStorage.getItem("use-dummy-uds-apis") is "true"
   span?: number;
 }

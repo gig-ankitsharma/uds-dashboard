@@ -4,33 +4,6 @@ export const inputConfig = [
     cols: [
       {
         type: "stat-card",
-        mappings: [
-          {
-            key: "FunctionName",
-            value: "Total Lapps",
-            icon: "list",
-          },
-          {
-            key: "Environment",
-            value: "Published to live",
-            icon: "listChecked",
-          },
-          {
-            key: "active_lapps",
-            value: "Active Lapps",
-            icon: "active",
-          },
-          {
-            key: "inactive_lapps",
-            value: "In Active Lapps",
-            icon: "inactive",
-          },
-          {
-            key: "test_lapps",
-            value: "Test Lapps",
-            icon: "listChecked",
-          },
-        ],
         aggr: [
           {
             endpoint: "/v1/es/dashboard/tabular",
@@ -38,6 +11,27 @@ export const inputConfig = [
             aggr: {
               field: "FunctionName",
             },
+            mockFilters: [
+              {
+                name: "r1",
+                id: 0,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
           },
           {
             endpoint: "/v1/es/dashboard/tabular",
@@ -48,27 +42,32 @@ export const inputConfig = [
                 field: "FunctionName",
               },
             },
-          },
-        ],
-        mockFilters: [
-          {
-            name: "r1",
-            id: 0,
-            key: "Client",
-            value: "System",
-            operator: "EQUAL",
-          },
-        ],
-        filters: [
-          {
-            key: "Client",
-            value: "System",
-            operator: "EQUAL",
-          },
-          {
-            key: "Stage",
-            value: "Closed",
-            operator: "EQUAL",
+            mockFilters: [
+              {
+                name: "r1",
+                id: 0,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Error",
+                operator: "EQUAL",
+              },
+            ],
           },
         ],
       },
@@ -85,54 +84,80 @@ export const inputConfig = [
             key: "Error",
             color: "#DE323B",
           },
-          {
-            key: "Queued",
-            color: "#DC7A6E",
-          },
-          {
-            key: "InProgress",
-            value: "In Progress",
-          },
         ],
         aggr: [
           {
             endpoint: "/v1/es/dashboard/chart",
+            isFlatData: true,
             aggr: {
               field: "RequestStatus",
-              subAgg: {
-                field: "ErrorReason",
-              },
             },
+            mockFilters: [
+              {
+                name: "r1",
+                id: 2,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                name: "r1",
+                id: 3,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
           },
           {
             endpoint: "/v1/es/dashboard/chart",
+            isFlatData: true,
             aggr: {
               field: "RequestStatus",
               subAgg: {
                 field: "ErrorReason",
               },
             },
-          },
-        ],
-        mockFilters: [
-          {
-            name: "r1",
-            id: 2,
-            key: "Client",
-            value: "System",
-            operator: "EQUAL",
-          },
-        ],
-        filters: [
-          {
-            key: "Client",
-            value: "System",
-            operator: "EQUAL",
-          },
-          {
-            key: "Stage",
-            value: "Closed",
-            operator: "EQUAL",
+            mockFilters: [
+              {
+                name: "r1",
+                id: 2,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                name: "r1",
+                id: 3,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
           },
         ],
         options: {
@@ -200,20 +225,6 @@ export const inputConfig = [
           {
             type: "basic-table",
             value: "View Table Data",
-            mappings: [
-              {
-                key: "FunctionName",
-                value: "Function Name",
-              },
-              {
-                key: "RequestStatus",
-                value: "Request Status",
-              },
-              {
-                key: "value",
-                value: "Value",
-              },
-            ],
             aggr: [
               {
                 endpoint: "/v1/es/dashboard/tabular",

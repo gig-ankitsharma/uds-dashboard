@@ -37,11 +37,14 @@ import {
 import { DynamicIconComponent } from "../icons";
 import { LoadingTableShimmer } from "../row/row";
 
-interface TRANSFORMED_DONUT_COL_DATA_TYPE extends CHART_DATA_VALUE_TYPE {}
+export interface TRANSFORMED_DONUT_COL_DATA_TYPE extends CHART_DATA_VALUE_TYPE {
+  count: number;
+  value: number | string | TRANSFORMED_DONUT_COL_DATA_TYPE[];
+}
 
 // generic mapper function
 export type DONUT_COL_DATA_DYNAMIC_MAPPER = (
-  data: CHART_DATA_VALUE_TYPE[],
+  data: CHART_DATA_VALUE_TYPE[][],
 ) =>
   | Promise<TRANSFORMED_DONUT_COL_DATA_TYPE[]>
   | TRANSFORMED_DONUT_COL_DATA_TYPE[];
@@ -58,6 +61,29 @@ interface DONUT_CHART_TYPE {
   style: CSSProperties;
   configKey: string;
 }
+
+const convertToDonutData = (
+  root: CHART_DATA_VALUE_TYPE[],
+): TRANSFORMED_DONUT_COL_DATA_TYPE[] => {
+  const normalizedData = [...root] as TRANSFORMED_DONUT_COL_DATA_TYPE[];
+  for (let i = 0; i < root.length; i++) {
+    const val = normalizedData[i].value;
+    if (Array.isArray(val)) {
+      normalizedData[i].value = convertToDonutData(val);
+
+      let count = 0;
+      for (let j = 0; j < val.length; j++) {
+        const v = val[j];
+        count += v.count;
+      }
+      normalizedData[i].count = count;
+    } else {
+      normalizedData[i].count = typeof val === "string" ? parseInt(val) : val;
+    }
+  }
+  return normalizedData;
+};
+
 export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
@@ -66,11 +92,10 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
   );
   const { options, data, loading, fetchDataStatus, error } = curChartDataConfig;
 
-  const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
-    [],
-  );
+  const [normalizedData, setNormalizedData] = useState<
+    TRANSFORMED_DONUT_COL_DATA_TYPE[]
+  >([]);
 
-  const tooltipIsOpenRef = useRef<number>(0);
   const [tooltipConfig, setTooltipConfig] = useStateMemo(
     defaultTooltipState,
     (prevState, curState) => {
@@ -113,12 +138,16 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
         }),
       );
 
-      // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-      // for processing multiple aggregations use dynamic mapping function
-      const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-      const mutableData = convertToMutableData(rawData);
-
       try {
+        const mutableData: CHART_DATA_VALUE_TYPE[][] = [];
+        for (let i = 0; i < data.length; i++) {
+          const rawData = data[i] as BAR_CHART_RESPONSE_DATA_TYPE;
+          const curMutableData = convertToMutableData(rawData.data);
+          mutableData.push(curMutableData);
+        }
+
+        // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+        // for processing multiple aggregations use dynamic mapping function
         if (typeof mappings === "function") {
           const correctedTypeMapFunc =
             mappings as DONUT_COL_DATA_DYNAMIC_MAPPER;
@@ -126,14 +155,16 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
           setNormalizedData(transData);
         } else {
           if (mappings) {
-            const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-              mutableData,
+            const transData = addColorNestedBarResData(
+              mutableData[0],
               mappings,
             );
 
-            setNormalizedData(transData);
+            const normalizedDonutData = convertToDonutData(transData);
+
+            setNormalizedData(normalizedDonutData);
           } else {
-            const firstLvlMapping = rawData.reduce((acc, cur) => {
+            const firstLvlMapping = mutableData[0].reduce((acc, cur) => {
               acc[cur.label] = {
                 key: cur.label,
               };
@@ -141,12 +172,14 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
               return acc;
             }, {} as GENERAL_MAPPING_DATA_TYPE);
 
-            const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-              mutableData,
+            const transData = addColorNestedBarResData(
+              mutableData[0],
               firstLvlMapping,
             );
 
-            setNormalizedData(transData);
+            const normalizedDonutData = convertToDonutData(transData);
+
+            setNormalizedData(normalizedDonutData);
           }
         }
       } catch (e) {
@@ -243,8 +276,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
            * @param opts
            */
           mouseLeave: function () {
-            setTooltipConfig({ ...defaultTooltipState });
-            clearTimeout(tooltipIsOpenRef.current);
+            // setTooltipConfig({ ...defaultTooltipState });
           },
           /**
            *
@@ -325,11 +357,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
             <section className="chart relative">
               <ReactApexChart
                 options={chartConfigs}
-                series={normalizedData.map((d) => {
-                  if (typeof d.value === "string") return parseInt(d.value);
-                  else if (typeof d.value === "number") return d.value;
-                  else return 0;
-                })}
+                series={normalizedData.map((d) => d.count)}
                 type="donut"
                 height={"100%"}
                 width={"100%"}
@@ -358,11 +386,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
                     <li className="whitespace-nowrap text-base text-gray-400">
                       {s.mappedLabel || s.label}
                     </li>
-                    <li className="text-xl font-bold">
-                      {(typeof s.value === "string" ||
-                        typeof s.value === "number") &&
-                        s.value}
-                    </li>
+                    <li className="text-xl font-bold">{s.count}</li>
                   </ul>
                 ))}
               </li>
@@ -403,7 +427,7 @@ const Portal = ({
   tooltipConfig,
   container,
 }: {
-  normalizedData: CHART_DATA_VALUE_TYPE[];
+  normalizedData: TRANSFORMED_DONUT_COL_DATA_TYPE[];
   tooltipConfig: TOOLTIP_CONFIG_STATE_TYPE;
   container: HTMLElement;
 }) => {
@@ -423,44 +447,61 @@ const Portal = ({
     data,
     index,
   }: {
-    data: CHART_DATA_VALUE_TYPE[];
+    data: TRANSFORMED_DONUT_COL_DATA_TYPE[];
     index: number | null;
   }) => {
     function MapNestedValueFieldComponent({
-      val,
+      root,
     }: {
-      val: number | string | CHART_DATA_VALUE_TYPE[];
+      root: TRANSFORMED_DONUT_COL_DATA_TYPE;
     }) {
-      if (typeof val === "number" || typeof val === "string") {
-        return (
+      return (
+        <ul>
           <li>
-            <b>{val}</b>
+            <ul className="flex">
+              <li className="whitespace-nowrap">{root.label} :&nbsp;</li>
+              <li className="flex-grow text-right">{root.count}</li>
+            </ul>
           </li>
-        );
-      } else {
-        return (
-          <ul>
-            {val.map((v) => (
-              <MapNestedValueFieldComponent val={v.value} />
-            ))}
-          </ul>
-        );
-      }
+          <li>
+            {Array.isArray(root.value) && (
+              <>
+                {root.value.map((v) => (
+                  <MapNestedValueFieldComponent key={v.label} root={v} />
+                ))}
+              </>
+            )}
+          </li>
+        </ul>
+      );
     }
 
     if (typeof index === "number") {
       return (
         <section className="custom-tooltip donut bg-white">
-          <ul className="flex">
-            <li>
-              <b
-                className="whitespace-nowrap"
-                style={{ color: data[index].color }}
-              >
-                {data[index].label} :&nbsp;
-              </b>
+          <ul>
+            <li className="mb-2">
+              <ul className="flex">
+                <li>
+                  <b
+                    className="whitespace-nowrap"
+                    style={{ color: data[index].color }}
+                  >
+                    {data[index].label} :&nbsp;
+                  </b>
+                </li>
+                <li className="flex-grow text-right">
+                  <b>{data[index].count}</b>
+                </li>
+              </ul>
             </li>
-            {<MapNestedValueFieldComponent val={data[index].value} />}
+            {Array.isArray(data[index].value) && (
+              <li>
+                {data[index].value.map((v) => (
+                  <MapNestedValueFieldComponent key={v.label} root={v} />
+                ))}
+              </li>
+            )}
           </ul>
         </section>
       );

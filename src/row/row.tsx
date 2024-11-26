@@ -38,12 +38,6 @@ import { colors } from "../theme";
 
 export type COLS_DATA_TYPE = STAT_COL | CHART_COL | TAB_COL;
 
-// a temperary logic to use mock APIs
-const filterKey =
-  localStorage.getItem("use-dummy-uds-apis") === "true"
-    ? "mockFilters"
-    : "filters";
-
 function initializeColorsForMapping<
   T extends LABEL_MAPPING_TYPE | Record<string, STAT_COL_MAPPING_DETAILS_TYPE>,
 >(mappings: T) {
@@ -127,12 +121,7 @@ export function Rows({
                 fetchDataStatus: true,
                 type: tab.type,
                 data: null,
-                api: {
-                  payload: {
-                    filters: tab[filterKey],
-                    aggregations: tab.aggr,
-                  },
-                },
+                aggregations: tab.aggr,
                 loading: {
                   show: tab.isActive ? true : false,
                 },
@@ -198,12 +187,7 @@ export function Rows({
                 fetchDataStatus: true,
                 type: col.type,
                 data: null,
-                api: {
-                  payload: {
-                    filters: col[filterKey],
-                    aggregations: col.aggr,
-                  },
-                },
+                aggregations: col.aggr,
                 loading: {
                   show: true,
                 },
@@ -254,12 +238,7 @@ export function Rows({
               const config: CONFIG_DATA_TYPE = {
                 fetchDataStatus: true,
                 type: col.type,
-                api: {
-                  payload: {
-                    filters: col[filterKey],
-                    aggregations: col.aggr,
-                  },
-                },
+                aggregations: col.aggr,
                 data: null,
                 loading: {
                   show: true,

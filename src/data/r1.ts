@@ -1,65 +1,40 @@
 const actualApiData = [
   {
-    aggr: [
+    data: [
       {
-        data: [
-          {
-            label: "Success",
-            value: [],
-          },
-          {
-            label: "Error",
-            value: [
-              {
-                label: "InvalidInvocation",
-                value: 20,
-              },
-              {
-                label: "CodeError",
-                value: 3,
-              },
-            ],
-          },
-        ],
-        errors: {},
-        success: true,
-        status: "SUCCESS",
+        label: "Success",
+        value: 30,
+      },
+      {
+        label: "Error",
+        value: 23,
       },
     ],
+    errors: {},
+    success: true,
+    status: "SUCCESS",
   },
   {
-    aggr: [
+    data: [
       {
-        data: [
+        label: "Error",
+        value: [
           {
-            label: "Success",
-            value: 2072,
+            label: "InvalidInvocation",
+            value: 20,
           },
           {
-            label: "Error",
-            value: 1000,
-          },
-          {
-            label: "Queued",
-            value: 628,
-          },
-          {
-            label: "Scheduled",
-            value: 639,
-          },
-          {
-            label: "Deferred",
-            value: 180,
-          },
-          {
-            label: "Awaiting",
-            value: 746,
+            label: "CodeError",
+            value: 3,
           },
         ],
       },
     ],
+    errors: {},
+    success: true,
+    status: "SUCCESS",
   },
-  // sub fields of donut tooltip
+  // recursive sub fields of donut tooltip
   {
     data: [
       {
@@ -458,25 +433,28 @@ export const r1 = [
       },
     ],
   },
-  // bar - no data
+  // donut - no data
   {
     aggr: [
       {
-        RequestStatus: {
-          value: [],
-          ErrorReason: {
-            value: [],
-          },
-        },
+        data: [],
       },
       {
-        Environment: {
-          value: [],
-        },
+        data: [],
       },
     ],
   },
-  // bar - recursive aggr
+  {
+    aggr: [
+      {
+        ...actualApiData[0],
+      },
+      {
+        ...actualApiData[1],
+      },
+    ],
+  },
+  // donut - recursive aggr
   {
     aggr: [
       {
