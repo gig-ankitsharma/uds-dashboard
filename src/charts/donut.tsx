@@ -305,7 +305,16 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
             const x = event.clientX;
             const y = event.clientY;
 
-            withinPopupTooltipWrapper.style.top = `${y - 40}px`;
+            const tooltip =
+              withinPopupTooltipWrapper.querySelector(".custom-tooltip");
+
+            let tooltipHeight = 0;
+            if (tooltip) {
+              const tooltipRect = tooltip.getBoundingClientRect();
+              tooltipHeight = tooltipRect.height / 3;
+            }
+
+            withinPopupTooltipWrapper.style.top = `${y - 40 - tooltipHeight}px`;
             withinPopupTooltipWrapper.style.left = `${x + 30}px`;
           },
         },
