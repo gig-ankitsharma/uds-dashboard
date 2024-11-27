@@ -9,7 +9,7 @@ export * from "./donut";
 export * from "./histogram";
 
 export type CHART_DATA_VALUE_TYPE = {
-  label: string;
+  label: string | number;
   mappedLabel?: string;
   value: number | string | CHART_DATA_VALUE_TYPE[];
   color?: string;

@@ -1,10 +1,18 @@
 import moment from "moment";
+import { CHART_DATA_VALUE_TYPE } from "./charts";
 
 // NOTE: this lsq-unified-dashboard-root value is also referenced in
 // the file postcss.config.js
 // so chnaging this will break all the css
 // so update the postcss.config.js as well
 export const LSQ_DASHBOARD_ROOT_ELEM_ID = "lsq-unified-dashboard-root";
+const IntervalTimeMapping = {
+  m: { ms: 60 * 1000, allowedMultiples: [30, 15, 1] },
+  h: { ms: 60 * 60 * 1000, allowedMultiples: [12, 6, 3, 1] },
+  d: { ms: 24 * 60 * 60 * 1000, allowedMultiples: [10, 5, 3, 2, 1] },
+  M: { ms: 30 * 24 * 60 * 60 * 1000, allowedMultiples: [6, 3, 2, 1] },
+  y: { ms: 365 * 24 * 60 * 60 * 1000 },
+};
 
 export const arrayToObject = <T extends Record<K, any>, K extends keyof any>(
   array: T[] = [],
@@ -36,33 +44,82 @@ export const addAlphaToHex = (hex: string, alphaPercentage: number) => {
 };
 
 export const getIntervalForHistogram = (startDate: string, endDate: string) => {
-  const IntervalTimeMapping = [
-    { unit: "m", ms: 60 * 1000, allowedMultiples: [30, 15, 1] },
-    { unit: "h", ms: 60 * 60 * 1000, allowedMultiples: [12, 6, 3, 1] },
-    { unit: "d", ms: 24 * 60 * 60 * 1000, allowedMultiples: [3, 2, 1] },
-    { unit: "w", ms: 7 * 24 * 60 * 60 * 1000, allowedMultiples: [2, 1] },
-    { unit: "M", ms: 30 * 24 * 60 * 60 * 1000, allowedMultiples: [6, 3, 2, 1] },
-    { unit: "y", ms: 365 * 24 * 60 * 60 * 1000 },
-  ];
-
+  // TODO: verify if this works for all timestamps
   const timeDifference =
     new Date(endDate).getTime() - new Date(startDate).getTime();
 
-  for (const timeMapping of IntervalTimeMapping) {
+  let prevMultiple: number | null = null;
+  for (const timeUnit in IntervalTimeMapping) {
+    const timeMapping = IntervalTimeMapping[timeUnit];
     if (Array.isArray(timeMapping.allowedMultiples)) {
-      let prevMultiple: number | null = null;
       for (const multiple of timeMapping.allowedMultiples) {
-        const abcd = Math.round(timeDifference / (multiple * timeMapping.ms));
-        if (8 >= abcd || 12 >= abcd) {
+        const intervalInDataPoints = Math.round(
+          timeDifference / (multiple * timeMapping.ms),
+        );
+        // Make sure that if we can divide it into 8 to 12 data points
+        if (8 >= intervalInDataPoints || 12 >= intervalInDataPoints) {
           prevMultiple = multiple;
         } else if (prevMultiple) break;
       }
-      if (prevMultiple) return `${prevMultiple}${timeMapping.unit}`;
+      if (prevMultiple) return `${prevMultiple}${timeUnit}`;
     } else {
       const multiple = Math.round(timeDifference / 8);
-      return `${multiple}${timeMapping.unit}`;
+      return `${multiple}${timeUnit}`;
     }
   }
 
   return "1y";
+};
+
+export const computeDataBasedOnInterval = (
+  startDate: string,
+  endDate: string,
+  existingData: CHART_DATA_VALUE_TYPE[],
+) => {
+  const interval = getIntervalForHistogram(startDate, endDate);
+  const match = RegExp(/^(\d+)([mhdwMy])$/).exec(interval);
+  const timestamps = [];
+  if (match) {
+    const value = parseInt(match[1]);
+    const unit = match[2] as moment.unitOfTime.DurationConstructor;
+    let currentObj = moment(startDate).utcOffset(0);
+    const endObj = moment(endDate).utcOffset(0);
+    if (unit == "m") {
+      currentObj.set({ second: 0 });
+      endObj.set({ second: 0 });
+    } else if (unit == "h") {
+      currentObj.set({ minute: 0, second: 0 });
+      endObj.set({ minute: 0, second: 0 });
+    } else if (unit == "d") {
+      currentObj.set({ hour: 0, minute: 0, second: 0 });
+      endObj.set({ hour: 0, minute: 0, second: 0 });
+    } else if (unit == "M") {
+      currentObj.set({ date: 1, hour: 0, minute: 0, second: 0 });
+      endObj.set({ date: 1, hour: 0, minute: 0, second: 0 });
+    } else {
+      currentObj.set({ month: 1, date: 1, hour: 0, minute: 0, second: 0 });
+      endObj.set({ month: 1, date: 1, hour: 0, minute: 0, second: 0 });
+    }
+    let dataIndex = 0;
+    if (!Array.isArray(existingData) || existingData.length === 0) {
+      dataIndex = -1;
+    }
+    while (currentObj.isSameOrBefore(endObj)) {
+      if (
+        dataIndex != -1 &&
+        existingData[dataIndex].label === currentObj.valueOf()
+      ) {
+        timestamps.push(existingData[dataIndex]);
+        if (dataIndex >= existingData.length - 1) dataIndex = -1;
+        else dataIndex++;
+      } else {
+        timestamps.push({
+          label: currentObj.valueOf(),
+          value: [],
+        });
+      }
+      currentObj = currentObj.add(value, unit);
+    }
+  }
+  return timestamps;
 };

@@ -1,46 +1,56 @@
 // @ts-ignore
-import React, { CSSProperties, useState } from "react";
+import React, {
+  CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import ReactApexChart from "react-apexcharts";
 
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
+  fetchCol,
+  ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
-  TABULAR_CHART_RESPONSE_DATA_TYPE,
+  setError,
+  setLoading,
 } from "../reducer";
-import {
-  CHART_OPTIONS_TYPE,
-  DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE,
-  NetworkError,
-} from "../types";
+import { NetworkError } from "../types";
 import {
   GENERAL_MAPPING_DATA_TYPE,
+  globalCommunicator,
   MAPPING_ROW_DATA_TYPE,
 } from "../inter-module-communicator";
-import { useInit, useStateMemo } from "../hooks";
 import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
 import {
   addColorNestedBarResData,
+  BAR_COL_DATA_DYNAMIC_MAPPER,
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
 } from ".";
-import { useSelector } from "react-redux";
-
-interface HISTOGRAM_INPUT_DATA_TYPE extends CHART_OPTIONS_TYPE {
-  data: TABULAR_CHART_RESPONSE_DATA_TYPE[] | BAR_CHART_RESPONSE_DATA_TYPE[];
-  mappings?: MAPPING_ROW_DATA_TYPE | DYNAMIC_FIELD_MAPPER_FUNCTION_TYPE;
-}
+import { useDispatch, useSelector } from "react-redux";
+import { computeDataBasedOnInterval } from "../common";
 
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
   configKey: string;
+  isDateHistogram: boolean;
 }
 
-export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
-  const { data, options, mappings } = input;
+export function HistogramChart({
+  configKey,
+  isDateHistogram,
+}: HISTOGRAM_CHART_TYPE) {
+  const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const curChartDataConfig = useSelector(
+    (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
+  );
+
+  const { options, data, loading, fetchDataStatus, error } = curChartDataConfig;
+
   const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
     [],
   );
@@ -48,51 +58,114 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
 
-  useInit(async () => {
-    try {
-      // for static mapping only one aggregation data (i.e. first aggregation) will be processed
-      // for processing multiple aggregations use dynamic mapping function
-      // TODO: for date-histogram generate all the possible data points and then insert the api data into it. 
-      const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-      const mutableData = convertToMutableData(rawData);
-      if (typeof mappings === "function") {
-        const transData = await mappings(mutableData);
-        setNormalizedData(transData);
+  const mappings = useMemo(() => {
+    const globalMapping = globalCommunicator.mappings;
+
+    if (globalMapping && globalMapping[configKey]) {
+      const curMappings = globalMapping[configKey];
+
+      if (typeof curMappings === "function") {
+        return globalMapping[configKey] as BAR_COL_DATA_DYNAMIC_MAPPER; // TODO: check here
       } else {
-        if (mappings) {
-          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-            mutableData,
-            mappings,
-          );
-          setNormalizedData(transData);
-        } else {
-          const firstLvlMapping = rawData.reduce((acc, cur) => {
-            acc[cur.label] = {
-              key: cur.label,
-            };
-            return acc;
-          }, {} as GENERAL_MAPPING_DATA_TYPE);
-          const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-            mutableData,
-            firstLvlMapping,
-          );
-          setNormalizedData(transData);
-        }
-      }
-    } catch (e) {
-      if (e instanceof NetworkError) {
-        setError(`Network error with status: ${e.statusCode}`);
-      } else if (e instanceof Error) {
-        setError(`General error: ${e.message}`);
-      } else {
-        setError("Unknown error occurred");
+        return globalMapping[configKey] as MAPPING_ROW_DATA_TYPE;
       }
     }
 
-    setLoading(false);
-  });
+    return null;
+  }, [configKey]);
 
-  if (loading) {
+  const fetchData = useCallback(async () => {
+    if (data) {
+      dispatch(
+        setLoading({
+          configKey,
+          loading: true,
+        }),
+      );
+
+      try {
+        // for static mapping only one aggregation data (i.e. first aggregation) will be processed
+        // for processing multiple aggregations use dynamic mapping function
+        const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
+        let mutableData = convertToMutableData(rawData);
+        if (isDateHistogram) {
+          mutableData = computeDataBasedOnInterval(
+            config.filters.dateRange.startDate,
+            config.filters.dateRange.endDate,
+            mutableData,
+          );
+          console.log(mutableData);
+        } else {
+          //
+        }
+        let transData: CHART_DATA_VALUE_TYPE[] = [];
+        if (typeof mappings === "function") {
+          transData = await mappings(mutableData);
+        } else {
+          if (mappings) {
+            transData = addColorNestedBarResData(mutableData, mappings);
+          } else {
+            const firstLvlMapping = rawData.reduce((acc, cur) => {
+              acc[cur.label] = {
+                key: cur.label,
+              };
+
+              return acc;
+            }, {} as GENERAL_MAPPING_DATA_TYPE);
+
+            transData = addColorNestedBarResData(mutableData, firstLvlMapping);
+          }
+        }
+        setNormalizedData(transData);
+      } catch (e) {
+        if (e instanceof NetworkError) {
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `Network error with status: ${e.statusCode}`,
+            }),
+          );
+        } else if (e instanceof Error) {
+          dispatch(
+            setError({
+              configKey,
+              errMsg: `General error: ${e.message}`,
+            }),
+          );
+        } else {
+          dispatch(
+            setError({
+              configKey,
+              errMsg: "Unknown error occurred",
+            }),
+          );
+        }
+      }
+
+      dispatch(
+        setLoading({
+          configKey,
+          loading: false,
+        }),
+      );
+    }
+  }, [data]);
+
+  useEffect(() => {
+    fetchData();
+  }, [data]);
+
+  useEffect(() => {
+    if (fetchDataStatus) {
+      dispatch(
+        fetchCol({
+          configKey,
+        }),
+      );
+    }
+  }, [fetchDataStatus]);
+
+  if (loading.show) {
     return (
       <section className="chart-wrapper">
         <LoadingTableShimmer />
@@ -219,6 +292,10 @@ export function HistogramChart({ input }: HISTOGRAM_CHART_TYPE) {
         strokeDashArray: 3,
       },
     };
+
+    if (isDateHistogram) {
+      chartOptions.xaxis!.type = "datetime";
+    }
 
     return (
       <section className="basic-bar chart-wrapper py-8">
