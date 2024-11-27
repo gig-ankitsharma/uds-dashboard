@@ -442,12 +442,14 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
       <TableRow key={i} keyId={i.toString()} thead={thead} tb={tb} />
     ));
 
+    const optionsFilterOrSearch = options && (options.filter || options.search);
+
     return (
       <section
         style={style}
         className="basic-table chart-wrapper flex flex-col"
       >
-        {options && (
+        {optionsFilterOrSearch && (
           <section className="options">
             <ul className="flex justify-between py-3">
               <li className="w-60">

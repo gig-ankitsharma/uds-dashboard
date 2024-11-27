@@ -24,7 +24,7 @@ import {
   refetchAllRows,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
-  ROWS_FILTERS_TYPE,
+  ROWS_QUERY_TYPE,
 } from "../reducer";
 import {
   LABEL_MAPPING_TYPE,
@@ -37,12 +37,6 @@ import { arrayToObject } from "../common";
 import { colors } from "../theme";
 
 export type COLS_DATA_TYPE = STAT_COL | CHART_COL | TAB_COL;
-
-// a temperary logic to use mock APIs
-const filterKey =
-  localStorage.getItem("use-dummy-uds-apis") === "true"
-    ? "mockFilters"
-    : "filters";
 
 function initializeColorsForMapping<
   T extends LABEL_MAPPING_TYPE | Record<string, STAT_COL_MAPPING_DETAILS_TYPE>,
@@ -76,7 +70,7 @@ interface ROWS_INPUT_DATA_TYPE {
   input: MASTER_INPUT_BASIC_ROW_TYPE[];
   env: ENV;
   host?: string;
-  filters: ROWS_FILTERS_TYPE;
+  query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
 }
 
@@ -84,7 +78,7 @@ export function Rows({
   input,
   env,
   host,
-  filters,
+  query,
   options,
 }: ROWS_INPUT_DATA_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
@@ -120,6 +114,7 @@ export function Rows({
 
               const curTabData: TABS_TYPE = {
                 value: tab.value,
+                icon: tab.icon,
                 isActive: tab.isActive ? true : false,
               };
 
@@ -127,14 +122,9 @@ export function Rows({
                 fetchDataStatus: true,
                 type: tab.type,
                 data: null,
-                api: {
-                  payload: {
-                    filters: tab[filterKey],
-                    aggregations: tab.aggr,
-                  },
-                },
+                aggregations: tab.aggr,
                 loading: {
-                  show: true,
+                  show: tab.isActive ? true : false,
                 },
                 error: "",
               };
@@ -198,12 +188,7 @@ export function Rows({
                 fetchDataStatus: true,
                 type: col.type,
                 data: null,
-                api: {
-                  payload: {
-                    filters: col[filterKey],
-                    aggregations: col.aggr,
-                  },
-                },
+                aggregations: col.aggr,
                 loading: {
                   show: true,
                 },
@@ -254,12 +239,7 @@ export function Rows({
               const config: CONFIG_DATA_TYPE = {
                 fetchDataStatus: true,
                 type: col.type,
-                api: {
-                  payload: {
-                    filters: col[filterKey],
-                    aggregations: col.aggr,
-                  },
-                },
+                aggregations: col.aggr,
                 data: null,
                 loading: {
                   show: true,
@@ -318,7 +298,7 @@ export function Rows({
       if (globalCommunicator.getToken) {
         const token = await globalCommunicator.getToken();
 
-        dispatch(initConfig({ env, host, token, filters, options }));
+        dispatch(initConfig({ env, host, token, query, options }));
 
         // after the token is fetched the Unified dashboard is properly
         // rendered in the application, so we can initiate API calls requests
@@ -345,11 +325,11 @@ export function Rows({
     if (canInitDataFetch.current) {
       dispatch(
         refetchAllRows({
-          filters,
+          query,
         }),
       );
     }
-  }, [filters]);
+  }, [query]);
 
   // load the rows from the store
   const rows = useSelector((state: ROOT_STORE_TYPE) => state.grid.rowkeys);

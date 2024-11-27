@@ -2,7 +2,11 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
 import { COLS_DATA_TYPE } from "../row/row";
-import { apiHandler } from "../data-fetch-layer";
+import {
+  API_PAYLOAD_DATA_TYPE,
+  apiHandler,
+  CONFIG_API_AGGREGATION_TYPE,
+} from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
 import { TABS_TYPE } from "../row/column/column";
 import { API_DATA_TYPE, CHART_OPTIONS_TYPE } from "../types";
@@ -22,13 +26,18 @@ export const fetchCol = createAsyncThunk(
   "rows/fetchCol",
   async (req: FETCH_COL_REQUEST_TYPE, { getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token, filters } = globalState.config;
+    const { host, token, query } = globalState.config;
 
-    const { api } = globalState.grid.config[req.configKey];
+    const { aggregations } = globalState.grid.config[req.configKey];
+
+    const normalizedApiReqPayload: API_PAYLOAD_DATA_TYPE = {
+      globalFilters: query.filters,
+      aggregations,
+      range: query.dateRange,
+    };
 
     return await apiHandler.GET({
-      ...api.payload,
-      range: filters.dateRange,
+      ...normalizedApiReqPayload,
       host,
       token,
     });
@@ -44,24 +53,26 @@ export const switchTab = createAsyncThunk(
   "rows/switchTab",
   async (req: FETCH_TAB_COL_REQUEST_TYPE, { getState, dispatch }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token, filters } = globalState.config;
+    const { host, token, query } = globalState.config;
 
     const configKey = globalState.grid.tabs[req.activeTabKey].configKey;
 
-    const { api } = globalState.grid.config[configKey];
+    const { aggregations } = globalState.grid.config[configKey];
 
     globalCommunicator.notifyAppLoaderStatus &&
       globalCommunicator.notifyAppLoaderStatus(true);
 
+    const normalizedApiReqPayload: API_PAYLOAD_DATA_TYPE = {
+      globalFilters: query.filters,
+      aggregations,
+      range: query.dateRange,
+    };
+
     const res = await apiHandler.GET({
-      ...api.payload,
-      range: filters.dateRange,
+      ...normalizedApiReqPayload,
       host,
       token,
     });
-
-    if (globalCommunicator.notifyAppLoaderStatus)
-      globalCommunicator.notifyAppLoaderStatus(false);
 
     return res;
   },
@@ -162,7 +173,7 @@ export interface CONFIG_DATA_TYPE extends CHART_OPTIONS_TYPE {
     | null
     | TABULAR_CHART_RESPONSE_DATA_TYPE[]
     | BAR_CHART_RESPONSE_DATA_TYPE[];
-  api: API_DATA_TYPE;
+  aggregations: CONFIG_API_AGGREGATION_TYPE[];
   loading: {
     show: boolean;
   };
@@ -327,18 +338,19 @@ export const gridSlice = createSlice({
       // fetchCol - END
       // switchTab - START
       .addCase(switchTab.pending, (state, action) => {
-        const { curTabKeys } = action.meta.arg;
+        const { curTabKeys, activeTabKey } = action.meta.arg;
+
+        const configKey = state.tabs[activeTabKey].configKey;
+
+        state.config[configKey].loading = {
+          ...state.config[configKey].loading,
+          show: true,
+        };
 
         for (const index in curTabKeys) {
           const key = curTabKeys[index];
 
           state.tabs[key].config.isActive = false;
-          const configKey = state.tabs[key].configKey;
-
-          state.config[configKey].loading = {
-            ...state.config[configKey].loading,
-            show: true,
-          };
         }
       })
       .addCase(switchTab.fulfilled, (state, action) => {

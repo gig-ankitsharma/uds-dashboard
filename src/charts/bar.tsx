@@ -41,8 +41,8 @@ interface TRANSFORMED_BAR_COL_DATA_TYPE {}
 
 // generic mapper function
 export type BAR_COL_DATA_DYNAMIC_MAPPER = (
-  data: CHART_DATA_VALUE_TYPE[],
-) => Promise<TRANSFORMED_BAR_COL_DATA_TYPE> | TRANSFORMED_BAR_COL_DATA_TYPE;
+  data: CHART_DATA_VALUE_TYPE[][],
+) => Promise<CHART_DATA_VALUE_TYPE[]> | CHART_DATA_VALUE_TYPE[];
 
 interface TOOLTIP_CONFIG_STATE_TYPE {
   show: boolean;
@@ -110,24 +110,29 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
       );
 
       try {
+        const mutableData: CHART_DATA_VALUE_TYPE[][] = [];
+        for (let i = 0; i < data.length; i++) {
+          const rawData = data[i] as BAR_CHART_RESPONSE_DATA_TYPE;
+          const curMutableData = convertToMutableData(rawData.data);
+          mutableData.push(curMutableData);
+        }
+
         // for static mapping only one aggregation data (i.e. first aggregation) will be processed
         // for processing multiple aggregations use dynamic mapping function
-        const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-        const mutableData = convertToMutableData(rawData);
-
         if (typeof mappings === "function") {
-          const transData = await mappings(mutableData);
+          const correctedTypeMapFunc = mappings as BAR_COL_DATA_DYNAMIC_MAPPER;
+          const transData = await correctedTypeMapFunc(mutableData);
           setNormalizedData(transData);
         } else {
           if (mappings) {
             const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-              mutableData,
+              mutableData[0],
               mappings,
             );
 
             setNormalizedData(transData);
           } else {
-            const firstLvlMapping = rawData.reduce((acc, cur) => {
+            const firstLvlMapping = mutableData[0].reduce((acc, cur) => {
               acc[cur.label] = {
                 key: cur.label,
               };
@@ -136,7 +141,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
             }, {} as GENERAL_MAPPING_DATA_TYPE);
 
             const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-              mutableData,
+              mutableData[0],
               firstLvlMapping,
             );
 
@@ -181,6 +186,9 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     fetchData();
   }, [data]);
 
+  // usually fetchDataStatus is set true only once
+  // i.e. when the app is loaded in the browser for
+  // the first time
   useEffect(() => {
     if (fetchDataStatus) {
       dispatch(
@@ -396,12 +404,17 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     );
   } else {
     return (
-      <section className="basic-donut chart-wrapper py-8 flex items-center">
+      <section className="basic-donut chart-wrapper py-8 flex items-center justify-center">
         <ul>
-          <li>
-            <DynamicIconComponent iconName={config.options.noDataIcon} />
+          <li className="flex justify-center">
+            <DynamicIconComponent
+              iconName={config.options.noDataIcon}
+              iconSize={200}
+            />
           </li>
-          <li>No Data</li>
+          <li className="text-center">
+            <b className="font-medium">No Data</b>
+          </li>
         </ul>
       </section>
     );

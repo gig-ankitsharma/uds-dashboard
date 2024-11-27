@@ -32,11 +32,14 @@ export interface CONFIG_API_AGGREGATION_TYPE {
   endpoint: string;
   isFlatData?: boolean;
   aggr: API_AGGREGATION_TYPE;
+  filters: API_FILTER_TYPE;
+  mockFilters?: API_FILTER_TYPE;
 }
 
 export type API_FILTER_TYPE = {
   key: string;
-  value: string;
+  value?: string;
+  values?: string[];
   operator: string;
 }[];
 
@@ -47,7 +50,7 @@ export type API_RANGE_TYPE = {
 };
 
 export interface API_PAYLOAD_DATA_TYPE {
-  filters: API_FILTER_TYPE;
+  globalFilters: API_FILTER_TYPE;
   range?: API_RANGE_TYPE;
   aggregations: CONFIG_API_AGGREGATION_TYPE[];
 }
@@ -62,6 +65,12 @@ interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
   token: string;
   host: string;
 }
+
+// a temperary logic to use mock APIs
+const filterKey =
+  localStorage.getItem("use-dummy-uds-apis") === "true"
+    ? "mockFilters"
+    : "filters";
 
 const fakeAxios = {
   post: (aggrResIndex: number, postBody: POST_BODY_TYPE) => {
@@ -189,8 +198,14 @@ export const apiHandler = {
       aggr: API_AGGREGATION_TYPE,
       subAggr?: API_AGGREGATION_TYPE,
     ): Promise<BAR_CHART_RESPONSE_DATA_TYPE> => {
+      const filters = [
+        ...req.globalFilters,
+        // @ts-ignore
+        ...req.aggregations[aggrIndex][filterKey],
+      ];
+
       const postBody = {
-        filters: req.filters,
+        filters,
         range: req.range,
         aggregation: aggr,
       };
@@ -248,13 +263,15 @@ export const apiHandler = {
         aggregation.funcMeta = funcMeta;
       }
 
+      const filters = [...req.globalFilters, ...req.aggregations[i][filterKey]];
+
       let res: TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE;
       if (isFlatData) {
         // if the the API response data is flat
         // there is no need to perform recursive API calls
         // based on the nested aggregations
         const postBody = {
-          filters: req.filters,
+          filters: filters,
           range: req.range,
           aggregation: aggregation,
         };
@@ -362,7 +379,7 @@ axios.interceptors.response.use(
     // Check if it's a 403 status and if it hasn't been retried yet
     if (
       error.response &&
-      error.response.status === 403 &&
+      (error.response.status === 403 || error.response.status === 401) &&
       !originalRequest._retry
     ) {
       originalRequest._retry = true; // Mark the request as retried to avoid infinite loops
