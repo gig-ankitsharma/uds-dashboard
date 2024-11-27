@@ -11,6 +11,7 @@ export const developerplatformmanagement = {
       },
     };
 
-    return axios.request(rowData);
+    const res = await axios.request(rowData);
+    return res.data;
   },
 };

@@ -194,9 +194,9 @@ export const apiHandler = {
       subAggr?: API_AGGREGATION_TYPE,
     ): Promise<BAR_CHART_RESPONSE_DATA_TYPE> => {
       const filters = [
-        ...req.globalFilters,
         // @ts-ignore
         ...req.aggregations[aggrIndex][filterKey],
+        ...req.globalFilters,
       ];
 
       const postBody = {
@@ -239,7 +239,8 @@ export const apiHandler = {
       const { aggr, endpoint, isFlatData } = req.aggregations[i];
       const url = req.host + endpoint;
 
-      const filters = [...req.globalFilters, ...req.aggregations[i][filterKey]];
+      // @ts-ignore
+      const filters = [...req.aggregations[i][filterKey], ...req.globalFilters];
 
       let res: TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE;
       if (isFlatData) {
@@ -247,7 +248,7 @@ export const apiHandler = {
         // there is no need to perform recursive API calls
         // based on the nested aggregations
         const postBody = {
-          filters: filters,
+          filters,
           range: req.range,
           aggregation: aggr,
         };

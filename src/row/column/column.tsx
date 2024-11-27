@@ -135,7 +135,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
             if (loading) {
               return (
                 <button
-                  key={tab.value}
+                  key={tab.value || tab.icon}
                   className={"tab-buttons py-2 px-6 border focus:outline-none"}
                   disabled={true}
                 >
@@ -147,7 +147,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
               if (tab.isActive) {
                 return (
                   <button
-                    key={tab.value}
+                    key={tab.value || tab.icon}
                     className={
                       "tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
                     }
@@ -159,7 +159,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
               } else {
                 return (
                   <button
-                    key={tab.value}
+                    key={tab.value || tab.icon}
                     className={
                       "tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
                     }

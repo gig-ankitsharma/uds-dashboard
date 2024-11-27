@@ -1,5 +1,4 @@
 import React from "react";
-import { AxiosResponse } from "axios";
 import {
   addColorNestedBarResData,
   BAR_COL_DATA_DYNAMIC_MAPPER,
@@ -63,7 +62,7 @@ export const requestSummaryDonutMapper: DONUT_COL_DATA_DYNAMIC_MAPPER = async (
     return succErrCountData;
   } else {
     throw {
-      message: "invalid nested data for donut error types",
+      message: "invalid nested data for donut",
     };
   }
 };
@@ -94,7 +93,7 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
       }
     }
 
-    const getAllLappIdsName: Promise<AxiosResponse<any, any>>[] = [];
+    const getAllLappIdsName: Promise<any>[] = [];
     for (let i = 0; i < curDataPerAggr.tbody.length; ++i) {
       const curRow = curDataPerAggr.tbody[i];
       for (const colKey in curRow) {
@@ -146,8 +145,8 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
     const lappNames = results.reduce(
       (acc, result) => {
         // check if the API call was successfull
-        if (result.data && result.data.Data && result.data.Data.FunctionName) {
-          acc[result.data.Data.FunctionName] = result.data.Data.Name;
+        if (result.Data && result.Data.FunctionName) {
+          acc[result.Data.FunctionName] = result.Data.Name;
         }
 
         return acc;
@@ -278,29 +277,42 @@ export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
   });
 
   const trimmedData = data[0].slice(0, 15).map((lappData) => {
-    if (Array.isArray(lappData.value)) {
-      if (lappData.value) {
-        let addSuccessCount = true,
-          addErrorCount = true;
-        for (let i = 0; i < lappData.value.length; i++) {
-          const executionCountData = lappData.value[i];
-          if (executionCountData.label === "Success") {
-            addSuccessCount = false;
-          }
-
-          if (executionCountData.label === "Error") {
-            addErrorCount = false;
-          }
+    if (lappData.value && Array.isArray(lappData.value)) {
+      let addSuccessCount = true,
+        addErrorCount = true;
+      for (let i = 0; i < lappData.value.length; i++) {
+        const executionCountData = lappData.value[i];
+        if (executionCountData.label === "Success") {
+          addSuccessCount = false;
         }
 
-        if (addSuccessCount) {
-          lappData.value.unshift({ label: "Success", value: 0 });
-        }
-
-        if (addErrorCount) {
-          lappData.value.push({ label: "Error", value: 0 });
+        if (executionCountData.label === "Error") {
+          addErrorCount = false;
         }
       }
+
+      if (addSuccessCount) {
+        lappData.value.unshift({ label: "Success", value: 0 });
+      }
+
+      if (addErrorCount) {
+        lappData.value.push({ label: "Error", value: 0 });
+      }
+
+      const reorderedSuccErrData = [] as CHART_DATA_VALUE_TYPE[];
+
+      // check if at index 0 its a success, this is important
+      // because the bar chart expects the data for all the bars in
+      // a same order
+      if (lappData.value[0].label === "Success") {
+        reorderedSuccErrData.push(lappData.value[0]);
+        reorderedSuccErrData.push(lappData.value[1]);
+      } else {
+        reorderedSuccErrData.push(lappData.value[1]);
+        reorderedSuccErrData.push(lappData.value[0]);
+      }
+
+      lappData.value = reorderedSuccErrData;
     }
 
     return lappData;
@@ -322,7 +334,9 @@ export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
     colappings,
   );
 
-  const getAllLappIdsName: Promise<AxiosResponse<any, any>>[] = [];
+  console.log(transData);
+
+  const getAllLappIdsName: Promise<any>[] = [];
   for (let i = 0; i < transData.length; ++i) {
     const lappErrors = transData[i];
 
@@ -341,8 +355,8 @@ export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
   const lappNames = results.reduce(
     (acc, result) => {
       // check if the API call was successfull
-      if (result.data && result.data.Data && result.data.Data.FunctionName) {
-        acc[result.data.Data.FunctionName] = result.data.Data.Name;
+      if (result.Data && result.Data.FunctionName) {
+        acc[result.Data.FunctionName] = result.Data.Name;
       }
 
       return acc;
@@ -441,7 +455,7 @@ export const topFifteenLappExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER 
       sortedTbody = [...sortedTbody, ...executionResult];
     }
 
-    const getAllLappIdsName: Promise<AxiosResponse<any, any>>[] = [];
+    const getAllLappIdsName: Promise<any>[] = [];
     for (let i = 0; i < sortedByCountLapExeResArr.length; ++i) {
       const lappId = sortedByCountLapExeResArr[i];
 
@@ -460,8 +474,8 @@ export const topFifteenLappExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER 
     const lappNames = results.reduce(
       (acc, result) => {
         // check if the API call was successfull
-        if (result.data && result.data.Data && result.data.Data.FunctionName) {
-          acc[result.data.Data.FunctionName] = result.data.Data.Name;
+        if (result.Data && result.Data.FunctionName) {
+          acc[result.Data.FunctionName] = result.Data.Name;
         }
 
         return acc;
