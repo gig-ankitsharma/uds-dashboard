@@ -12,6 +12,50 @@ import {
 } from "../../src";
 import { developerplatformmanagement } from "./api-handler-helper";
 
+export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
+  res,
+) => {
+  const normalizedStatData: STAT_CARD_INPUT_DATA_TYPE = {};
+
+  const totalLapps = res[0].data.length;
+  normalizedStatData["total_lapps"] = {
+    text: totalLapps.toString(),
+    iconName: "list",
+    subText: "Total Lapps",
+    color: "#379FE7",
+  };
+
+  let pubLappLiveCount = 0;
+  for (let i = 0; i < res[1].data.length; i++) {
+    const envAggrData = res[1].data[i];
+    if (envAggrData["Environment"] === "Live") {
+      ++pubLappLiveCount;
+    }
+  }
+  normalizedStatData["published_to_live"] = {
+    text: pubLappLiveCount.toString(),
+    iconName: "listChecked",
+    subText: "Published to Live",
+    color: "#DC7A6E",
+  };
+
+  const activeLappsCount = res[0].data.reduce((acc, cur) => {
+    const numVal =
+      typeof cur.value === "string" ? parseInt(cur.value) : cur.value;
+    if (numVal > 1) ++acc;
+
+    return acc;
+  }, 0);
+  normalizedStatData["active_lapps"] = {
+    text: activeLappsCount.toString(),
+    iconName: "active",
+    subText: "Active Lapps",
+    color: "#DC7A6E",
+  };
+
+  return normalizedStatData;
+};
+
 export const requestSummaryDonutMapper: DONUT_COL_DATA_DYNAMIC_MAPPER = async (
   data,
 ) => {
@@ -65,152 +109,6 @@ export const requestSummaryDonutMapper: DONUT_COL_DATA_DYNAMIC_MAPPER = async (
       message: "invalid nested data for donut",
     };
   }
-};
-
-export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
-  async (data) => {
-    const headersMappings: Record<string, { key: string; value: string }> = {
-      ErrorReason: {
-        key: "ErrorReason",
-        value: "Error Type",
-      },
-      FunctionName: {
-        key: "FunctionName",
-        value: "Function Name",
-      },
-      value: {
-        key: "value",
-        value: "Error Count",
-      },
-    };
-
-    const curDataPerAggr = data[0];
-
-    for (let i = 0; i < curDataPerAggr.thead.length; ++i) {
-      const curMappedValue = headersMappings[curDataPerAggr.thead[i].key].value;
-      if (curMappedValue) {
-        curDataPerAggr.thead[i].mappedKey = curMappedValue;
-      }
-    }
-
-    const getAllLappIdsName: Promise<any>[] = [];
-    for (let i = 0; i < curDataPerAggr.tbody.length; ++i) {
-      const curRow = curDataPerAggr.tbody[i];
-      for (const colKey in curRow) {
-        if (colKey === "FunctionName") {
-          const apiCaller = developerplatformmanagement
-            .retrieveLappById(`${curRow[colKey].originalVal}_1`)
-            .then((response) => response) // If success, return the data
-            .catch((error) => error); // If failed, return an error message
-
-          getAllLappIdsName.push(apiCaller);
-        }
-
-        if (colKey === "ErrorReason") {
-          const col = curRow[colKey];
-
-          if (col.originalVal === "InvalidInvocation") {
-            col.transformedVal = () => (
-              <td className="error-reason-col">
-                <span className="minor">Invalid Invocation</span>
-              </td>
-            );
-          } else if (col.originalVal === "CodeError") {
-            col.transformedVal = () => (
-              <td className="error-reason-col">
-                <span className="major">Code Error</span>
-              </td>
-            );
-          } else if (col.originalVal === "InternalLambdaError") {
-            col.transformedVal = () => (
-              <td className="error-reason-col">
-                <span className="severe">Internal Lambda Error</span>
-              </td>
-            );
-          } else {
-            col.transformedVal = () => (
-              <td className="error-reason-col">
-                <span className="minor">{col.originalVal}</span>
-              </td>
-            );
-          }
-        }
-      }
-    }
-
-    // Wait for all API calls to resolve
-    const results = await Promise.all(getAllLappIdsName);
-
-    // Map the results back to an object where keys are the ids and values are the data
-    const lappNames = results.reduce(
-      (acc, result) => {
-        // check if the API call was successfull
-        if (result.Data && result.Data.FunctionName) {
-          acc[result.Data.FunctionName] = result.Data.Name;
-        }
-
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
-
-    for (let i = 0; i < curDataPerAggr.tbody.length; ++i) {
-      const curRow = curDataPerAggr.tbody[i];
-      for (const colKey in curRow) {
-        if (
-          colKey === "FunctionName" &&
-          lappNames[curRow[colKey].originalVal]
-        ) {
-          curRow[colKey].transformedVal = lappNames[curRow[colKey].originalVal];
-        }
-      }
-    }
-
-    return curDataPerAggr;
-  };
-
-export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
-  res,
-) => {
-  const normalizedStatData: STAT_CARD_INPUT_DATA_TYPE = {};
-
-  const totalLapps = res[0].data.length;
-  normalizedStatData["total_lapps"] = {
-    text: totalLapps.toString(),
-    iconName: "list",
-    subText: "Total Lapps",
-    color: "#379FE7",
-  };
-
-  let pubLappLiveCount = 0;
-  for (let i = 0; i < res[1].data.length; i++) {
-    const envAggrData = res[1].data[i];
-    if (envAggrData["Environment"] === "Live") {
-      ++pubLappLiveCount;
-    }
-  }
-  normalizedStatData["published_to_live"] = {
-    text: pubLappLiveCount.toString(),
-    iconName: "listChecked",
-    subText: "Published to Live",
-    color: "#DC7A6E",
-  };
-
-  const activeLappsCount = res[0].data.reduce((acc, cur) => {
-    const numVal =
-      typeof cur.value === "string" ? parseInt(cur.value) : cur.value;
-    if (numVal > 1) ++acc;
-
-    return acc;
-  }, 0);
-  normalizedStatData["active_lapps"] = {
-    text: activeLappsCount.toString(),
-    iconName: "active",
-    subText: "Active Lapps",
-    color: "#DC7A6E",
-  };
-
-  return normalizedStatData;
 };
 
 export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
@@ -334,33 +232,13 @@ export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
     colappings,
   );
 
-  const getAllLappIdsName: Promise<any>[] = [];
+  const allLappIds: string[] = [];
   for (let i = 0; i < transData.length; ++i) {
     const lappErrors = transData[i];
-
-    const apiCaller = developerplatformmanagement
-      .retrieveLappById(`${lappErrors.label}_1`)
-      .then((response) => response) // If success, return the data
-      .catch((error) => error); // If failed, return an error message
-
-    getAllLappIdsName.push(apiCaller);
+    allLappIds.push(`${lappErrors.label}_1`);
   }
 
-  // Wait for all API calls to resolve
-  const results = await Promise.all(getAllLappIdsName);
-
-  // Map the results back to an object where keys are the ids and values are the data
-  const lappNames = results.reduce(
-    (acc, result) => {
-      // check if the API call was successfull
-      if (result.Data && result.Data.FunctionName) {
-        acc[result.Data.FunctionName] = result.Data.Name;
-      }
-
-      return acc;
-    },
-    {} as Record<string, string>,
-  );
+  const lappNames = await retrieveLappByIds(allLappIds);
 
   for (let i = 0; i < transData.length; ++i) {
     const lappError = transData[i];
@@ -453,33 +331,13 @@ export const topFifteenLappExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER 
       sortedTbody = [...sortedTbody, ...executionResult];
     }
 
-    const getAllLappIdsName: Promise<any>[] = [];
+    const allLappIds: string[] = [];
     for (let i = 0; i < sortedByCountLapExeResArr.length; ++i) {
       const lappId = sortedByCountLapExeResArr[i];
-
-      const apiCaller = developerplatformmanagement
-        .retrieveLappById(`${lappId}_1`)
-        .then((response) => response) // If success, return the data
-        .catch((error) => error); // If failed, return an error message
-
-      getAllLappIdsName.push(apiCaller);
+      allLappIds.push(`${lappId}_1`);
     }
 
-    // Wait for all API calls to resolve
-    const results = await Promise.all(getAllLappIdsName);
-
-    // Map the results back to an object where keys are the ids and values are the data
-    const lappNames = results.reduce(
-      (acc, result) => {
-        // check if the API call was successfull
-        if (result.Data && result.Data.FunctionName) {
-          acc[result.Data.FunctionName] = result.Data.Name;
-        }
-
-        return acc;
-      },
-      {} as Record<string, string>,
-    );
+    const lappNames = await retrieveLappByIds(allLappIds);
 
     for (let i = 0; i < sortedTbody.length; ++i) {
       const curRow = sortedTbody[i];
@@ -497,3 +355,138 @@ export const topFifteenLappExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER 
 
     return curDataPerAggr;
   };
+
+export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
+  async (data) => {
+    const headersMappings: Record<string, { key: string; value: string }> = {
+      ErrorReason: {
+        key: "ErrorReason",
+        value: "Error Type",
+      },
+      FunctionName: {
+        key: "FunctionName",
+        value: "Function Name",
+      },
+      value: {
+        key: "value",
+        value: "Error Count",
+      },
+    };
+
+    const curDataPerAggr = data[0];
+
+    for (let i = 0; i < curDataPerAggr.thead.length; ++i) {
+      const curMappedValue = headersMappings[curDataPerAggr.thead[i].key].value;
+      if (curMappedValue) {
+        curDataPerAggr.thead[i].mappedKey = curMappedValue;
+      }
+    }
+
+    const allLappIds: string[] = [];
+    for (let i = 0; i < curDataPerAggr.tbody.length; ++i) {
+      const curRow = curDataPerAggr.tbody[i];
+      for (const colKey in curRow) {
+        if (colKey === "FunctionName") {
+          allLappIds.push(`${curRow[colKey].originalVal}_1`);
+        }
+
+        if (colKey === "ErrorReason") {
+          const col = curRow[colKey];
+
+          if (col.originalVal === "InvalidInvocation") {
+            col.transformedVal = () => (
+              <td className="error-reason-col">
+                <span className="minor">Invalid Invocation</span>
+              </td>
+            );
+          } else if (col.originalVal === "CodeError") {
+            col.transformedVal = () => (
+              <td className="error-reason-col">
+                <span className="major">Code Error</span>
+              </td>
+            );
+          } else if (col.originalVal === "InternalLambdaError") {
+            col.transformedVal = () => (
+              <td className="error-reason-col">
+                <span className="severe">Internal Lambda Error</span>
+              </td>
+            );
+          } else {
+            col.transformedVal = () => (
+              <td className="error-reason-col">
+                <span className="minor">{col.originalVal}</span>
+              </td>
+            );
+          }
+        }
+      }
+    }
+
+    const lappNames = await retrieveLappByIds(allLappIds);
+
+    for (let i = 0; i < curDataPerAggr.tbody.length; ++i) {
+      const curRow = curDataPerAggr.tbody[i];
+      for (const colKey in curRow) {
+        if (
+          colKey === "FunctionName" &&
+          lappNames[curRow[colKey].originalVal]
+        ) {
+          curRow[colKey].transformedVal = lappNames[curRow[colKey].originalVal];
+        }
+      }
+    }
+
+    return curDataPerAggr;
+  };
+
+async function retrieveLappByIds(lappIds: string[]) {
+  const getAllLappIdsName: Promise<any>[] = [];
+  const maxLappIdsCount = 1000;
+  let curLappIdCounter = maxLappIdsCount;
+  let curLappIds: string[] = [];
+  for (let i = 0; i < lappIds.length; ++i) {
+    const curString = lappIds[i];
+
+    if (curLappIdCounter === 0) {
+      const apiCaller = developerplatformmanagement
+        .retrieveLappNamesForIds([...curLappIds])
+        .then((response) => response) // If success, return the data
+        .catch((error) => error); // If failed, return an error message
+
+      getAllLappIdsName.push(apiCaller);
+
+      curLappIds = [];
+      curLappIdCounter = maxLappIdsCount + 1;
+    }
+
+    curLappIds.push(curString);
+    --curLappIdCounter;
+  }
+
+  if (curLappIdCounter > 0) {
+    const apiCaller = developerplatformmanagement
+      .retrieveLappNamesForIds([...curLappIds])
+      .then((response) => response) // If success, return the data
+      .catch((error) => error); // If failed, return an error message
+
+    getAllLappIdsName.push(apiCaller);
+  }
+
+  // Wait for all API calls to resolve
+  const results = await Promise.all(getAllLappIdsName);
+
+  // Map the results back to an object where keys are the ids and values are the data
+  const lappNamesMap = results.reduce(
+    (acc, result) => {
+      // check if the API call was successfull
+      if (result.Data) {
+        acc = { ...acc, ...result.Data };
+      }
+
+      return acc;
+    },
+    {} as Record<string, string>,
+  );
+
+  return lappNamesMap as Record<string, string>;
+}
