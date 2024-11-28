@@ -334,8 +334,6 @@ export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
     colappings,
   );
 
-  console.log(transData);
-
   const getAllLappIdsName: Promise<any>[] = [];
   for (let i = 0; i < transData.length; ++i) {
     const lappErrors = transData[i];

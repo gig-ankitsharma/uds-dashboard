@@ -351,10 +351,12 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
         },
       },
       colors: [
-        // TODO: bug donut color changes when hovered over the donut
         // @ts-ignore
         function ({ value, seriesIndex, w }) {
-          return normalizedData[seriesIndex].color;
+          if (normalizedData[seriesIndex])
+            return normalizedData[seriesIndex].color;
+
+          return "#000000";
         },
       ],
     };
