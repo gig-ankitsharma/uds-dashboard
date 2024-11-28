@@ -161,6 +161,13 @@ export function App() {
                   notifyAppLoaderStatus={(loadingStatus) => {
                     setDashboardLoading(loadingStatus);
                   }}
+                  options={{
+                    noDataIcon: "VapingRooms",
+                    dateSettings: {
+                      dateFormat: "dd:MM:yyyy hh:mm",
+                      dateOffset: "-05:30",
+                    },
+                  }}
                   // region={"ap-southeast-1"}
                   // host={"some-third-party-url"}
                 ></LSQ_DASHBOARD_LIB>

@@ -262,7 +262,6 @@ export const apiHandler = {
         }
         aggregation.funcMeta = funcMeta;
       }
-
       const filters = [...req.globalFilters, ...req.aggregations[i][filterKey]];
 
       let res: TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE;

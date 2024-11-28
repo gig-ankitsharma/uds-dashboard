@@ -42,6 +42,7 @@ export interface CHART_OPTIONS_TYPE {
     };
     label?: string;
     sortAttr?: string;
+    isDateHistogram?: boolean;
   };
 }
 

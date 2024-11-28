@@ -431,28 +431,31 @@ export const inputConfig = [
                   },
                 },
                 isFlatData: true,
+                mockFilters: [
+                  {
+                    name: "r4",
+                    id: 0,
+                    tabId: 0,
+                    isTab: true,
+                  },
+                ],
+                filters: [
+                  {
+                    key: "Client",
+                    value: "System",
+                    operator: "EQUAL",
+                  },
+                  {
+                    key: "Stage",
+                    value: "Closed",
+                    operator: "EQUAL",
+                  },
+                ],
               },
             ],
-            mockFilters: [
-              {
-                name: "r4",
-                id: 0,
-                tabId: 0,
-                isTab: true,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-            ],
+            options: {
+              isDateHistogram: true,
+            },
           },
           {
             type: "basic-histo",
@@ -477,33 +480,36 @@ export const inputConfig = [
                   },
                 },
                 isFlatData: true,
+                mockFilters: [
+                  {
+                    name: "r4",
+                    id: 0,
+                    tabId: 1,
+                    isTab: true,
+                  },
+                ],
+                filters: [
+                  {
+                    key: "Client",
+                    value: "System",
+                    operator: "EQUAL",
+                  },
+                  {
+                    key: "Stage",
+                    value: "Closed",
+                    operator: "EQUAL",
+                  },
+                  {
+                    key: "RequestStatus",
+                    value: "Success",
+                    operator: "EQUAL",
+                  },
+                ],
               },
             ],
-            mockFilters: [
-              {
-                name: "r4",
-                id: 0,
-                tabId: 1,
-                isTab: true,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-              {
-                key: "RequestStatus",
-                value: "Success",
-                operator: "EQUAL",
-              },
-            ],
+            options: {
+              isDateHistogram: true,
+            },
           },
           {
             type: "basic-histo",
@@ -529,33 +535,36 @@ export const inputConfig = [
                   },
                 },
                 isFlatData: true,
+                mockFilters: [
+                  {
+                    name: "r4",
+                    id: 0,
+                    tabId: 2,
+                    isTab: true,
+                  },
+                ],
+                filters: [
+                  {
+                    key: "Client",
+                    value: "System",
+                    operator: "EQUAL",
+                  },
+                  {
+                    key: "Stage",
+                    value: "Closed",
+                    operator: "EQUAL",
+                  },
+                  {
+                    key: "RequestStatus",
+                    value: "Error",
+                    operator: "EQUAL",
+                  },
+                ],
               },
             ],
-            mockFilters: [
-              {
-                name: "r4",
-                id: 0,
-                tabId: 2,
-                isTab: true,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-              {
-                key: "RequestStatus",
-                value: "Error",
-                operator: "EQUAL",
-              },
-            ],
+            options: {
+              isDateHistogram: true,
+            },
           },
         ],
       },

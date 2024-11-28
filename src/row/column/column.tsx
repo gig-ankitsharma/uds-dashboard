@@ -50,10 +50,7 @@ function RenderCharts({ configKey }: RENDER_CHART_PROP_TYPE) {
   });
 
   if (curColConfig) {
-    const { type, api } = curColConfig;
-    // TODO: change the way we are deciding this
-    const isDateHistogram =
-      api.payload.aggregations[0].aggr.func === "date_histogram";
+    const { type, options } = curColConfig;
     return (
       <>
         {type === CHART_TYPE.BASIC_BARS && (
@@ -63,7 +60,7 @@ function RenderCharts({ configKey }: RENDER_CHART_PROP_TYPE) {
           <HistogramChart
             style={style}
             configKey={configKey}
-            isDateHistogram={isDateHistogram}
+            isDateHistogram={options?.isDateHistogram ?? false}
           />
         )}
         {type === CHART_TYPE.BASIC_DONUT && (

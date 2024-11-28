@@ -25,6 +25,10 @@ export interface ROWS_QUERY_TYPE {
 
 export interface LIB_GLOBAL_OPTIONS_TYPE {
   noDataIcon: string;
+  dateSettings?: {
+    dateFormat?: string;
+    dateOffset?: string;
+  };
 }
 
 interface MASTER_CONFIG_DATA_TYPE {

@@ -26,7 +26,6 @@ import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
 import {
   addColorNestedBarResData,
-  BAR_COL_DATA_DYNAMIC_MAPPER,
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
 } from ".";
@@ -38,6 +37,11 @@ interface HISTOGRAM_CHART_TYPE {
   configKey: string;
   isDateHistogram: boolean;
 }
+
+// generic mapper function
+export type HISTOGRAM_COL_DATA_DYNAMIC_MAPPER = (
+  data: CHART_DATA_VALUE_TYPE[][],
+) => Promise<CHART_DATA_VALUE_TYPE[]> | CHART_DATA_VALUE_TYPE[];
 
 export function HistogramChart({
   configKey,
@@ -65,7 +69,7 @@ export function HistogramChart({
       const curMappings = globalMapping[configKey];
 
       if (typeof curMappings === "function") {
-        return globalMapping[configKey] as BAR_COL_DATA_DYNAMIC_MAPPER; // TODO: check here
+        return globalMapping[configKey] as HISTOGRAM_COL_DATA_DYNAMIC_MAPPER;
       } else {
         return globalMapping[configKey] as MAPPING_ROW_DATA_TYPE;
       }
@@ -90,13 +94,11 @@ export function HistogramChart({
         let mutableData = convertToMutableData(rawData);
         if (isDateHistogram) {
           mutableData = computeDataBasedOnInterval(
-            config.filters.dateRange.startDate,
-            config.filters.dateRange.endDate,
+            config.query.dateRange.startDate,
+            config.query.dateRange.endDate,
             mutableData,
+            config.options.dateSettings?.dateOffset,
           );
-          console.log(mutableData);
-        } else {
-          //
         }
         let transData: CHART_DATA_VALUE_TYPE[] = [];
         if (typeof mappings === "function") {
@@ -183,11 +185,10 @@ export function HistogramChart({
 
   if (normalizedData.length) {
     const valueLabelSet = new Set<string>();
-    const xAxisLabelSet = new Set<string>();
+    const xAxisLabelSet = new Set<string | number>();
     for (let i = 0; i < normalizedData.length; ++i) {
       const curSeries = normalizedData[i];
       xAxisLabelSet.add(curSeries.label);
-      // TODO: show the datetime in user date format
       // captures the second level value attribute in the normalizedData
       if (Array.isArray(curSeries.value)) {
         for (let j = 0; j < curSeries.value.length; ++j) {
@@ -195,6 +196,10 @@ export function HistogramChart({
           if (typeof curLabel === "string") valueLabelSet.add(curLabel);
         }
       }
+    }
+    // add the labels from mapping function
+    if (typeof mappings != "function") {
+      for (const mapKey in mappings) valueLabelSet.add(mapKey);
     }
 
     const chartSeriesData: ApexAxisChartSeries = [];
@@ -223,7 +228,7 @@ export function HistogramChart({
         data: serializedData,
       });
 
-      if (mappings?.[label]?.color) {
+      if (typeof mappings !== "function" && mappings?.[label]?.color) {
         colorMapping.push(mappings[label].color);
       }
     }
@@ -249,7 +254,8 @@ export function HistogramChart({
       },
       tooltip: {
         x: {
-          format: "dd/MM/yy HH:mm",
+          format:
+            config.options.dateSettings?.dateFormat ?? "YYYY-MM-DD HH:mm:ss",
         },
       },
       yaxis: [

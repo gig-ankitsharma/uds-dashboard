@@ -75,15 +75,17 @@ export const computeDataBasedOnInterval = (
   startDate: string,
   endDate: string,
   existingData: CHART_DATA_VALUE_TYPE[],
+  dateOffset: string | undefined,
 ) => {
   const interval = getIntervalForHistogram(startDate, endDate);
   const match = RegExp(/^(\d+)([mhdwMy])$/).exec(interval);
-  const timestamps = [];
+  const timestamps: CHART_DATA_VALUE_TYPE[] = [];
   if (match) {
     const value = parseInt(match[1]);
     const unit = match[2] as moment.unitOfTime.DurationConstructor;
     let currentObj = moment(startDate).utcOffset(0);
     const endObj = moment(endDate).utcOffset(0);
+
     if (unit == "m") {
       currentObj.set({ second: 0 });
       endObj.set({ second: 0 });
@@ -100,21 +102,29 @@ export const computeDataBasedOnInterval = (
       currentObj.set({ month: 1, date: 1, hour: 0, minute: 0, second: 0 });
       endObj.set({ month: 1, date: 1, hour: 0, minute: 0, second: 0 });
     }
+
     let dataIndex = 0;
     if (!Array.isArray(existingData) || existingData.length === 0) {
       dataIndex = -1;
     }
+
     while (currentObj.isSameOrBefore(endObj)) {
+      const currDateValue = dateOffset
+        ? currentObj.utcOffset(dateOffset).format("YYYY-MM-DD HH:mm:ss")
+        : currentObj.format("YYYY-MM-DD HH:mm:ss");
       if (
         dataIndex != -1 &&
         existingData[dataIndex].label === currentObj.valueOf()
       ) {
-        timestamps.push(existingData[dataIndex]);
+        timestamps.push({
+          ...existingData[dataIndex],
+          label: currDateValue,
+        });
         if (dataIndex >= existingData.length - 1) dataIndex = -1;
         else dataIndex++;
       } else {
         timestamps.push({
-          label: currentObj.valueOf(),
+          label: currDateValue,
           value: [],
         });
       }
