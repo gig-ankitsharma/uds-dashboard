@@ -12,6 +12,7 @@ import {
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
 } from "../../src";
 import { developerplatformmanagement } from "./api-handler-helper";
+import { HISTOGRAM_COL_DATA_DYNAMIC_MAPPER } from "../../src/charts/histogram";
 
 export const requestSummaryDonutMapper: DONUT_COL_DATA_DYNAMIC_MAPPER = async (
   data,
@@ -484,4 +485,47 @@ export const topFifteenLappExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER 
     curDataPerAggr.tbody = sortedTbody;
 
     return curDataPerAggr;
+  };
+
+export const ProcessingDurationHistogramMapper: HISTOGRAM_COL_DATA_DYNAMIC_MAPPER =
+  async (data) => {
+    function formatMilliSeconds(milliseconds, decimals = 2, isLogs = false) {
+      if (milliseconds === 0) return "0 ms";
+      const k = 1000;
+      const dm = decimals < 0 ? 0 : decimals;
+      const sizes = ["ms", "s", "min", "hr"];
+      const i = Math.floor(Math.log(milliseconds) / Math.log(k));
+      if (isLogs) {
+        return parseFloat((milliseconds / k).toFixed(dm));
+      } else {
+        return (
+          parseFloat((milliseconds / Math.pow(k, i)).toFixed(dm)) +
+          " " +
+          sizes[i]
+        );
+      }
+    }
+    return new Promise((res, rej) => {
+      const colappings = {
+        ExecutionDurationInMilliSec: {
+          key: "ExecutionDurationInMilliSec",
+          value: "Processing Duration",
+          color: "#1F70B5",
+        },
+      };
+
+      const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+        data,
+        colappings,
+      );
+      for (const dataRow of transData) {
+        if (dataRow && dataRow.value !== null) {
+          dataRow.value = formatMilliSeconds(dataRow.value, 2, true);
+          dataRow.color = "#1F70B5";
+          dataRow.mappedLabel = "Processing Duration";
+        }
+      }
+
+      res(transData);
+    });
   };

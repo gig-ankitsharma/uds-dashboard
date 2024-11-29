@@ -30,7 +30,7 @@ import {
   convertToMutableData,
 } from ".";
 import { useDispatch, useSelector } from "react-redux";
-import { computeDataBasedOnInterval } from "../common";
+import moment from "moment";
 
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
@@ -40,7 +40,7 @@ interface HISTOGRAM_CHART_TYPE {
 
 // generic mapper function
 export type HISTOGRAM_COL_DATA_DYNAMIC_MAPPER = (
-  data: CHART_DATA_VALUE_TYPE[][],
+  data: CHART_DATA_VALUE_TYPE[],
 ) => Promise<CHART_DATA_VALUE_TYPE[]> | CHART_DATA_VALUE_TYPE[];
 
 export function HistogramChart({
@@ -78,6 +78,27 @@ export function HistogramChart({
     return null;
   }, [configKey]);
 
+  const transformDataBasedOnTimestamp = (
+    existingData: CHART_DATA_VALUE_TYPE[],
+    dateOffset: string | undefined,
+  ) => {
+    const timestamps: CHART_DATA_VALUE_TYPE[] = [];
+    if (Array.isArray(existingData)) {
+      for (const data of existingData) {
+        const currDateValue = data.label
+          ? moment(data.label)
+              .utcOffset(dateOffset ?? 0)
+              .format("YYYY-MM-DD HH:mm:ss")
+          : data.label;
+        timestamps.push({
+          ...data,
+          label: currDateValue,
+        });
+      }
+    }
+    return timestamps;
+  };
+
   const fetchData = useCallback(async () => {
     if (data) {
       dispatch(
@@ -93,9 +114,7 @@ export function HistogramChart({
         const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
         let mutableData = convertToMutableData(rawData);
         if (isDateHistogram) {
-          mutableData = computeDataBasedOnInterval(
-            config.query.dateRange.startDate,
-            config.query.dateRange.endDate,
+          mutableData = transformDataBasedOnTimestamp(
             mutableData,
             config.options.dateSettings?.dateOffset,
           );
@@ -184,8 +203,11 @@ export function HistogramChart({
   }
 
   if (normalizedData.length) {
+    const chartSeriesData: ApexAxisChartSeries = [];
     const valueLabelSet = new Set<string>();
     const xAxisLabelSet = new Set<string | number>();
+    const dataPointsArray: number[] = [];
+
     for (let i = 0; i < normalizedData.length; ++i) {
       const curSeries = normalizedData[i];
       xAxisLabelSet.add(curSeries.label);
@@ -195,14 +217,22 @@ export function HistogramChart({
           const curLabel = curSeries.value[j].label;
           if (typeof curLabel === "string") valueLabelSet.add(curLabel);
         }
+      } else if (typeof curSeries.value === "number") {
+        dataPointsArray.push(curSeries.value);
       }
     }
+
     // add the labels from mapping function
     if (typeof mappings != "function") {
       for (const mapKey in mappings) valueLabelSet.add(mapKey);
+    } else if (valueLabelSet.size === 0 && dataPointsArray.length) {
+      chartSeriesData.push({
+        name: normalizedData[0].mappedLabel,
+        data: dataPointsArray,
+      });
+      colorMapping.push(normalizedData[0].color);
     }
 
-    const chartSeriesData: ApexAxisChartSeries = [];
     for (const label of valueLabelSet) {
       const serializedData: number[] = [];
       for (const curSeries of normalizedData) {
@@ -217,6 +247,9 @@ export function HistogramChart({
               serializedData.push(curLabelData.value);
             }
           }
+        } else if (typeof curSeries.value === "number") {
+          isValueAvailable = true;
+          serializedData.push(curSeries.value);
         }
         if (!isValueAvailable) {
           serializedData.push(0);
@@ -224,7 +257,10 @@ export function HistogramChart({
       }
 
       chartSeriesData.push({
-        name: label,
+        name:
+          typeof mappings !== "function" && mappings?.[label].value
+            ? mappings?.[label].value
+            : label,
         data: serializedData,
       });
 

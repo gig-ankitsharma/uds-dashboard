@@ -12,6 +12,7 @@ import LSQ_DASHBOARD_LIB, { ENV, MASTER_INPUT_BASIC_ROW_TYPE } from "../../src";
 import { useInit } from "../../src/hooks/useInit";
 import {
   errorDetailsPerLappDataMapper,
+  ProcessingDurationHistogramMapper,
   requestSummaryDonutMapper,
   statCardsDynamicMapper,
   topFifteenLappExecTabularViewMapper,
@@ -38,6 +39,7 @@ export function App() {
       topFifteenLappExecTabularViewMapper;
     // @ts-ignore
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
+    inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
 
     // ignore few rowData inputs
     inputConfig.splice(0, 1);

@@ -403,6 +403,7 @@ export const inputConfig = [
     cols: [
       {
         title: "Request Trends",
+        icon: "trend",
         tabs: [
           {
             type: "basic-histo",
@@ -410,10 +411,12 @@ export const inputConfig = [
             mappings: [
               {
                 key: "Success",
+                value: "Success",
                 color: "#189F3F",
               },
               {
                 key: "Error",
+                value: "Error",
                 color: "#DE323B",
               },
             ],
@@ -567,6 +570,148 @@ export const inputConfig = [
             },
           },
         ],
+      },
+    ],
+  },
+  // Error details trends
+  {
+    type: "basic-row",
+    cols: [
+      {
+        title: "Error Details Trends",
+        type: "basic-histo",
+        icon: "trend",
+        mappings: [
+          {
+            key: "SystemError",
+            value: "System Error",
+            color: "#1F70B5",
+          },
+          {
+            key: "CodeError",
+            value: "Code Error",
+            color: "#379FE7",
+          },
+          {
+            key: "MemoryError",
+            value: "Memory Error",
+            color: "#DE323B",
+          },
+          {
+            key: "InvalidInvocation",
+            value: "Invalid Invocation",
+            color: "#E5A893",
+          },
+          {
+            key: "TimedOut",
+            value: "Timed Out",
+            // color: "#E5A893",
+          },
+          {
+            key: "InternalLambdaError",
+            value: "Internal Lapp Error",
+            // color: "#E5A893",
+          },
+        ],
+        aggr: [
+          {
+            endpoint: "/v1/es/dashboard/chart",
+            aggr: {
+              field: "@timestamp",
+              func: "date_histogram",
+              subAgg: {
+                field: "ErrorReason",
+              },
+            },
+            isFlatData: true,
+            mockFilters: [
+              {
+                name: "r4",
+                id: 0,
+                tabId: 0,
+                isTab: true,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Error",
+                operator: "EQUAL",
+              },
+            ],
+          },
+        ],
+        options: {
+          isDateHistogram: true,
+        },
+      },
+    ],
+  },
+  // Execution Duration trend
+  {
+    type: "basic-row",
+    cols: [
+      {
+        title: "Execution Duration Trend",
+        type: "basic-histo",
+        icon: "trend",
+        mappings: [
+          {
+            key: "ExecutionDurationInMilliSec",
+            value: "Processing Duration",
+            color: "#1F70B5",
+          },
+        ],
+        aggr: [
+          {
+            endpoint: "/v1/es/dashboard/chart",
+            aggr: {
+              field: "@timestamp",
+              func: "date_histogram",
+              // funcMeta: {
+              //   interval: "1h",
+              // },
+              subAgg: {
+                field: "ExecutionDurationInMilliSec",
+                func: "avg",
+              },
+            },
+            isFlatData: true,
+            mockFilters: [
+              {
+                name: "r4",
+                id: 0,
+                tabId: 0,
+                isTab: true,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
+          },
+        ],
+        options: {
+          isDateHistogram: true,
+        },
       },
     ],
   },
