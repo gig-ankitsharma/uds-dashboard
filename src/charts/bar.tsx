@@ -361,11 +361,10 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
         },
       ],
       colors: [
-        // TODO: bug bar color changes when hovered over the bars
         // @ts-ignore
         function (props) {
           const { seriesIndex, dataPointIndex } = props;
-          const curSeriesVal = normalizedData[dataPointIndex].value;
+          const curSeriesVal = normalizedData[dataPointIndex]?.value ?? [];
 
           if (Array.isArray(curSeriesVal)) {
             if (curSeriesVal && curSeriesVal[seriesIndex]) {

@@ -62,11 +62,6 @@ export const inputConfig = [
                 value: "Closed",
                 operator: "EQUAL",
               },
-              {
-                key: "RequestStatus",
-                value: "Error",
-                operator: "EQUAL",
-              },
             ],
           },
         ],
@@ -155,6 +150,11 @@ export const inputConfig = [
               {
                 key: "Stage",
                 value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Error",
                 operator: "EQUAL",
               },
             ],
@@ -364,6 +364,11 @@ export const inputConfig = [
               {
                 key: "Stage",
                 value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Error",
                 operator: "EQUAL",
               },
             ],

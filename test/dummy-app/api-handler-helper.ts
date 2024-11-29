@@ -11,6 +11,37 @@ export const developerplatformmanagement = {
       },
     };
 
-    return axios.request(rowData);
+    const res = await axios.request(rowData);
+    return res.data;
   },
+  retrieveLappNamesForIds: async (ids: string[]) => {
+    return fakeData.retrieveLappNamesForIds[0];
+
+    const rowData = {
+      method: "post",
+      url: `https://localhost:5002/api/DeveloperApp/RetrieveLappNamesForIds`,
+      headers: {
+        // @ts-ignore
+        Authorization: import.meta.env.VITE_LAPP_API_KEY,
+      },
+      data: ids,
+    };
+
+    const res = await axios.request(rowData);
+    return res.data;
+  },
+};
+
+const fakeData = {
+  retrieveLappNamesForIds: [
+    {
+      Message: "Lapp Names are retrieved successfully.",
+      Data: {
+        da_36272_c73a4737: "lapp name 1",
+        da_35926_7c431089: "lapp name 2",
+        da_35466_6032c105: "lapp name 3",
+        da_34601_2b73a73c: "lapp name 4",
+      },
+    },
+  ],
 };
