@@ -188,8 +188,8 @@ export function Select({
                 {selectedOptions[0].value}
               </li>
               {selectedOptions.length > 1 && (
-                <li className="px-4 text-sm bg-slate-500 rounded-lg text-white whitespace-nowrap">
-                  +{selectedOptions.length - 1} more
+                <li className="px-2 text-sm bg-slate-500 rounded-lg text-white whitespace-nowrap">
+                  +{selectedOptions.length - 1}
                 </li>
               )}
             </ul>

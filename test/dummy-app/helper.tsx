@@ -17,24 +17,23 @@ export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
 ) => {
   const normalizedStatData: STAT_CARD_INPUT_DATA_TYPE = {};
 
-  const totalLapps = res[0].data.length;
+  const retreiveLappsCountRes =
+    await developerplatformmanagement.retrieveCount();
   normalizedStatData["total_lapps"] = {
-    text: totalLapps.toString(),
-    iconName: "list",
+    text: retreiveLappsCountRes.Count.toString(),
+    iconName: "FormatListBulleted",
     subText: "Total Lapps",
     color: "#379FE7",
   };
 
-  let pubLappLiveCount = 0;
-  for (let i = 0; i < res[1].data.length; i++) {
-    const envAggrData = res[1].data[i];
-    if (envAggrData["Environment"] === "Live") {
-      ++pubLappLiveCount;
-    }
+  let publishedToLiveCount = 0;
+  if (typeof retreiveLappsCountRes.PublishedLappsCount === "number") {
+    publishedToLiveCount = retreiveLappsCountRes.PublishedLappsCount;
   }
+
   normalizedStatData["published_to_live"] = {
-    text: pubLappLiveCount.toString(),
-    iconName: "listChecked",
+    text: publishedToLiveCount.toString(),
+    iconName: "ChecklistRtl",
     subText: "Published to Live",
     color: "#DC7A6E",
   };
@@ -46,9 +45,10 @@ export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
 
     return acc;
   }, 0);
+
   normalizedStatData["active_lapps"] = {
     text: activeLappsCount.toString(),
-    iconName: "active",
+    iconName: "Dvr",
     subText: "Active Lapps",
     color: "#DC7A6E",
   };

@@ -447,11 +447,11 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
     return (
       <section
         style={style}
-        className="basic-table chart-wrapper flex flex-col"
+        className="basic-table chart-wrapper flex flex-col py-2"
       >
         {optionsFilterOrSearch && (
-          <section className="options">
-            <ul className="flex justify-between py-3">
+          <section className="options pb-4">
+            <ul className="flex justify-between">
               <li className="w-60">
                 {options.search && options.search.enable && (
                   <Input
@@ -522,7 +522,7 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
                       <li className="flex justify-center">
                         <DynamicIconComponent
                           iconName={config.options.noDataIcon}
-                          iconSize={200}
+                          iconSize={"200px"}
                         />
                       </li>
                       <li>
@@ -545,7 +545,7 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
           <li className="flex justify-center">
             <DynamicIconComponent
               iconName={config.options.noDataIcon}
-              iconSize={200}
+              iconSize={"200px"}
             />
           </li>
           <li className="text-center">

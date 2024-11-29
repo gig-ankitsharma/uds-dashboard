@@ -4,7 +4,6 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import ReactApexChart from "react-apexcharts";
@@ -230,24 +229,6 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
     }
   }, [fetchDataStatus]);
 
-  const label = options?.label ?? "";
-  let chartLabelText = "";
-  if (label) {
-    let sum = normalizedData.reduce((acc, cur) => {
-      if (typeof cur.value === "string") {
-        return acc + parseInt(cur.value);
-      } else if (typeof cur.value === "number") {
-        return acc + cur.value;
-      } else {
-        // only the single level values are considered from the
-        // normalizedData
-        return acc;
-      }
-    }, 0);
-
-    chartLabelText = sum.toString();
-  }
-
   if (loading.show) {
     return (
       <section className="chart-wrapper">
@@ -361,13 +342,27 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
       ],
     };
 
+    const label = options?.label ?? "";
+    let chartLabelText = "";
+    if (label) {
+      let sum = normalizedData.reduce((acc, cur) => {
+        return acc + cur.count;
+      }, 0);
+
+      chartLabelText = sum.toString();
+    }
+
     return (
-      <section className="basic-donut chart-wrapper py-8 flex items-center">
+      <section className="basic-donut chart-wrapper py-2 flex items-center">
         <ul className="flex items-center flex-grow">
           <li>
             <section className="chart relative">
               <ReactApexChart
                 options={chartConfigs}
+                // BUG - the slice is not visible if the ratio between the series values is large
+                // explaination - When a slice is too small (e.g., 1 compared to 3000),
+                // the chart rendering mechanism may visually neglect it because its calculated percentage is close to 0
+                // solution - https://stackoverflow.com/questions/54670302/small-value-in-doughnut-chart-is-not-visible-chartjs/54692344#54692344
                 series={normalizedData.map((d) => d.count)}
                 type="donut"
                 height={"100%"}
@@ -421,7 +416,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
           <li className="flex justify-center">
             <DynamicIconComponent
               iconName={config.options.noDataIcon}
-              iconSize={200}
+              iconSize={"200px"}
             />
           </li>
           <li className="text-center">
