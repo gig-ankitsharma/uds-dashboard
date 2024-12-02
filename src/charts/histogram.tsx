@@ -30,7 +30,7 @@ import {
   convertToMutableData,
 } from ".";
 import { useDispatch, useSelector } from "react-redux";
-import moment from "moment";
+import { computeDataBasedOnInterval } from "../common";
 
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
@@ -78,27 +78,6 @@ export function HistogramChart({
     return null;
   }, [configKey]);
 
-  const transformDataBasedOnTimestamp = (
-    existingData: CHART_DATA_VALUE_TYPE[],
-    dateOffset: string | undefined,
-  ) => {
-    const timestamps: CHART_DATA_VALUE_TYPE[] = [];
-    if (Array.isArray(existingData)) {
-      for (const data of existingData) {
-        const currDateValue = data.label
-          ? moment(data.label)
-              .utcOffset(dateOffset ?? 0)
-              .format("YYYY-MM-DD HH:mm:ss")
-          : data.label;
-        timestamps.push({
-          ...data,
-          label: currDateValue,
-        });
-      }
-    }
-    return timestamps;
-  };
-
   const fetchData = useCallback(async () => {
     if (data) {
       dispatch(
@@ -114,7 +93,9 @@ export function HistogramChart({
         const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
         let mutableData = convertToMutableData(rawData);
         if (isDateHistogram) {
-          mutableData = transformDataBasedOnTimestamp(
+          mutableData = computeDataBasedOnInterval(
+            config.query.dateRange.startDate,
+            config.query.dateRange.endDate,
             mutableData,
             config.options.dateSettings?.dateOffset,
           );
@@ -217,8 +198,11 @@ export function HistogramChart({
           const curLabel = curSeries.value[j].label;
           if (typeof curLabel === "string") valueLabelSet.add(curLabel);
         }
-      } else if (typeof curSeries.value === "number") {
-        dataPointsArray.push(curSeries.value);
+      } else if (
+        typeof curSeries.value === "number" ||
+        curSeries.value === null
+      ) {
+        dataPointsArray.push(curSeries.value ?? 0);
       }
     }
 
@@ -258,7 +242,7 @@ export function HistogramChart({
 
       chartSeriesData.push({
         name:
-          typeof mappings !== "function" && mappings?.[label].value
+          typeof mappings !== "function" && mappings?.[label]?.value
             ? mappings?.[label].value
             : label,
         data: serializedData,

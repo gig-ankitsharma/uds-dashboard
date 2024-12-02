@@ -413,6 +413,7 @@ export const inputConfig = [
           {
             type: "basic-histo",
             value: "All",
+            isActive: true,
             mappings: [
               {
                 key: "Success",
@@ -522,7 +523,6 @@ export const inputConfig = [
           {
             type: "basic-histo",
             value: "Errors",
-            isActive: true,
             mappings: [
               {
                 key: "Error",
@@ -631,7 +631,7 @@ export const inputConfig = [
             isFlatData: true,
             mockFilters: [
               {
-                name: "r4",
+                name: "r5",
                 id: 0,
                 tabId: 0,
                 isTab: true,
@@ -694,7 +694,7 @@ export const inputConfig = [
             isFlatData: true,
             mockFilters: [
               {
-                name: "r4",
+                name: "r6",
                 id: 0,
                 tabId: 0,
                 isTab: true,
