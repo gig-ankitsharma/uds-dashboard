@@ -7,38 +7,7 @@ export const r4 = [
           {
             data: [
               {
-                label: "2024-11-29T02:00:00.000-01:00",
-                value: [
-                  {
-                    label: "Success",
-                    value: 2,
-                  },
-                  {
-                    label: "Error",
-                    value: 1,
-                  },
-                ],
-              },
-              {
-                label: "2024-11-29T03:00:00.000-01:00",
-                value: [
-                  {
-                    label: "Success",
-                    value: 2,
-                  },
-                ],
-              },
-              {
-                label: "2024-11-29T04:00:00.000-01:00",
-                value: [
-                  {
-                    label: "Success",
-                    value: 2,
-                  },
-                ],
-              },
-              {
-                label: "2024-11-29T05:00:00.000-01:00",
+                label: 1729728000000,
                 value: [
                   {
                     label: "Error",
@@ -47,37 +16,41 @@ export const r4 = [
                 ],
               },
               {
-                label: "2024-11-29T06:00:00.000-01:00",
+                label: 1730592000000,
                 value: [
                   {
                     label: "Error",
-                    value: 1,
-                  },
-                ],
-              },
-              {
-                label: "2024-11-29T07:00:00.000-01:00",
-                value: [
-                  {
-                    label: "Error",
-                    value: 1,
+                    value: 12,
                   },
                   {
                     label: "Success",
-                    value: 1,
+                    value: 3,
                   },
                 ],
               },
               {
-                label: "2024-11-29T08:00:00.000-01:00",
+                label: 1731456000000,
                 value: [
                   {
                     label: "Error",
-                    value: 14,
+                    value: 22,
                   },
                   {
                     label: "Success",
                     value: 6,
+                  },
+                ],
+              },
+              {
+                label: 1732320000000,
+                value: [
+                  {
+                    label: "Success",
+                    value: 7,
+                  },
+                  {
+                    label: "Error",
+                    value: 1,
                   },
                 ],
               },

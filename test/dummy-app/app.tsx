@@ -69,6 +69,7 @@ export function App() {
     };
 
     const res = await axios.request(rowData);
+    setTimeZoneOffset(res.data.UserTimezoneOffset);
     return res.data.Data.Token;
   };
 
@@ -76,6 +77,7 @@ export function App() {
     mapRowErrDetailsPerLapp();
   });
 
+  const [timeZoneOffset, setTimeZoneOffset] = useState("");
   const [rowData, setRowData] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
   const [filters, setFilters] = useState({
     dateRange: {
@@ -166,8 +168,8 @@ export function App() {
                   options={{
                     noDataIcon: "VapingRooms",
                     dateSettings: {
-                      dateFormat: "dd:MM:yyyy hh:mm",
-                      dateOffset: "-05:30",
+                      dateFormat: "dd:MM:yyyy HH:mm:ss",
+                      dateOffset: timeZoneOffset,
                     },
                   }}
                   // region={"ap-southeast-1"}
