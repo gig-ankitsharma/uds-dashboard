@@ -30,6 +30,19 @@ export const developerplatformmanagement = {
     const res = await axios.request(rowData);
     return res.data;
   },
+  retrieveCount: async () => {
+    const rowData = {
+      method: "get",
+      url: `https://localhost:5002/api/DeveloperApp/RetrieveCount`,
+      headers: {
+        // @ts-ignore
+        Authorization: import.meta.env.VITE_LAPP_API_KEY,
+      },
+    };
+
+    const res = await axios.request(rowData);
+    return res.data;
+  },
 };
 
 const fakeData = {

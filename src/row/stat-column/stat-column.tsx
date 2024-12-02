@@ -3,11 +3,10 @@ import React, { FC, useCallback, useEffect, useMemo, useState } from "react";
 
 import "./stat-column.css";
 
-import { CHART_OPTIONS_TYPE, NetworkError } from "../../types";
+import { NetworkError } from "../../types";
 import { addAlphaToHex } from "../../common";
-import { icons } from "../../icons";
+import { DynamicIconComponent, icons } from "../../icons";
 import {
-  CHART_BASIC_INPUT_PROPS_DATA_TYPE,
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
@@ -250,7 +249,6 @@ const StatCard: FC<STAT_CARD_DATA_TYPE> = ({
   iconName,
 }) => {
   const style = {};
-  const StatIcon = icons[iconName] ?? icons.default;
 
   return (
     <section
@@ -282,7 +280,11 @@ const StatCard: FC<STAT_CARD_DATA_TYPE> = ({
                 className="size-14 flex justify-center items-center rounded-full"
                 style={{ backgroundColor: addAlphaToHex(color, 20) }}
               >
-                <StatIcon style={{ color }} />
+                <DynamicIconComponent
+                  iconName={iconName}
+                  iconSize={"30px"}
+                  color={color}
+                />
               </section>
             </li>
           </ul>

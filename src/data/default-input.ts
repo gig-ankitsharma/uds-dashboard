@@ -33,43 +33,12 @@ export const inputConfig = [
               },
             ],
           },
-          {
-            endpoint: "/v1/es/dashboard/tabular",
-            isFlatData: true,
-            aggr: {
-              field: "Environment",
-              subAgg: {
-                field: "FunctionName",
-              },
-            },
-            mockFilters: [
-              {
-                name: "r1",
-                id: 0,
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-            ],
-          },
         ],
       },
       {
         type: "basic-donut",
         title: "Request Summary",
-        icon: "donut",
+        icon: "DataUsage",
         mappings: [
           {
             key: "Success",
@@ -90,7 +59,7 @@ export const inputConfig = [
             mockFilters: [
               {
                 name: "r1",
-                id: 2,
+                id: 1,
                 key: "Client",
                 value: "System",
                 operator: "EQUAL",
@@ -173,7 +142,7 @@ export const inputConfig = [
     cols: [
       {
         title: "Top 15 Lapps Execution",
-        icon: "trend",
+        icon: "TrendingUp",
         tabs: [
           {
             type: "basic-bars",
@@ -268,7 +237,7 @@ export const inputConfig = [
       {
         type: "basic-donut",
         title: "Error Details per lapp",
-        icon: "pieOutline",
+        icon: "PieChartOutline",
         mappings: [
           {
             key: "SystemError",

@@ -6,7 +6,7 @@ import "./column.css";
 
 import { CHART_TYPE } from "../../types";
 import { HistogramChart, DonutChart, BarChart } from "../../charts/";
-import { DynamicIconComponent, icons } from "../../icons";
+import { DynamicIconComponent } from "../../icons";
 import { TableChart } from "../../charts/table";
 import {
   ROOT_STORE_TYPE,
@@ -115,8 +115,6 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
     flexGrow: span,
   };
 
-  const ColIcon = icons[iconName] ?? icons.default;
-
   return (
     <section
       style={style}
@@ -125,7 +123,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
       <ul className="col-title-section flex font-bold items-center gap-2">
         <li>
           <section className="col-symbol flex justify-center items-center size-9">
-            <ColIcon fontSize="small" />
+            <DynamicIconComponent iconName={iconName} />
           </section>
         </li>
         <li>{title}</li>
@@ -183,7 +181,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
             }
           })}
         </section>
-        <section className="tabs-outlet py-4">
+        <section className="tabs-outlet pt-4">
           {tabs[activeIndex] && (
             <RenderCharts configKey={tabs[activeIndex].configKey} />
           )}
@@ -200,8 +198,6 @@ interface GENERAL_COLUMN_TYPE {
 function GeneralColumn({ config, configKey }: GENERAL_COLUMN_TYPE) {
   const { title, span, iconName } = config;
 
-  const ColIcon = icons[iconName] ?? icons.default;
-
   const style: CSSProperties = {
     flexGrow: span,
   };
@@ -214,7 +210,7 @@ function GeneralColumn({ config, configKey }: GENERAL_COLUMN_TYPE) {
       <ul className="flex font-bold items-center gap-2">
         <li>
           <section className="col-symbol flex justify-center items-center size-9">
-            <ColIcon fontSize="small" />
+            <DynamicIconComponent iconName={iconName} />
           </section>
         </li>
         <li>{title}</li>

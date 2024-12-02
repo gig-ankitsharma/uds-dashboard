@@ -42,7 +42,7 @@ export function App() {
     inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
 
     // ignore few rowData inputs
-    // inputConfig.splice(0, 1);
+    // inputConfig.splice(1, 3);
     // inputConfig.splice(1, 2);
 
     inputConfig.splice(3, 1);
