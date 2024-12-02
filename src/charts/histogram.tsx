@@ -324,7 +324,7 @@ export function HistogramChart({
     }
 
     return (
-      <section className="basic-bar chart-wrapper py-8">
+      <section className="basic-bar chart-wrapper py-2">
         <ul className="flex items-center">
           <li className="flex-grow">
             <section className="chart">
@@ -347,7 +347,7 @@ export function HistogramChart({
           <li className="flex justify-center">
             <DynamicIconComponent
               iconName={config.options.noDataIcon}
-              iconSize={200}
+              iconSize={"200px"}
             />
           </li>
           <li className="text-center">
