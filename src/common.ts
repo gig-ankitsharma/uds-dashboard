@@ -57,17 +57,23 @@ export const getIntervalForHistogram = (startDate: string, endDate: string) => {
           timeDifference / (multiple * timeMapping.ms),
         );
         // Make sure that if we can divide it into 8 to 12 data points
-        if (8 >= intervalInDataPoints || 12 >= intervalInDataPoints) {
+        if (8 <= intervalInDataPoints && 12 >= intervalInDataPoints) {
           prevMultiple = multiple;
         } else if (prevMultiple) break;
       }
       if (prevMultiple) return `${prevMultiple}${timeUnit}`;
-    } else {
-      const multiple = Math.round(timeDifference / 8);
-      return `${multiple}${timeUnit}`;
+    } else if (timeMapping.ms > 0) {
+      const multiple = Math.max(
+        1,
+        Math.round(timeDifference / (8 * timeMapping.ms)),
+      );
+      if (multiple * timeMapping.ms <= timeDifference) {
+        return `${multiple}${timeUnit}`;
+      }
     }
   }
 
+  // fallback to 1 year by default
   return "1y";
 };
 
@@ -84,7 +90,7 @@ export const computeDataBasedOnInterval = (
     dateOffset = "+00:00";
   }
 
-  if (match) {
+  if (match && existingData.length) {
     const value = parseInt(match[1]);
     const unit = match[2] as moment.unitOfTime.DurationConstructor;
     let currentObj = moment(startDate).utcOffset(dateOffset);
