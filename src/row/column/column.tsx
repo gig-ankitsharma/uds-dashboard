@@ -50,18 +50,14 @@ function RenderCharts({ configKey }: RENDER_CHART_PROP_TYPE) {
   });
 
   if (curColConfig) {
-    const { type, options } = curColConfig;
+    const { type } = curColConfig;
     return (
       <>
         {type === CHART_TYPE.BASIC_BARS && (
           <BarChart style={style} configKey={configKey} />
         )}
         {type === CHART_TYPE.BASIC_HISTOGRAM && (
-          <HistogramChart
-            style={style}
-            configKey={configKey}
-            isDateHistogram={options?.isDateHistogram ?? false}
-          />
+          <HistogramChart style={style} configKey={configKey} />
         )}
         {type === CHART_TYPE.BASIC_DONUT && (
           <DonutChart style={style} configKey={configKey} />

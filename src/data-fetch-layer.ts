@@ -65,7 +65,7 @@ interface POST_BODY_TYPE {
 interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
   token: string;
   host: string;
-  dateOffset: string | undefined;
+  dateOffset?: string;
 }
 
 // a temperary logic to use mock APIs

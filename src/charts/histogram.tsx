@@ -35,7 +35,6 @@ import { computeDataBasedOnInterval } from "../common";
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
   configKey: string;
-  isDateHistogram: boolean;
 }
 
 // generic mapper function
@@ -43,10 +42,7 @@ export type HISTOGRAM_COL_DATA_DYNAMIC_MAPPER = (
   data: CHART_DATA_VALUE_TYPE[],
 ) => Promise<CHART_DATA_VALUE_TYPE[]> | CHART_DATA_VALUE_TYPE[];
 
-export function HistogramChart({
-  configKey,
-  isDateHistogram,
-}: HISTOGRAM_CHART_TYPE) {
+export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
 
   const curChartDataConfig = useSelector(
@@ -54,6 +50,7 @@ export function HistogramChart({
   );
 
   const { options, data, loading, fetchDataStatus, error } = curChartDataConfig;
+  const isDateHistogram = options?.isDateHistogram;
 
   const [normalizedData, setNormalizedData] = useState<CHART_DATA_VALUE_TYPE[]>(
     [],
@@ -97,7 +94,7 @@ export function HistogramChart({
             config.query.dateRange.startDate,
             config.query.dateRange.endDate,
             mutableData,
-            config.options.dateSettings?.dateOffset,
+            config.dateOffset,
           );
         }
         let transData: CHART_DATA_VALUE_TYPE[] = [];

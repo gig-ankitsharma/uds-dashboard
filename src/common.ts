@@ -6,7 +6,7 @@ import { CHART_DATA_VALUE_TYPE } from "./charts";
 // so chnaging this will break all the css
 // so update the postcss.config.js as well
 export const LSQ_DASHBOARD_ROOT_ELEM_ID = "lsq-unified-dashboard-root";
-const IntervalTimeMapping = {
+const intervalTimeMapping = {
   m: { ms: 60 * 1000, allowedMultiples: [45, 30, 15, 1] },
   h: { ms: 60 * 60 * 1000, allowedMultiples: [12, 6, 3, 1] },
   d: { ms: 24 * 60 * 60 * 1000, allowedMultiples: [10, 5, 3, 2, 1] },
@@ -49,8 +49,9 @@ export const getIntervalForHistogram = (startDate: string, endDate: string) => {
     new Date(endDate).getTime() - new Date(startDate).getTime();
 
   let prevMultiple: number | null = null;
-  for (const timeUnit in IntervalTimeMapping) {
-    const timeMapping = IntervalTimeMapping[timeUnit];
+  for (const timeUnit in intervalTimeMapping) {
+    // @ts-ignore
+    const timeMapping = intervalTimeMapping[timeUnit];
     if (Array.isArray(timeMapping.allowedMultiples)) {
       for (const multiple of timeMapping.allowedMultiples) {
         const intervalInDataPoints = Math.round(
@@ -81,7 +82,7 @@ export const computeDataBasedOnInterval = (
   startDate: string,
   endDate: string,
   existingData: CHART_DATA_VALUE_TYPE[],
-  dateOffset: string | undefined,
+  dateOffset?: string,
 ) => {
   const interval = getIntervalForHistogram(startDate, endDate);
   const match = RegExp(/^(\d+)([mhdwMy])$/).exec(interval);
