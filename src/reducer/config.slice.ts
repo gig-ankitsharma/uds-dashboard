@@ -23,11 +23,14 @@ export interface ROWS_QUERY_TYPE {
   filters: API_FILTER_TYPE;
 }
 
+export interface DATE_OFFSET_TYPE {
+  dateOffset: string;
+}
+
 export interface LIB_GLOBAL_OPTIONS_TYPE {
   noDataIcon?: string;
   dateSettings?: {
     dateFormat?: string;
-    dateOffset?: string;
   };
 }
 
@@ -37,6 +40,7 @@ interface MASTER_CONFIG_DATA_TYPE {
   token: string;
   query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
+  dateOffset?: string;
 }
 
 export interface INITIAL_STATE_TYPE {
@@ -45,6 +49,7 @@ export interface INITIAL_STATE_TYPE {
   token: string;
   query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
+  dateOffset?: string;
 }
 
 const initialState: INITIAL_STATE_TYPE = {
@@ -62,6 +67,7 @@ const initialState: INITIAL_STATE_TYPE = {
   options: {
     noDataIcon: "",
   },
+  dateOffset: "",
 };
 
 export const refetchAllRows = createAsyncThunk(
@@ -100,7 +106,7 @@ export const configSlice = createSlice({
   initialState,
   reducers: {
     initConfig: (state, action: PayloadAction<MASTER_CONFIG_DATA_TYPE>) => {
-      const { host, env, token, query, options } = action.payload;
+      const { host, env, token, query, options, dateOffset } = action.payload;
       if (host) {
         state.host = host;
       } else {
@@ -110,14 +116,18 @@ export const configSlice = createSlice({
       state.token = token;
       state.query = query;
       state.options = options;
+      if (dateOffset) state.dateOffset = dateOffset;
     },
     setFilters: (state, action: PayloadAction<ROWS_QUERY_TYPE>) => {
       state.query = action.payload;
+    },
+    setDateOffset: (state, action: PayloadAction<DATE_OFFSET_TYPE>) => {
+      state.dateOffset = action.payload.dateOffset;
     },
   },
 });
 
 // Action creators are generated for each case reducer function
-export const { initConfig, setFilters } = configSlice.actions;
+export const { initConfig, setFilters, setDateOffset } = configSlice.actions;
 
 export const configReducer = configSlice.reducer;

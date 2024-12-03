@@ -24,6 +24,7 @@ interface API_AGGREGATION_TYPE {
   func?: string;
   funcMeta?: {
     interval: string;
+    time_zone?: string;
   };
   subAgg?: API_AGGREGATION_TYPE;
 }
@@ -64,6 +65,7 @@ interface POST_BODY_TYPE {
 interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
   token: string;
   host: string;
+  dateOffset: string | undefined;
 }
 
 // a temperary logic to use mock APIs
@@ -252,6 +254,7 @@ export const apiHandler = {
         // add interval based on range data
         let funcMeta = {
           interval: "",
+          time_zone: "",
         };
         if (aggregation.funcMeta) funcMeta = aggregation.funcMeta;
         if (req.range) {
@@ -259,6 +262,9 @@ export const apiHandler = {
             req.range.startDate,
             req.range.endDate,
           );
+        }
+        if (req.dateOffset) {
+          funcMeta.time_zone = req.dateOffset;
         }
         aggregation.funcMeta = funcMeta;
       }

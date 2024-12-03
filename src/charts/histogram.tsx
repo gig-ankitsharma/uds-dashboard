@@ -158,14 +158,17 @@ export function HistogramChart({
   }, [data]);
 
   useEffect(() => {
-    if (fetchDataStatus) {
+    if (
+      fetchDataStatus &&
+      ((config.dateOffset && isDateHistogram) || !isDateHistogram)
+    ) {
       dispatch(
         fetchCol({
           configKey,
         }),
       );
     }
-  }, [fetchDataStatus]);
+  }, [fetchDataStatus, config.dateOffset]);
 
   if (loading.show) {
     return (
@@ -270,6 +273,9 @@ export function HistogramChart({
         },
         axisTicks: {
           show: false,
+        },
+        labels: {
+          datetimeUTC: false,
         },
       },
       tooltip: {

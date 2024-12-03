@@ -25,6 +25,7 @@ import {
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
   ROWS_QUERY_TYPE,
+  setDateOffset,
 } from "../reducer";
 import {
   LABEL_MAPPING_TYPE,
@@ -72,6 +73,7 @@ interface ROWS_INPUT_DATA_TYPE {
   host?: string;
   query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
+  dateOffset?: string;
 }
 
 export function Rows({
@@ -80,6 +82,7 @@ export function Rows({
   host,
   query,
   options,
+  dateOffset,
 }: ROWS_INPUT_DATA_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
   const [tokenError, setTokenError] = useState("");
@@ -330,6 +333,16 @@ export function Rows({
       );
     }
   }, [query]);
+
+  useEffect(() => {
+    if (dateOffset) {
+      dispatch(
+        setDateOffset({
+          dateOffset,
+        }),
+      );
+    }
+  }, [dateOffset]);
 
   // load the rows from the store
   const rows = useSelector((state: ROOT_STORE_TYPE) => state.grid.rowkeys);

@@ -80,11 +80,15 @@ export const computeDataBasedOnInterval = (
   const interval = getIntervalForHistogram(startDate, endDate);
   const match = RegExp(/^(\d+)([mhdwMy])$/).exec(interval);
   const timestamps: CHART_DATA_VALUE_TYPE[] = [];
+  if (!dateOffset) {
+    dateOffset = "+00:00";
+  }
+
   if (match) {
     const value = parseInt(match[1]);
     const unit = match[2] as moment.unitOfTime.DurationConstructor;
-    let currentObj = moment(startDate).utcOffset(0);
-    const endObj = moment(endDate).utcOffset(0);
+    let currentObj = moment(startDate).utcOffset(dateOffset);
+    const endObj = moment(endDate).utcOffset(dateOffset);
 
     if (unit == "m") {
       currentObj.set({ second: 0 });
@@ -109,9 +113,7 @@ export const computeDataBasedOnInterval = (
     }
 
     while (currentObj.isSameOrBefore(endObj)) {
-      const currDateValue = dateOffset
-        ? currentObj.utcOffset(dateOffset).format("YYYY-MM-DD HH:mm:ss")
-        : currentObj.format("YYYY-MM-DD HH:mm:ss");
+      const currDateValue = currentObj.format("YYYY-MM-DD HH:mm:ss");
       if (
         dataIndex != -1 &&
         existingData[dataIndex].label.toString() <=

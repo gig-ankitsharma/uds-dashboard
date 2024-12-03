@@ -69,7 +69,8 @@ export function App() {
     };
 
     const res = await axios.request(rowData);
-    setTimeZoneOffset(res.data.UserTimezoneOffset);
+    const offset = res.data.UserTimezoneOffset;
+    setTimeZoneOffset(offset && offset[0] !== "-" ? `+${offset}` : offset);
     return res.data.Data.Token;
   };
 
@@ -169,9 +170,9 @@ export function App() {
                     noDataIcon: "VapingRooms",
                     dateSettings: {
                       dateFormat: "dd:MM:yyyy HH:mm:ss",
-                      dateOffset: timeZoneOffset,
                     },
                   }}
+                  dateOffset={timeZoneOffset}
                   // region={"ap-southeast-1"}
                   // host={"some-third-party-url"}
                 ></LSQ_DASHBOARD_LIB>
