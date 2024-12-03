@@ -155,6 +155,8 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
   }, [data]);
 
   useEffect(() => {
+    // chart data needs to be fetched based on `fetchDataStatus` in case of line graph
+    // if it is treated as a date histogram then dateOffset needs to be passed
     if (
       fetchDataStatus &&
       ((config.dateOffset && isDateHistogram) || !isDateHistogram)

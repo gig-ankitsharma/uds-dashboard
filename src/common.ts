@@ -44,11 +44,13 @@ export const addAlphaToHex = (hex: string, alphaPercentage: number) => {
 };
 
 export const getIntervalForHistogram = (startDate: string, endDate: string) => {
-  // TODO: verify if this works for all timestamps
   const timeDifference =
     new Date(endDate).getTime() - new Date(startDate).getTime();
 
   let prevMultiple: number | null = null;
+  // check each time unit wrt the multiple to see if it fits the criteria of 8 to 12 data points
+  // ex: below code will check if `45 * 1min`, `30 * 1min`, etc..
+  // this keeps checking each multiple until we get atleast 1 multiple which fits the criteria
   for (const timeUnit in intervalTimeMapping) {
     // @ts-ignore
     const timeMapping = intervalTimeMapping[timeUnit];
@@ -84,6 +86,7 @@ export const computeDataBasedOnInterval = (
   existingData: CHART_DATA_VALUE_TYPE[],
   dateOffset?: string,
 ) => {
+  // get the interval
   const interval = getIntervalForHistogram(startDate, endDate);
   const match = RegExp(/^(\d+)([mhdwMy])$/).exec(interval);
   const timestamps: CHART_DATA_VALUE_TYPE[] = [];
@@ -97,6 +100,7 @@ export const computeDataBasedOnInterval = (
     let currentObj = moment(startDate).utcOffset(dateOffset);
     const endObj = moment(endDate).utcOffset(dateOffset);
 
+    // set the sub-respective value to min, as ess performs aggs based on this
     if (unit == "m") {
       currentObj.set({ second: 0 });
       endObj.set({ second: 0 });
