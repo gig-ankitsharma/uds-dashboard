@@ -47,14 +47,10 @@ export type BAR_COL_DATA_DYNAMIC_MAPPER = (
 interface TOOLTIP_CONFIG_STATE_TYPE {
   show: boolean;
   seriesIndex: null | number;
-  x: number;
-  y: number;
 }
 const defaultTooltipState: TOOLTIP_CONFIG_STATE_TYPE = {
   show: false,
   seriesIndex: null,
-  x: 0,
-  y: 0,
 };
 
 interface BAR_CHART_PROP_TYPE {
@@ -98,6 +94,29 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     }
 
     return null;
+  }, []);
+
+  const withinPopupTooltipWrapper = useMemo(() => {
+    const container = document.createElement("section");
+    container.classList.add("within-popup-tooltip-portal-wrapper");
+    const tooltipTail = document.createElement("section");
+    tooltipTail.classList.add("tooltip-tail");
+    container.append(tooltipTail);
+
+    return container;
+  }, []);
+
+  const setCoordinateForTooltip = useCallback((x: number, y: number) => {
+    const tooltip = withinPopupTooltipWrapper.querySelector(".custom-tooltip");
+
+    let tooltipHeight = 0;
+    if (tooltip) {
+      const tooltipRect = tooltip.getBoundingClientRect();
+      tooltipHeight = tooltipRect.height / 3;
+    }
+
+    withinPopupTooltipWrapper.style.top = `${y - 40 - tooltipHeight}px`;
+    withinPopupTooltipWrapper.style.left = `${x + 30}px`;
   }, []);
 
   const fetchData = useCallback(async () => {
@@ -278,27 +297,35 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
            * @param config
            */
           // eslint-disable-next-line
-          dataPointMouseEnter: function ({}, {}, config) {
+          dataPointMouseEnter: function (event, {}, config) {
             // Get the index of the hovered section
             const hoveredIndex: number = config.dataPointIndex;
 
-            // Select the SVG path element for the hovered section
-            const hoveredPath = document.querySelector(
-              `.apexcharts-series[data\\:realIndex="${hoveredIndex}"] path`,
-            );
+            setTooltipConfig((curState) => ({
+              ...curState,
+              show: true,
+              seriesIndex: hoveredIndex,
+            }));
 
-            if (hoveredPath) {
-              const boundingRect = hoveredPath.getBoundingClientRect();
+            const x = event.clientX;
+            const y = event.clientY;
 
-              // TODO: add the tooltip later
-              // setTooltipConfig((curState) => ({
-              //   ...curState,
-              //   show: true,
-              //   seriesIndex: hoveredIndex,
-              //   x: boundingRect.x,
-              //   y: boundingRect.y,
-              // }));
-            }
+            setTimeout(() => {
+              setCoordinateForTooltip(x, y);
+            }, 0);
+          },
+          mouseMove: function (event, chartContext, config) {
+            // IMPORTANT: using the mouse move and mouse coordinates to
+            // directly set the coordinates on the tooltip
+            // coz using a state causes flicker as there are so many events
+            // gettting fired
+            // and only 1 instance of withinPopupTooltipWrapper is used
+            // i.e. only once and 1 dom element is attached in the root element
+
+            const x = event.clientX;
+            const y = event.clientY;
+
+            setCoordinateForTooltip(x, y);
           },
         },
       },
@@ -397,6 +424,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
           <Portal
             normalizedData={normalizedData}
             tooltipConfig={tooltipConfig}
+            container={withinPopupTooltipWrapper}
           />
         )}
       </section>
@@ -423,67 +451,56 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
 const Portal: FC<{
   normalizedData: CHART_DATA_VALUE_TYPE[];
   tooltipConfig: TOOLTIP_CONFIG_STATE_TYPE;
-}> = ({ normalizedData, tooltipConfig }) => {
+  container: HTMLElement;
+}> = ({ normalizedData, tooltipConfig, container }) => {
   const rootContainer = document.querySelector(
     `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
   );
-  const withinPopupTooltipWrapper = document.createElement("section");
-  withinPopupTooltipWrapper.classList.add(
-    "within-popup-tooltip-portal-wrapper",
-  );
-  const tooltipTail = document.createElement("section");
-  tooltipTail.classList.add("tooltip-tail");
-  withinPopupTooltipWrapper.append(tooltipTail);
 
   useEffect(() => {
-    rootContainer?.appendChild(withinPopupTooltipWrapper);
+    rootContainer?.appendChild(container);
 
     return () => {
-      rootContainer?.removeChild(withinPopupTooltipWrapper);
+      rootContainer?.removeChild(container);
     };
   });
 
-  const ToolTip = ({
-    data,
-    index,
-    coordinates: { x, y },
-  }: {
+  const ToolTip: FC<{
     data: CHART_DATA_VALUE_TYPE[];
     index: number | null;
-    coordinates: {
-      x: number;
-      y: number;
-    };
-  }) => {
+  }> = ({ data, index }) => {
     function MapNestedValueFieldComponent({
-      val,
+      data,
     }: {
-      val: number | string | CHART_DATA_VALUE_TYPE[];
+      data: CHART_DATA_VALUE_TYPE;
     }) {
-      if (typeof val === "number" || typeof val === "string") {
-        return <li>{val}</li>;
-      } else {
-        return (
-          <ul>
-            {val.map((v) => (
-              <MapNestedValueFieldComponent key={v.label} val={v.value} />
-            ))}
-          </ul>
-        );
-      }
+      const { value, label, color } = data;
+      return (
+        <ul className="flex">
+          <li style={{ color }}>{label} :&nbsp;</li>
+          {(typeof value === "string" || typeof value === "number") && (
+            <li>{value}</li>
+          )}
+        </ul>
+      );
     }
 
     if (typeof index === "number") {
-      withinPopupTooltipWrapper.style.top = `${y}px`;
-      withinPopupTooltipWrapper.style.left = `${x}px`;
-
       return (
-        <section className="custom-tooltip donut bg-white">
+        <section className="custom-tooltip bar bg-white">
           <ul className="flex">
             <li>
-              <b>{data[index].label} :&nbsp;</b>
+              <b className="whitespace-nowrap">{data[index].label}</b>
             </li>
-            {<MapNestedValueFieldComponent val={data[index].value} />}
+          </ul>
+          <ul>
+            {Array.isArray(data[index].value) && (
+              <li className="mt-2">
+                {data[index].value.map((v) => (
+                  <MapNestedValueFieldComponent key={v.label} data={v} />
+                ))}
+              </li>
+            )}
           </ul>
         </section>
       );
@@ -491,11 +508,7 @@ const Portal: FC<{
   };
 
   return createPortal(
-    <ToolTip
-      data={normalizedData}
-      index={tooltipConfig.seriesIndex}
-      coordinates={{ x: tooltipConfig.x, y: tooltipConfig.y }}
-    />,
-    withinPopupTooltipWrapper,
+    <ToolTip data={normalizedData} index={tooltipConfig.seriesIndex} />,
+    container,
   );
 };

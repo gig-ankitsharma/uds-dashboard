@@ -40,7 +40,7 @@ export function App() {
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
 
     // ignore few rowData inputs
-    // inputConfig.splice(1, 3);
+    // inputConfig.splice(0, 1);
     // inputConfig.splice(1, 2);
 
     inputConfig.splice(3, 1);

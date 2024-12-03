@@ -50,7 +50,7 @@ const fakeData = {
     {
       Message: "Lapp Names are retrieved successfully.",
       Data: {
-        da_36272_c73a4737: "lapp name 1",
+        da_35361_e00e6c0c: "lapp name 1",
         da_35926_7c431089: "lapp name 2",
         da_35466_6032c105: "lapp name 3",
         da_34601_2b73a73c: "lapp name 4",

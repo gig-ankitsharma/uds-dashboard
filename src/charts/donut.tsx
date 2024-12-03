@@ -1,6 +1,7 @@
 // @ts-ignore
 import React, {
   CSSProperties,
+  FC,
   useCallback,
   useEffect,
   useMemo,
@@ -104,13 +105,28 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
 
   const config = useSelector((state: ROOT_STORE_TYPE) => state.config);
 
-  const withinPopupTooltipWrapper = document.createElement("section");
-  withinPopupTooltipWrapper.classList.add(
-    "within-popup-tooltip-portal-wrapper",
-  );
-  const tooltipTail = document.createElement("section");
-  tooltipTail.classList.add("tooltip-tail");
-  withinPopupTooltipWrapper.append(tooltipTail);
+  const withinPopupTooltipWrapper = useMemo(() => {
+    const container = document.createElement("section");
+    container.classList.add("within-popup-tooltip-portal-wrapper");
+    const tooltipTail = document.createElement("section");
+    tooltipTail.classList.add("tooltip-tail");
+    container.append(tooltipTail);
+
+    return container;
+  }, []);
+
+  const setCoordinateForTooltip = useCallback((x: number, y: number) => {
+    const tooltip = withinPopupTooltipWrapper.querySelector(".custom-tooltip");
+
+    let tooltipHeight = 0;
+    if (tooltip) {
+      const tooltipRect = tooltip.getBoundingClientRect();
+      tooltipHeight = tooltipRect.height / 3;
+    }
+
+    withinPopupTooltipWrapper.style.top = `${y - 40 - tooltipHeight}px`;
+    withinPopupTooltipWrapper.style.left = `${x + 30}px`;
+  }, []);
 
   const mappings = useMemo(() => {
     const globalMapping = globalCommunicator.mappings;
@@ -274,6 +290,13 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
               show: true,
               seriesIndex: hoveredIndex,
             }));
+
+            const x = event.clientX;
+            const y = event.clientY;
+
+            setTimeout(() => {
+              setCoordinateForTooltip(x, y);
+            }, 0);
           },
           mouseMove: function (event, chartContext, config) {
             // IMPORTANT: using the mouse move and mouse coordinates to
@@ -286,17 +309,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
             const x = event.clientX;
             const y = event.clientY;
 
-            const tooltip =
-              withinPopupTooltipWrapper.querySelector(".custom-tooltip");
-
-            let tooltipHeight = 0;
-            if (tooltip) {
-              const tooltipRect = tooltip.getBoundingClientRect();
-              tooltipHeight = tooltipRect.height / 3;
-            }
-
-            withinPopupTooltipWrapper.style.top = `${y - 40 - tooltipHeight}px`;
-            withinPopupTooltipWrapper.style.left = `${x + 30}px`;
+            setCoordinateForTooltip(x, y);
           },
         },
       },
@@ -428,15 +441,11 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
   }
 }
 
-const Portal = ({
-  normalizedData,
-  tooltipConfig,
-  container,
-}: {
+const Portal: FC<{
   normalizedData: TRANSFORMED_DONUT_COL_DATA_TYPE[];
   tooltipConfig: TOOLTIP_CONFIG_STATE_TYPE;
   container: HTMLElement;
-}) => {
+}> = ({ normalizedData, tooltipConfig, container }) => {
   const rootContainer = document.querySelector(
     `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
   );
@@ -449,13 +458,10 @@ const Portal = ({
     };
   });
 
-  const ToolTip = ({
-    data,
-    index,
-  }: {
+  const ToolTip: FC<{
     data: TRANSFORMED_DONUT_COL_DATA_TYPE[];
     index: number | null;
-  }) => {
+  }> = ({ data, index }) => {
     function MapNestedValueFieldComponent({
       root,
     }: {
@@ -486,7 +492,7 @@ const Portal = ({
       return (
         <section className="custom-tooltip donut bg-white">
           <ul>
-            <li className="mb-2">
+            <li>
               <ul className="flex">
                 <li>
                   <b
@@ -502,7 +508,7 @@ const Portal = ({
               </ul>
             </li>
             {Array.isArray(data[index].value) && (
-              <li>
+              <li className="mt-2">
                 {data[index].value.map((v) => (
                   <MapNestedValueFieldComponent key={v.label} root={v} />
                 ))}

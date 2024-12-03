@@ -9,6 +9,7 @@ export const inputConfig = [
             endpoint: "/v1/es/dashboard/tabular",
             isFlatData: true,
             aggr: {
+              func: "cardinality",
               field: "FunctionName",
             },
             mockFilters: [
@@ -164,6 +165,9 @@ export const inputConfig = [
                 isFlatData: true,
                 aggr: {
                   field: "FunctionName",
+                  funcMeta: {
+                    size: 15,
+                  },
                   subAgg: {
                     field: "RequestStatus",
                   },
@@ -200,6 +204,9 @@ export const inputConfig = [
                 isFlatData: true,
                 aggr: {
                   field: "FunctionName",
+                  funcMeta: {
+                    size: 15,
+                  },
                   subAgg: {
                     field: "RequestStatus",
                   },

@@ -145,6 +145,40 @@ const actualData_tab_1 = [
     success: true,
     status: "SUCCESS",
   },
+  {
+    data: [
+      { label: "da_35361_e00e6c0c", value: [{ label: "Success", value: 38 }] },
+      {
+        label: "da_35361_f88a52c8",
+        value: [
+          { label: "Error", value: 17 },
+          { label: "Success", value: 16 },
+        ],
+      },
+      { label: "da_35361_db59a4cc", value: [{ label: "Error", value: 15 }] },
+      { label: "da_35361_619bc9ab", value: [{ label: "Success", value: 3 }] },
+      { label: "da_35361_87cab99a", value: [{ label: "Error", value: 3 }] },
+      { label: "da_35361_d9a30727", value: [{ label: "Success", value: 3 }] },
+      { label: "da_35361_156b3570", value: [{ label: "Error", value: 2 }] },
+      {
+        label: "da_35361_28167fa7",
+        value: [
+          { label: "Error", value: 1 },
+          { label: "Success", value: 1 },
+        ],
+      },
+      { label: "da_35361_2e60667a", value: [{ label: "Success", value: 2 }] },
+      { label: "da_35361_35eb9a60", value: [{ label: "Success", value: 2 }] },
+      { label: "da_35361_8a8267db", value: [{ label: "Success", value: 2 }] },
+      { label: "da_35361_c3d7ea50", value: [{ label: "Success", value: 2 }] },
+      { label: "da_35361_055f42d9", value: [{ label: "Success", value: 1 }] },
+      { label: "da_35361_c0f6c535", value: [{ label: "Success", value: 1 }] },
+      { label: "da_35361_ef4bc75b", value: [{ label: "Success", value: 1 }] },
+    ],
+    errors: {},
+    success: true,
+    status: "SUCCESS",
+  },
 ];
 
 const actualData_tab_2 = [
@@ -185,7 +219,7 @@ export const r2 = [
       {
         aggr: [
           {
-            ...actualData_tab_1[0],
+            ...actualData_tab_1[2],
           },
         ],
       },
