@@ -51,7 +51,6 @@ function RenderCharts({ configKey }: RENDER_CHART_PROP_TYPE) {
 
   if (curColConfig) {
     const { type } = curColConfig;
-
     return (
       <>
         {type === CHART_TYPE.BASIC_BARS && (

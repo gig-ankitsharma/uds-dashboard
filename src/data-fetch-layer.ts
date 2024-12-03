@@ -10,6 +10,7 @@ import {
   BAR_CHART_RESPONSE_DATA_TYPE,
   TABULAR_CHART_RESPONSE_DATA_TYPE,
 } from "./reducer";
+import { getIntervalForHistogram } from "./common";
 
 const allData = {
   r1,
@@ -20,6 +21,11 @@ const allData = {
 
 interface API_AGGREGATION_TYPE {
   field: string;
+  func?: string;
+  funcMeta?: {
+    interval: string;
+    time_zone?: string;
+  };
   subAgg?: API_AGGREGATION_TYPE;
 }
 
@@ -59,6 +65,7 @@ interface POST_BODY_TYPE {
 interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
   token: string;
   host: string;
+  dateOffset?: string;
 }
 
 // a temperary logic to use mock APIs
@@ -238,7 +245,29 @@ export const apiHandler = {
     for (let i = 0; i < req.aggregations.length; ++i) {
       const { aggr, endpoint, isFlatData } = req.aggregations[i];
       const url = req.host + endpoint;
+      const aggregation = { ...aggr };
 
+      if (
+        aggregation.func === "date_histogram" &&
+        !aggregation.funcMeta?.interval
+      ) {
+        // add interval based on range data
+        let funcMeta = {
+          interval: "",
+          time_zone: "",
+        };
+        if (aggregation.funcMeta) funcMeta = aggregation.funcMeta;
+        if (req.range) {
+          funcMeta.interval = getIntervalForHistogram(
+            req.range.startDate,
+            req.range.endDate,
+          );
+        }
+        if (req.dateOffset) {
+          funcMeta.time_zone = req.dateOffset;
+        }
+        aggregation.funcMeta = funcMeta;
+      }
       // @ts-ignore
       const filters = [...req.aggregations[i][filterKey], ...req.globalFilters];
 
@@ -250,12 +279,12 @@ export const apiHandler = {
         const postBody = {
           filters,
           range: req.range,
-          aggregation: aggr,
+          aggregation: aggregation,
         };
 
         res = await postMethodApiCaller(i, postBody, url, req.token);
       } else {
-        const curAggr = aggr;
+        const curAggr = aggregation;
         res = await dfsAggrNodes(
           i,
           url,

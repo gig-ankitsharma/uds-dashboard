@@ -12,6 +12,7 @@ import LSQ_DASHBOARD_LIB, { ENV, MASTER_INPUT_BASIC_ROW_TYPE } from "../../src";
 import { useInit } from "../../src/hooks/useInit";
 import {
   errorDetailsPerLappDataMapper,
+  ProcessingDurationHistogramMapper,
   requestSummaryDonutMapper,
   statCardsDynamicMapper,
   topFifteenLappExecTabularViewMapper,
@@ -38,6 +39,7 @@ export function App() {
       topFifteenLappExecTabularViewMapper;
     // @ts-ignore
     inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
+    inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
 
     // ignore few rowData inputs
     // inputConfig.splice(0, 1);
@@ -67,6 +69,8 @@ export function App() {
     };
 
     const res = await axios.request(rowData);
+    const offset = res.data.UserTimezoneOffset;
+    setTimeZoneOffset(offset && offset[0] !== "-" ? `+${offset}` : offset);
     return res.data.Data.Token;
   };
 
@@ -74,6 +78,7 @@ export function App() {
     mapRowErrDetailsPerLapp();
   });
 
+  const [timeZoneOffset, setTimeZoneOffset] = useState("");
   const [rowData, setRowData] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
   const [filters, setFilters] = useState({
     dateRange: {
@@ -161,6 +166,13 @@ export function App() {
                   notifyAppLoaderStatus={(loadingStatus) => {
                     setDashboardLoading(loadingStatus);
                   }}
+                  options={{
+                    noDataIcon: "VapingRooms",
+                    dateSettings: {
+                      dateFormat: "dd:MM:yyyy HH:mm:ss",
+                    },
+                  }}
+                  dateOffset={timeZoneOffset}
                   // region={"ap-southeast-1"}
                   // host={"some-third-party-url"}
                 ></LSQ_DASHBOARD_LIB>

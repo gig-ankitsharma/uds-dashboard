@@ -23,6 +23,7 @@ export default function LSQ_DASHBOARD_LIB({
   options = { noDataIcon: "VapingRooms" },
   getToken,
   notifyAppLoaderStatus,
+  dateOffset,
   // TODO: use the below arguments
   // region,
 }: {
@@ -34,6 +35,7 @@ export default function LSQ_DASHBOARD_LIB({
   // region: string;
   getToken: () => Promise<string>;
   notifyAppLoaderStatus: (loadingStatus: boolean) => void;
+  dateOffset?: string;
 }) {
   globalCommunicator.getToken = getToken;
   globalCommunicator.notifyAppLoaderStatus = notifyAppLoaderStatus;
@@ -47,6 +49,7 @@ export default function LSQ_DASHBOARD_LIB({
           host={host}
           query={query}
           options={options}
+          dateOffset={dateOffset}
         />
       </section>
     </Provider>

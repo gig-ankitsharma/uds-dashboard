@@ -26,7 +26,7 @@ export const fetchCol = createAsyncThunk(
   "rows/fetchCol",
   async (req: FETCH_COL_REQUEST_TYPE, { getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token, query } = globalState.config;
+    const { host, token, query, dateOffset } = globalState.config;
 
     const { aggregations } = globalState.grid.config[req.configKey];
 
@@ -40,6 +40,7 @@ export const fetchCol = createAsyncThunk(
       ...normalizedApiReqPayload,
       host,
       token,
+      dateOffset,
     });
   },
 );
@@ -53,7 +54,7 @@ export const switchTab = createAsyncThunk(
   "rows/switchTab",
   async (req: FETCH_TAB_COL_REQUEST_TYPE, { getState, dispatch }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token, query } = globalState.config;
+    const { host, token, query, dateOffset } = globalState.config;
 
     const configKey = globalState.grid.tabs[req.activeTabKey].configKey;
 
@@ -72,6 +73,7 @@ export const switchTab = createAsyncThunk(
       ...normalizedApiReqPayload,
       host,
       token,
+      dateOffset,
     });
 
     return res;
