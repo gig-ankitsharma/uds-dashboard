@@ -117,25 +117,27 @@ export const computeDataBasedOnInterval = (
       currentObj.set({ month: 1, date: 1, hour: 0, minute: 0, second: 0 });
       endObj.set({ month: 1, date: 1, hour: 0, minute: 0, second: 0 });
     }
-
+    let existingDataObj;
     let dataIndex = 0;
     if (!Array.isArray(existingData) || existingData.length === 0) {
       dataIndex = -1;
+    } else {
+      existingDataObj = moment(existingData[dataIndex].label);
     }
 
     while (currentObj.isSameOrBefore(endObj)) {
       const currDateValue = currentObj.format("YYYY-MM-DD HH:mm:ss");
-      if (
-        dataIndex != -1 &&
-        existingData[dataIndex].label.toString() <=
-          currentObj.valueOf().toString()
-      ) {
+      if (existingDataObj && existingDataObj.isSameOrBefore(currentObj)) {
         timestamps.push({
           ...existingData[dataIndex],
           label: currDateValue,
         });
-        if (dataIndex >= existingData.length - 1) dataIndex = -1;
-        else dataIndex++;
+        if (dataIndex >= existingData.length - 1) {
+          existingDataObj = null;
+        } else {
+          dataIndex++;
+          existingDataObj = moment(existingData[dataIndex].label);
+        }
       } else {
         timestamps.push({
           label: currDateValue,
