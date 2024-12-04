@@ -153,7 +153,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
           } else {
             const firstLvlMapping = mutableData[0].reduce((acc, cur) => {
               acc[cur.label] = {
-                key: cur.label,
+                key: cur.label as string,
               };
 
               return acc;
@@ -239,7 +239,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     const xAxisLabelSet = new Set<string>();
     for (let i = 0; i < normalizedData.length; ++i) {
       const curSeries = normalizedData[i];
-      xAxisLabelSet.add(curSeries.label);
+      xAxisLabelSet.add(curSeries.label as string);
 
       // captures the second level value attribute in the normalizedData
       if (Array.isArray(curSeries.value)) {

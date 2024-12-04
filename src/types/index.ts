@@ -27,6 +27,11 @@ export interface API_DATA_TYPE {
   payload: API_PAYLOAD_DATA_TYPE;
 }
 
+enum LEGEND_SIZE {
+  small = "small",
+  medium = "medium",
+}
+
 // CHART_OPTIONS_TYPE is used in /src/row/column/column.tsx
 export interface CHART_OPTIONS_TYPE {
   fetchDataStatus: boolean;
@@ -43,6 +48,7 @@ export interface CHART_OPTIONS_TYPE {
     label?: string;
     sortAttr?: string;
     isDateHistogram?: boolean;
+    legendSize: LEGEND_SIZE;
   };
 }
 

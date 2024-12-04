@@ -432,7 +432,7 @@ export const inputConfig = [
           },
           {
             key: "InternalLambdaError",
-            value: "Internal Lapp Errorr",
+            value: "Internal Lapp Error",
             color: "#A8A29F",
           },
         ],
@@ -469,6 +469,7 @@ export const inputConfig = [
         ],
         options: {
           label: "Errors",
+          legendSize: "small",
         },
       },
       {
