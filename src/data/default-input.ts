@@ -238,147 +238,7 @@ export const inputConfig = [
       },
     ],
   },
-  {
-    type: "basic-row",
-    cols: [
-      {
-        type: "basic-donut",
-        title: "Error Details per lapp",
-        icon: "PieChartOutline",
-        mappings: [
-          {
-            key: "SystemError",
-            value: "System Error",
-            color: "#1F70B5",
-          },
-          {
-            key: "CodeError",
-            value: "Code Error",
-            color: "#379FE7",
-          },
-          {
-            key: "MemoryError",
-            value: "Memory Error",
-            color: "#DE323B",
-          },
-          {
-            key: "NetworkError",
-            value: "Network Error",
-            color: "#90ECD3",
-          },
-          {
-            key: "InvalidInvocation",
-            value: "Invalid Invocation",
-            color: "#E5A893",
-          },
-          {
-            key: "OtherError",
-            value: "Other Error",
-            color: "#62D1D2",
-          },
-        ],
-        aggr: [
-          {
-            endpoint: "/v1/es/dashboard/chart",
-            aggr: {
-              field: "ErrorReason",
-            },
-            mockFilters: [
-              {
-                name: "r3",
-                id: 0,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-              {
-                key: "RequestStatus",
-                value: "Error",
-                operator: "EQUAL",
-              },
-            ],
-          },
-        ],
-        options: {
-          label: "Errors",
-        },
-      },
-      {
-        type: "basic-table",
-        title: "Error Details per lapp",
-        aggr: [
-          {
-            endpoint: "/v1/es/dashboard/tabular",
-            isFlatData: true,
-            aggr: {
-              field: "FunctionName",
-              subAgg: {
-                field: "ErrorReason",
-              },
-            },
-            mockFilters: [
-              {
-                name: "r3",
-                id: 2,
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-              {
-                key: "RequestStatus",
-                value: "Error",
-                operator: "EQUAL",
-              },
-            ],
-          },
-        ],
-        mappings: [
-          {
-            key: "FunctionName",
-            value: "Function Name",
-          },
-          {
-            key: "ErrorReason",
-            value: "Error Reason",
-          },
-          {
-            key: "value",
-            value: "Value",
-          },
-        ],
-        options: {
-          filter: {
-            enable: true,
-            attr: "ErrorReason",
-          },
-          search: {
-            enable: true,
-            attr: "FunctionName",
-          },
-          sortAttr: "value",
-        },
-      },
-    ],
-  },
-  // histogram widget config
+  // Request Trends
   {
     type: "basic-row",
     cols: [
@@ -551,6 +411,146 @@ export const inputConfig = [
             },
           },
         ],
+      },
+    ],
+  },
+  {
+    type: "basic-row",
+    cols: [
+      {
+        type: "basic-donut",
+        title: "Error Details per lapp",
+        icon: "PieChartOutline",
+        mappings: [
+          {
+            key: "SystemError",
+            value: "System Error",
+            color: "#1F70B5",
+          },
+          {
+            key: "CodeError",
+            value: "Code Error",
+            color: "#379FE7",
+          },
+          {
+            key: "MemoryError",
+            value: "Memory Error",
+            color: "#DE323B",
+          },
+          {
+            key: "NetworkError",
+            value: "Network Error",
+            color: "#90ECD3",
+          },
+          {
+            key: "InvalidInvocation",
+            value: "Invalid Invocation",
+            color: "#E5A893",
+          },
+          {
+            key: "OtherError",
+            value: "Other Error",
+            color: "#62D1D2",
+          },
+        ],
+        aggr: [
+          {
+            endpoint: "/v1/es/dashboard/chart",
+            aggr: {
+              field: "ErrorReason",
+            },
+            mockFilters: [
+              {
+                name: "r3",
+                id: 0,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Error",
+                operator: "EQUAL",
+              },
+            ],
+          },
+        ],
+        options: {
+          label: "Errors",
+        },
+      },
+      {
+        type: "basic-table",
+        title: "Error Details per lapp",
+        aggr: [
+          {
+            endpoint: "/v1/es/dashboard/tabular",
+            isFlatData: true,
+            aggr: {
+              field: "FunctionName",
+              subAgg: {
+                field: "ErrorReason",
+              },
+            },
+            mockFilters: [
+              {
+                name: "r3",
+                id: 2,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+              {
+                key: "RequestStatus",
+                value: "Error",
+                operator: "EQUAL",
+              },
+            ],
+          },
+        ],
+        mappings: [
+          {
+            key: "FunctionName",
+            value: "Function Name",
+          },
+          {
+            key: "ErrorReason",
+            value: "Error Reason",
+          },
+          {
+            key: "value",
+            value: "Value",
+          },
+        ],
+        options: {
+          filter: {
+            enable: true,
+            attr: "ErrorReason",
+          },
+          search: {
+            enable: true,
+            attr: "FunctionName",
+          },
+          sortAttr: "value",
+        },
       },
     ],
   },

@@ -24,7 +24,7 @@ interface API_AGGREGATION_TYPE {
   func?: string;
   funcMeta?: {
     interval: string;
-    time_zone?: string;
+    timezone?: string;
   };
   subAgg?: API_AGGREGATION_TYPE;
 }
@@ -254,7 +254,7 @@ export const apiHandler = {
         // add interval based on range data
         let funcMeta = {
           interval: "",
-          time_zone: "",
+          timezone: "",
         };
         if (aggregation.funcMeta) funcMeta = aggregation.funcMeta;
         if (req.range) {
@@ -264,7 +264,7 @@ export const apiHandler = {
           );
         }
         if (req.dateOffset) {
-          funcMeta.time_zone = req.dateOffset;
+          funcMeta.timezone = req.dateOffset;
         }
         aggregation.funcMeta = funcMeta;
       }
