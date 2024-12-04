@@ -146,7 +146,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
                   <button
                     key={tab.value || tab.icon}
                     className={
-                      "tab-buttons py-2 px-6 bg-blue-700 border-blue-700 hover:border-blue-700 focus:border-blue-700 focus:outline-none text-white"
+                      "tab-buttons py-2 px-6 bg-sky-100 border text-sky-500 border-sky-400 hover:border-sky-500 focus:border-sky-500 focus:outline-none"
                     }
                   >
                     {tab.icon && <DynamicIconComponent iconName={tab.icon} />}
@@ -158,7 +158,7 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
                   <button
                     key={tab.value || tab.icon}
                     className={
-                      "tab-buttons py-2 px-6 border hover:border-blue-700 focus:border-blue-700 focus:outline-none"
+                      "tab-buttons py-2 px-6 border hover:border-sky-500 focus:border-sky-500 focus:outline-none"
                     }
                     onClick={() =>
                       dispatch(

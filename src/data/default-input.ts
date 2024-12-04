@@ -514,6 +514,14 @@ export const inputConfig = [
           filter: {
             enable: true,
             attr: "ErrorReason",
+            mappings: {
+              SystemError: "System Error",
+              CodeError: "Code Error",
+              MemoryError: "Memory Error",
+              InvalidInvocation: "Invalid Invocation",
+              TimedOut: "Timed Out",
+              InternalLambdaError: "Internal Lapp Error",
+            },
           },
           search: {
             enable: true,

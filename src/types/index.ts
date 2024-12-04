@@ -40,6 +40,7 @@ export interface CHART_OPTIONS_TYPE {
     filter?: {
       enable: boolean;
       attr: string;
+      mappings?: Record<string, string>;
     };
     search?: {
       enable: boolean;

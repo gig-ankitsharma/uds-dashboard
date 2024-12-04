@@ -36,6 +36,7 @@ import {
 } from ".";
 import { DynamicIconComponent } from "../icons";
 import { LoadingTableShimmer } from "../row/row";
+import { useInit } from "../hooks";
 
 export interface TRANSFORMED_DONUT_COL_DATA_TYPE extends CHART_DATA_VALUE_TYPE {
   count: number;
@@ -244,6 +245,13 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
       );
     }
   }, [fetchDataStatus]);
+
+  useInit(() => {
+    const onScroll = (event: Event) => {
+      setTooltipConfig({ ...defaultTooltipState });
+    };
+    window.addEventListener("scroll", onScroll);
+  });
 
   if (loading.show) {
     return (

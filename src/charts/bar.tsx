@@ -32,7 +32,7 @@ import {
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
 } from ".";
-import { useStateMemo } from "../hooks";
+import { useInit, useStateMemo } from "../hooks";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
@@ -217,6 +217,13 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
       );
     }
   }, [fetchDataStatus]);
+
+  useInit(() => {
+    const onScroll = (event: Event) => {
+      setTooltipConfig({ ...defaultTooltipState });
+    };
+    window.addEventListener("scroll", onScroll);
+  });
 
   if (loading.show) {
     return (

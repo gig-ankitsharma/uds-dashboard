@@ -188,7 +188,7 @@ export function App() {
               ></input>
             </section>
             <section className="outlet">
-              {!timeZoneOffset && "loading..."}
+              {!timeZoneOffset && "loading TZ..."}
               {timeZoneOffset && (
                 <LSQ_DASHBOARD_LIB
                   rowData={rowData}
