@@ -6,6 +6,7 @@ import { CHART_DATA_VALUE_TYPE } from "./charts";
 // so chnaging this will break all the css
 // so update the postcss.config.js as well
 export const LSQ_DASHBOARD_ROOT_ELEM_ID = "lsq-unified-dashboard-root";
+
 const intervalTimeMapping = {
   m: { ms: 60 * 1000, allowedMultiples: [45, 30, 15, 1] },
   h: { ms: 60 * 60 * 1000, allowedMultiples: [12, 6, 3, 1] },

@@ -1,4 +1,5 @@
 export const inputConfig = [
+  // stat cards and request summary
   {
     type: "basic-row",
     cols: [
@@ -40,16 +41,6 @@ export const inputConfig = [
         type: "basic-donut",
         title: "Request Summary",
         icon: "DataUsage",
-        mappings: [
-          {
-            key: "Success",
-            color: "#189F3F",
-          },
-          {
-            key: "Error",
-            color: "#DE323B",
-          },
-        ],
         aggr: [
           {
             endpoint: "/v1/es/dashboard/chart",
@@ -238,7 +229,7 @@ export const inputConfig = [
       },
     ],
   },
-  // Request Trends
+  // Requests Trend
   {
     type: "basic-row",
     cols: [
@@ -268,9 +259,6 @@ export const inputConfig = [
                 aggr: {
                   field: "RequestStartTime",
                   func: "date_histogram",
-                  // funcMeta: {
-                  //   interval: "1h",
-                  // },
                   subAgg: {
                     field: "RequestStatus",
                   },
@@ -317,9 +305,6 @@ export const inputConfig = [
                 aggr: {
                   field: "RequestStartTime",
                   func: "date_histogram",
-                  // funcMeta: {
-                  //   interval: "1h",
-                  // },
                   subAgg: {
                     field: "RequestStatus",
                   },
@@ -371,9 +356,6 @@ export const inputConfig = [
                 aggr: {
                   field: "RequestStartTime",
                   func: "date_histogram",
-                  // funcMeta: {
-                  //   interval: "1h",
-                  // },
                   subAgg: {
                     field: "RequestStatus",
                   },
@@ -414,6 +396,7 @@ export const inputConfig = [
       },
     ],
   },
+  // Error details per Lapp
   {
     type: "basic-row",
     cols: [
@@ -425,32 +408,32 @@ export const inputConfig = [
           {
             key: "SystemError",
             value: "System Error",
-            color: "#1F70B5",
+            color: "#FEA4AD",
           },
           {
             key: "CodeError",
             value: "Code Error",
-            color: "#379FE7",
+            color: "#F5D351",
           },
           {
             key: "MemoryError",
             value: "Memory Error",
-            color: "#DE323B",
-          },
-          {
-            key: "NetworkError",
-            value: "Network Error",
-            color: "#90ECD3",
+            color: "#EA915F",
           },
           {
             key: "InvalidInvocation",
             value: "Invalid Invocation",
-            color: "#E5A893",
+            color: "#F87171",
           },
           {
-            key: "OtherError",
-            value: "Other Error",
-            color: "#62D1D2",
+            key: "TimedOut",
+            value: "Timed Out",
+            color: "#FFAD66",
+          },
+          {
+            key: "InternalLambdaError",
+            value: "Internal Lapp Errorr",
+            color: "#A8A29F",
           },
         ],
         aggr: [
@@ -526,20 +509,6 @@ export const inputConfig = [
             ],
           },
         ],
-        mappings: [
-          {
-            key: "FunctionName",
-            value: "Function Name",
-          },
-          {
-            key: "ErrorReason",
-            value: "Error Reason",
-          },
-          {
-            key: "value",
-            value: "Value",
-          },
-        ],
         options: {
           filter: {
             enable: true,
@@ -607,7 +576,7 @@ export const inputConfig = [
             isFlatData: true,
             mockFilters: [
               {
-                name: "r5",
+                name: "r4",
                 id: 0,
                 tabId: 0,
                 isTab: true,
@@ -643,7 +612,7 @@ export const inputConfig = [
     type: "basic-row",
     cols: [
       {
-        title: "Execution Duration Trend",
+        title: "Processing Duration Trend",
         type: "basic-histo",
         icon: "trend",
         mappings: [
@@ -670,7 +639,7 @@ export const inputConfig = [
             isFlatData: true,
             mockFilters: [
               {
-                name: "r6",
+                name: "r4",
                 id: 0,
                 tabId: 0,
                 isTab: true,
