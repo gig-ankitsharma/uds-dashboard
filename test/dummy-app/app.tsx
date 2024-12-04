@@ -38,14 +38,14 @@ export function App() {
     inputConfig[1].cols[0].tabs[1].mappings =
       topFifteenLappExecTabularViewMapper;
     // @ts-ignore
-    inputConfig[2].cols[1].mappings = errorDetailsPerLappDataMapper;
+    inputConfig[3].cols[1].mappings = errorDetailsPerLappDataMapper;
     inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
 
     // ignore few rowData inputs
     // inputConfig.splice(0, 1);
     // inputConfig.splice(1, 2);
 
-    inputConfig.splice(3, 1);
+    // inputConfig.splice(0, 5);
     // inputConfig[0].cols.splice(1, 1);
     // ignore all above ^ rowData inputs if required
 
