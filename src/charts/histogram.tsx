@@ -329,7 +329,7 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
     }
 
     return (
-      <section className="basic-bar chart-wrapper py-2">
+      <section className="basic-bar chart-wrapper pt-2">
         <ul className="flex items-center">
           <li className="flex-grow">
             <section className="chart">

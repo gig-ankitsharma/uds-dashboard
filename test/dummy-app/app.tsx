@@ -82,7 +82,7 @@ export function App() {
   const [rowData, setRowData] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
   const [filters, setFilters] = useState({
     dateRange: {
-      key: "@timestamp",
+      key: "RequestStartTime",
       startDate: "2023-12-16T00:00:00.000Z",
       endDate: "2024-11-17T00:00:00.000Z",
     },

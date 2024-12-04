@@ -266,7 +266,7 @@ export const inputConfig = [
               {
                 endpoint: "/v1/es/dashboard/chart",
                 aggr: {
-                  field: "@timestamp",
+                  field: "RequestStartTime",
                   func: "date_histogram",
                   // funcMeta: {
                   //   interval: "1h",
@@ -315,7 +315,7 @@ export const inputConfig = [
               {
                 endpoint: "/v1/es/dashboard/chart",
                 aggr: {
-                  field: "@timestamp",
+                  field: "RequestStartTime",
                   func: "date_histogram",
                   // funcMeta: {
                   //   interval: "1h",
@@ -369,7 +369,7 @@ export const inputConfig = [
               {
                 endpoint: "/v1/es/dashboard/chart",
                 aggr: {
-                  field: "@timestamp",
+                  field: "RequestStartTime",
                   func: "date_histogram",
                   // funcMeta: {
                   //   interval: "1h",
@@ -598,7 +598,7 @@ export const inputConfig = [
           {
             endpoint: "/v1/es/dashboard/chart",
             aggr: {
-              field: "@timestamp",
+              field: "RequestStartTime",
               func: "date_histogram",
               subAgg: {
                 field: "ErrorReason",
@@ -657,7 +657,7 @@ export const inputConfig = [
           {
             endpoint: "/v1/es/dashboard/chart",
             aggr: {
-              field: "@timestamp",
+              field: "RequestStartTime",
               func: "date_histogram",
               // funcMeta: {
               //   interval: "1h",
