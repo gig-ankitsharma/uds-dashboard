@@ -192,7 +192,7 @@ export function App() {
               {timeZoneOffset && (
                 <LSQ_DASHBOARD_LIB
                   rowData={rowData}
-                  env={ENV.test}
+                  env={ENV.dev}
                   query={filters}
                   getToken={getToken}
                   notifyAppLoaderStatus={(loadingStatus) => {
