@@ -19,7 +19,7 @@ export const developerplatformmanagement = {
 
     const rowData = {
       method: "post",
-      url: `https://localhost:5002/api/DeveloperApp/RetrieveLappNamesForIds`,
+      url: `https://localhost:5002/api/DeveloperApp/DisplayNames/Retrieve`,
       headers: {
         // @ts-ignore
         Authorization: import.meta.env.VITE_LAPP_API_KEY,
