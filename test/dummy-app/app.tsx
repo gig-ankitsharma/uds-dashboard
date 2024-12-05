@@ -42,20 +42,39 @@ export function App() {
     // @ts-ignore
     inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
 
-    // ignore few rowData inputs
-    // inputConfig.splice(0, 3);
-    // inputConfig.splice(1, 2);
+    if (localStorage.getItem("show-rows-only")) {
+      const getRows = localStorage.getItem("show-rows-only") as string;
+      const rowsIndexArray = getRows
+        .split(",")
+        .map(Number)
+        .filter((n) => n > 0)
+        .map((n) => n - 1);
+      const rowsIndSet = new Set(rowsIndexArray);
 
-    // inputConfig.splice(0, 5);
-    // inputConfig[0].cols.splice(1, 1);
-    // ignore all above ^ rowData inputs if required
+      const selectedDefaultConfigs: any[] = [];
+      for (let i = 0; i < inputConfig.length; i++) {
+        if (rowsIndSet.has(i)) {
+          selectedDefaultConfigs.push(inputConfig[i]);
+        }
+      }
 
-    // @ts-ignore
-    setRowData(inputConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
+      setRowData(selectedDefaultConfigs);
+    } else {
+      // @ts-ignore
+      setRowData(inputConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
+    }
   };
 
-  const tokenInitValue = useRef(null);
+  const tokenInitValue = useRef<null | string>(null);
   const fetchTokenAndTzOffset = async () => {
+    if (localStorage.getItem("use-dummy-uds-apis-token")) {
+      setTimeZoneOffset("-14:00");
+
+      tokenInitValue.current = localStorage.getItem("use-dummy-uds-apis-token");
+
+      return;
+    }
+
     let rowData = {
       method: "get",
       maxBodyLength: Infinity,

@@ -376,7 +376,7 @@ const donutRow1Col2Data = [
       },
       {
         label: "Error",
-        value: 1,
+        value: 125,
       },
     ],
     errors: {},
@@ -393,8 +393,24 @@ const donutRow1Col2Data = [
             value: 20,
           },
           {
+            label: "SystemError",
+            value: 55,
+          },
+          {
             label: "CodeError",
-            value: 3,
+            value: 32,
+          },
+          {
+            label: "TimedOut",
+            value: 3232,
+          },
+          {
+            label: "InternalLambdaError",
+            value: 31,
+          },
+          {
+            label: "MemoryError",
+            value: 34,
           },
         ],
       },
@@ -452,7 +468,7 @@ export const r1 = [
         ...donutRow1Col2Data[0],
       },
       {
-        ...donutRow1Col2Data[3],
+        ...donutRow1Col2Data[1],
       },
     ],
   },

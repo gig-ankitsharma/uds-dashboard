@@ -56,13 +56,6 @@ export const inputConfig = [
                 value: "System",
                 operator: "EQUAL",
               },
-              {
-                name: "r1",
-                id: 3,
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
             ],
             filters: [
               {
@@ -89,14 +82,7 @@ export const inputConfig = [
             mockFilters: [
               {
                 name: "r1",
-                id: 2,
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                name: "r1",
-                id: 3,
+                id: 1,
                 key: "Client",
                 value: "System",
                 operator: "EQUAL",

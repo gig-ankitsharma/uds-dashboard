@@ -493,7 +493,9 @@ const Portal: FC<{
         <ul>
           <li>
             <ul className="flex">
-              <li className="whitespace-nowrap">{root.label} :&nbsp;</li>
+              <li className="whitespace-nowrap">
+                {root.mappedLabel || root.label} :&nbsp;
+              </li>
               <li className="flex-grow text-right">{root.count}</li>
             </ul>
           </li>
@@ -521,7 +523,7 @@ const Portal: FC<{
                     className="whitespace-nowrap"
                     style={{ color: data[index].color }}
                   >
-                    {data[index].label} :&nbsp;
+                    {data[index].mappedLabel || data[index].label} :&nbsp;
                   </b>
                 </li>
                 <li className="flex-grow text-right">
