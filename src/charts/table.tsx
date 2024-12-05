@@ -283,9 +283,11 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
 
         if (normalizedTableData.thead && normalizedTableData.tbody) {
           if (options?.filter?.enable) {
+            const { attr, mappings } = options.filter;
+
             const filterMenuOptions = new Set<string>();
             for (const curTableRowData of normalizedTableData.tbody) {
-              const menuKey = curTableRowData[options.filter.attr];
+              const menuKey = curTableRowData[attr];
               if (menuKey) filterMenuOptions.add(menuKey.originalVal);
             }
 
@@ -293,6 +295,14 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
             filterMenuOptions.forEach((v) =>
               currentFilterInputs.push({ key: v, value: v }),
             );
+
+            if (mappings) {
+              for (const filterOption of currentFilterInputs) {
+                if (mappings[filterOption.key]) {
+                  filterOption.value = mappings[filterOption.key];
+                }
+              }
+            }
 
             setFilterInputs(currentFilterInputs);
           }

@@ -374,6 +374,15 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
       },
     };
 
+    const ErrorReasonMapper = {
+      SystemError: { text: "System Error", color: "#FEA4AD" },
+      CodeError: { text: "Code Error", color: "#F5D351" },
+      MemoryError: { text: "Memory Error", color: "#EA915F" },
+      InvalidInvocation: { text: "Invalid Invocation", color: "#F87171" },
+      TimedOut: { text: "Timed Out", color: "#FFAD66" },
+      InternalLambdaError: { text: "Internal Lapp Error", color: "#A8A29F" },
+    };
+
     const curDataPerAggr = data[0];
 
     for (let i = 0; i < curDataPerAggr.thead.length; ++i) {
@@ -394,28 +403,21 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
         if (colKey === "ErrorReason") {
           const col = curRow[colKey];
 
-          if (col.originalVal === "InvalidInvocation") {
+          if (ErrorReasonMapper[col.originalVal]) {
+            const { text, color } = ErrorReasonMapper[col.originalVal];
             col.transformedVal = () => (
               <td className="error-reason-col">
-                <span className="minor">Invalid Invocation</span>
-              </td>
-            );
-          } else if (col.originalVal === "CodeError") {
-            col.transformedVal = () => (
-              <td className="error-reason-col">
-                <span className="major">Code Error</span>
-              </td>
-            );
-          } else if (col.originalVal === "InternalLambdaError") {
-            col.transformedVal = () => (
-              <td className="error-reason-col">
-                <span className="severe">Internal Lambda Error</span>
+                <span style={{ background: color + "1A", color: color }}>
+                  {text}
+                </span>
               </td>
             );
           } else {
             col.transformedVal = () => (
               <td className="error-reason-col">
-                <span className="minor">{col.originalVal}</span>
+                <span style={{ background: "#379FE733", color: "#379FE7" }}>
+                  {col.originalVal}
+                </span>
               </td>
             );
           }

@@ -36,6 +36,7 @@ import {
 } from ".";
 import { DynamicIconComponent } from "../icons";
 import { LoadingTableShimmer } from "../row/row";
+import { useInit } from "../hooks";
 
 export interface TRANSFORMED_DONUT_COL_DATA_TYPE extends CHART_DATA_VALUE_TYPE {
   count: number;
@@ -181,7 +182,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
           } else {
             const firstLvlMapping = mutableData[0].reduce((acc, cur) => {
               acc[cur.label] = {
-                key: cur.label,
+                key: cur.label as string,
               };
 
               return acc;
@@ -244,6 +245,13 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
       );
     }
   }, [fetchDataStatus]);
+
+  useInit(() => {
+    const onScroll = (event: Event) => {
+      setTooltipConfig({ ...defaultTooltipState });
+    };
+    window.addEventListener("scroll", onScroll);
+  });
 
   if (loading.show) {
     return (
@@ -393,21 +401,35 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
           </li>
           <li className="chart-details-section ml-10 flex-grow">
             <ul>
-              <li className="grid gap-4">
-                {normalizedData.map((s) => (
-                  <ul className="legend flex-shrink p-4" key={s.label}>
-                    <li>
-                      <section
-                        className="color-box"
-                        style={{ background: s.color }}
-                      ></section>
-                    </li>
-                    <li className="whitespace-nowrap text-base text-gray-400">
-                      {s.mappedLabel || s.label}
-                    </li>
-                    <li className="text-xl font-bold">{s.count}</li>
-                  </ul>
-                ))}
+              <li className={`grid ${options?.legendSize ?? "gap-4"}`}>
+                {normalizedData.map((s) => {
+                  let legendPaddingClass = "p-4";
+
+                  if (options?.legendSize) {
+                    legendPaddingClass = "p-2";
+                  }
+
+                  return (
+                    <ul
+                      className={`legend flex-shrink ${legendPaddingClass}`}
+                      key={s.label}
+                    >
+                      <li>
+                        <section
+                          className="color-box"
+                          style={{ background: s.color }}
+                        ></section>
+                      </li>
+                      <li
+                        className="whitespace-nowrap text-base text-gray-400 truncate"
+                        title={(s.mappedLabel || s.label) as string}
+                      >
+                        {s.mappedLabel || s.label}
+                      </li>
+                      <li className="text-xl font-bold">{s.count}</li>
+                    </ul>
+                  );
+                })}
               </li>
             </ul>
           </li>

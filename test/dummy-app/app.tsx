@@ -1,5 +1,5 @@
 // @ts-ignore
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import axios from "axios";
 
 import "./app.css";
@@ -39,10 +39,11 @@ export function App() {
       topFifteenLappExecTabularViewMapper;
     // @ts-ignore
     inputConfig[3].cols[1].mappings = errorDetailsPerLappDataMapper;
+    // @ts-ignore
     inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
 
     // ignore few rowData inputs
-    // inputConfig.splice(0, 1);
+    // inputConfig.splice(0, 3);
     // inputConfig.splice(1, 2);
 
     // inputConfig.splice(0, 5);
@@ -53,11 +54,8 @@ export function App() {
     setRowData(inputConfig as MASTER_INPUT_BASIC_ROW_TYPE[]);
   };
 
-  const getToken = async () => {
-    if (localStorage.getItem("use-dummy-uds-apis-token")) {
-      return localStorage.getItem("use-dummy-uds-apis-token");
-    }
-
+  const tokenInitValue = useRef(null);
+  const fetchTokenAndTzOffset = async () => {
     let rowData = {
       method: "get",
       maxBodyLength: Infinity,
@@ -69,12 +67,45 @@ export function App() {
     };
 
     const res = await axios.request(rowData);
+
     const offset = res.data.UserTimezoneOffset;
-    setTimeZoneOffset(offset && offset[0] !== "-" ? `+${offset}` : offset);
-    return res.data.Data.Token;
+    const correctedTzOffset =
+      offset && offset[0] !== "-" ? `+${offset}` : offset;
+
+    setTimeZoneOffset(correctedTzOffset);
+
+    // cache the token for getToken call from the unified dashboard library
+    tokenInitValue.current = res.data.Data.Token;
+  };
+
+  const getToken = async () => {
+    if (localStorage.getItem("use-dummy-uds-apis-token")) {
+      return localStorage.getItem("use-dummy-uds-apis-token");
+    }
+
+    if (tokenInitValue.current) {
+      const tokenTmpCopy = tokenInitValue.current;
+      tokenInitValue.current = null;
+      return tokenTmpCopy;
+    } else {
+      let rowData = {
+        method: "get",
+        maxBodyLength: Infinity,
+        url: "https://localhost:5002/api/DeveloperApp/GetDashboardAuthToken",
+        headers: {
+          // @ts-ignore
+          Authorization: import.meta.env.VITE_LAPP_API_KEY,
+        },
+      };
+
+      const res = await axios.request(rowData);
+      return res.data.Data.Token;
+    }
   };
 
   useInit(() => {
+    fetchTokenAndTzOffset();
+
     mapRowErrDetailsPerLapp();
   });
 
@@ -157,10 +188,11 @@ export function App() {
               ></input>
             </section>
             <section className="outlet">
-              {
+              {!timeZoneOffset && "loading TZ..."}
+              {timeZoneOffset && (
                 <LSQ_DASHBOARD_LIB
                   rowData={rowData}
-                  env={ENV.test}
+                  env={ENV.dev}
                   query={filters}
                   getToken={getToken}
                   notifyAppLoaderStatus={(loadingStatus) => {
@@ -176,7 +208,7 @@ export function App() {
                   // region={"ap-southeast-1"}
                   // host={"some-third-party-url"}
                 ></LSQ_DASHBOARD_LIB>
-              }
+              )}
             </section>
           </>
         )}

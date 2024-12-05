@@ -32,7 +32,7 @@ import {
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
 } from ".";
-import { useStateMemo } from "../hooks";
+import { useInit, useStateMemo } from "../hooks";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadingTableShimmer } from "../row/row";
 import { DynamicIconComponent } from "../icons";
@@ -153,7 +153,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
           } else {
             const firstLvlMapping = mutableData[0].reduce((acc, cur) => {
               acc[cur.label] = {
-                key: cur.label,
+                key: cur.label as string,
               };
 
               return acc;
@@ -218,6 +218,13 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     }
   }, [fetchDataStatus]);
 
+  useInit(() => {
+    const onScroll = (event: Event) => {
+      setTooltipConfig({ ...defaultTooltipState });
+    };
+    window.addEventListener("scroll", onScroll);
+  });
+
   if (loading.show) {
     return (
       <section className="chart-wrapper">
@@ -239,7 +246,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     const xAxisLabelSet = new Set<string>();
     for (let i = 0; i < normalizedData.length; ++i) {
       const curSeries = normalizedData[i];
-      xAxisLabelSet.add(curSeries.label);
+      xAxisLabelSet.add(curSeries.label as string);
 
       // captures the second level value attribute in the normalizedData
       if (Array.isArray(curSeries.value)) {
