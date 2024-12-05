@@ -544,32 +544,32 @@ export const inputConfig = [
           {
             key: "SystemError",
             value: "System Error",
-            color: "#1F70B5",
+            color: "#FEA4AD",
           },
           {
             key: "CodeError",
             value: "Code Error",
-            color: "#379FE7",
+            color: "#F5D351",
           },
           {
             key: "MemoryError",
             value: "Memory Error",
-            color: "#DE323B",
+            color: "#EA915F",
           },
           {
             key: "InvalidInvocation",
             value: "Invalid Invocation",
-            color: "#E5A893",
+            color: "#F87171",
           },
           {
             key: "TimedOut",
             value: "Timed Out",
-            // color: "#E5A893",
+            color: "#FFAD66",
           },
           {
             key: "InternalLambdaError",
             value: "Internal Lapp Error",
-            // color: "#E5A893",
+            color: "#A8A29F",
           },
         ],
         aggr: [

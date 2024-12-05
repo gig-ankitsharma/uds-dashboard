@@ -101,7 +101,7 @@ export const computeDataBasedOnInterval = (
 ) => {
   // get the interval
   const interval = getIntervalForHistogram(startDate, endDate);
-  const match = RegExp(/^(\d+)([mhdwMy])$/).exec(interval);
+  const match = RegExp(/^(\d+)([A-Za-z])$/).exec(interval);
   const timestamps: CHART_DATA_VALUE_TYPE[] = [];
   if (!dateOffset) {
     dateOffset = "+00:00";
