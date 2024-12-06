@@ -416,4 +416,5 @@ function addAggregationFuncMeta(
     }
     aggregation.funcMeta = funcMeta;
   }
+  return aggregation;
 }
