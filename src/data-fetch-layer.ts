@@ -245,29 +245,8 @@ export const apiHandler = {
     for (let i = 0; i < req.aggregations.length; ++i) {
       const { aggr, endpoint, isFlatData } = req.aggregations[i];
       const url = req.host + endpoint;
-      const aggregation = { ...aggr };
+      const aggregation = addAggregationFuncMeta({ ...aggr }, req);
 
-      if (
-        aggregation.func === "date_histogram" &&
-        !aggregation.funcMeta?.interval
-      ) {
-        // add interval based on range data
-        let funcMeta = {
-          interval: "",
-          timezone: "",
-        };
-        if (aggregation.funcMeta) funcMeta = aggregation.funcMeta;
-        if (req.range) {
-          funcMeta.interval = getIntervalForHistogram(
-            req.range.startDate,
-            req.range.endDate,
-          );
-        }
-        if (req.dateOffset) {
-          funcMeta.timezone = req.dateOffset;
-        }
-        aggregation.funcMeta = funcMeta;
-      }
       // @ts-ignore
       const filters = [...req.aggregations[i][filterKey], ...req.globalFilters];
 
@@ -407,3 +386,34 @@ axios.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+function addAggregationFuncMeta(
+  aggregation: API_AGGREGATION_TYPE,
+  req: API_HANDLER_REQUEST_DATA_TYPE,
+) {
+  if (
+    aggregation.func === "date_histogram" &&
+    !aggregation.funcMeta?.interval
+  ) {
+    // creating mutable funcMeta as aggregation.funcMeta is part of redux store
+    let funcMeta;
+    if (aggregation.funcMeta) {
+      funcMeta = { ...aggregation.funcMeta };
+    } else {
+      funcMeta = {
+        interval: "",
+        timezone: "",
+      };
+    }
+    if (req.range && !funcMeta.interval) {
+      funcMeta.interval = getIntervalForHistogram(
+        req.range.startDate,
+        req.range.endDate,
+      );
+    }
+    if (req.dateOffset && !funcMeta.timezone) {
+      funcMeta.timezone = req.dateOffset;
+    }
+    aggregation.funcMeta = funcMeta;
+  }
+}
