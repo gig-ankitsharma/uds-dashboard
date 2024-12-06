@@ -78,7 +78,7 @@ export function App() {
     let rowData = {
       method: "get",
       maxBodyLength: Infinity,
-      url: "https://localhost:5002/api/DeveloperApp/GetDashboardAuthToken",
+      url: "https://localhost:5002/api/Reports/DashboardAuthToken",
       headers: {
         // @ts-ignore
         Authorization: import.meta.env.VITE_LAPP_API_KEY,
@@ -110,7 +110,7 @@ export function App() {
       let rowData = {
         method: "get",
         maxBodyLength: Infinity,
-        url: "https://localhost:5002/api/DeveloperApp/GetDashboardAuthToken",
+        url: "https://localhost:5002/api/Reports/DashboardAuthToken",
         headers: {
           // @ts-ignore
           Authorization: import.meta.env.VITE_LAPP_API_KEY,
