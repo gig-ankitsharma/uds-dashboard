@@ -60,7 +60,7 @@ export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
 export const requestSummaryDonutMapper: DONUT_COL_DATA_DYNAMIC_MAPPER = async (
   data,
 ) => {
-  const mappings = {
+  const l1Mappings = {
     Success: {
       key: "Success",
       color: "#189F3F",
@@ -71,8 +71,42 @@ export const requestSummaryDonutMapper: DONUT_COL_DATA_DYNAMIC_MAPPER = async (
     },
   };
 
+  const l2Mappings = {
+    SystemError: {
+      key: "SystemError",
+      value: "System Error",
+      color: "#FEA4AD",
+    },
+    CodeError: {
+      key: "CodeError",
+      value: "Code Error",
+      color: "#F5D351",
+    },
+    MemoryError: {
+      key: "MemoryError",
+      value: "Memory Error",
+      color: "#EA915F",
+    },
+    InvalidInvocation: {
+      key: "InvalidInvocation",
+      value: "Invalid Invocation",
+      color: "#F87171",
+    },
+    TimedOut: {
+      key: "TimedOut",
+      value: "Timed Out",
+      color: "#FFAD66",
+    },
+    InternalLambdaError: {
+      key: "InternalLambdaError",
+      value: "Internal Lapp Error",
+      color: "#A8A29F",
+    },
+  };
+
   if (data[0] && data[1]) {
-    data[0] = addColorNestedBarResData(data[0], mappings);
+    data[0] = addColorNestedBarResData(data[0], l1Mappings);
+    data[1] = addColorNestedBarResData(data[1], l2Mappings);
 
     const nestedErrData = data[1][0];
     const succErrCountData = data[0] as TRANSFORMED_DONUT_COL_DATA_TYPE[];
