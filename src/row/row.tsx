@@ -374,29 +374,19 @@ export function Rows({
   }
 }
 
-export function LoadingTableShimmer({ size = 7 }: { size?: number }) {
-  const rows: JSX.Element[] = [];
-  for (let i = 0; i < size; i++) {
-    rows.push(
-      <tr key={i}>
-        <td className="bg-gray-200 h-10 w-full p-4"></td>
-        <td className="bg-gray-200 h-10 w-full p-4"></td>
-        <td className="bg-gray-200 h-10 w-full p-4"></td>
-      </tr>,
-    );
-  }
+export function LoadingTableShimmer({
+  needHeader = true,
+}: {
+  needHeader?: boolean;
+}) {
   return (
-    <section className="animate-pulse">
-      <table className="min-w-full">
-        <thead>
-          <tr>
-            <th className="bg-gray-300 p-4"></th>
-            <th className="bg-gray-300 p-4"></th>
-            <th className="bg-gray-300 p-4"></th>
-          </tr>
-        </thead>
-        <tbody>{rows}</tbody>
-      </table>
+    <section className="animate-pulse h-full w-full">
+      {needHeader && (
+        <section className="header bg-gray-300 h-[10%] w-full"></section>
+      )}
+      <section
+        className={`body bg-gray-200 ${needHeader ? "h-[90%]" : "h-full"} w-full`}
+      ></section>
     </section>
   );
 }

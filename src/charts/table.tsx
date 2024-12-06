@@ -476,7 +476,6 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
                     options={{
                       isMulti: {
                         enable: true,
-                        multiSelectedOptionKeys: [],
                       },
                     }}
                     onSelect={(curSelectedValues) => {
