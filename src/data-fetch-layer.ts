@@ -245,8 +245,7 @@ export const apiHandler = {
     for (let i = 0; i < req.aggregations.length; ++i) {
       const { aggr, endpoint, isFlatData } = req.aggregations[i];
       const url = req.host + endpoint;
-      const aggregation = { ...aggr };
-      addAggregationFuncMeta(aggregation, req);
+      const aggregation = addAggregationFuncMeta({ ...aggr }, req);
 
       // @ts-ignore
       const filters = [...req.aggregations[i][filterKey], ...req.globalFilters];
