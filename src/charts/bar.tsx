@@ -413,9 +413,9 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
 
     return (
       <section className="basic-bar chart-wrapper py-2">
-        <ul className="flex items-center">
-          <li className="flex-grow">
-            <section className="chart">
+        <ul className="flex items-center h-full">
+          <li className="flex-grow h-full">
+            <section className="chart h-full">
               <ReactApexChart
                 options={chartOptions}
                 series={chartSeriesData}

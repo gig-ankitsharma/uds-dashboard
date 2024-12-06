@@ -375,7 +375,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
 
     return (
       <section className="basic-donut chart-wrapper py-2 flex items-center">
-        <ul className="flex items-center flex-grow">
+        <ul className="flex items-center flex-grow h-full">
           <li>
             <section className="chart relative">
               <ReactApexChart

@@ -457,7 +457,7 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
     return (
       <section
         style={style}
-        className="basic-table chart-wrapper flex flex-col py-2"
+        className="basic-table chart-wrapper flex flex-col pt-2"
       >
         {optionsFilterOrSearch && (
           <section className="options pb-4">

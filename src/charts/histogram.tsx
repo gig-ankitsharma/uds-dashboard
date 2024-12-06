@@ -330,9 +330,9 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
 
     return (
       <section className="basic-bar chart-wrapper pt-2">
-        <ul className="flex items-center">
-          <li className="flex-grow">
-            <section className="chart">
+        <ul className="flex items-center h-full">
+          <li className="flex-grow h-full">
+            <section className="chart h-full">
               <ReactApexChart
                 options={chartOptions}
                 series={chartSeriesData}
