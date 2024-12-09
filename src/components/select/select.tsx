@@ -1,5 +1,5 @@
 // @ts-ignore
-import React from "react";
+import React, { useEffect } from "react";
 import { ArrowDropDown, ArrowDropUp, Cancel } from "@mui/icons-material";
 import { useRef, useState } from "react";
 
@@ -18,7 +18,6 @@ interface SELECT_TYPE {
     };
     isMulti?: {
       enable: boolean;
-      multiSelectedOptionKeys: string[];
     };
   };
 }
@@ -62,7 +61,9 @@ export function Select({
         setShowOptions(false);
       }
     });
+  });
 
+  useEffect(() => {
     const hashSelectedKeys = new Set(selectedOptionKeys);
 
     const nomalizedDropdownOptions: LOCAL_MAINTAINED_DROPDOWN_OPTIONS_TYPE[] =
@@ -91,7 +92,7 @@ export function Select({
     if (initialSelectedKeys.length > 1) setSelectedOptions(initialSelectedKeys);
 
     setlocalDropdownOptions(nomalizedDropdownOptions);
-  });
+  }, [dropdownOptions, selectedOptionKeys]);
 
   const preOnSelect: ON_CLICK_HTML_ELEMENT_TYPE<HTMLUListElement> = (e) => {
     // the event propagation should not reach above the UL element

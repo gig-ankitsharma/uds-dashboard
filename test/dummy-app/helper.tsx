@@ -24,7 +24,7 @@ export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
     text: retreiveLappsCountRes.Count.toString(),
     iconName: "FormatListBulleted",
     subText: "Total Lapps",
-    color: "#379FE7",
+    color: "#212B36",
   };
 
   let publishedToLiveCount = 0;
@@ -36,22 +36,16 @@ export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
     text: publishedToLiveCount.toString(),
     iconName: "ChecklistRtl",
     subText: "Published to Live",
-    color: "#DC7A6E",
+    color: "#016FD6",
   };
 
-  const activeLappsCount = res[0].data.reduce((acc, cur) => {
-    const numVal =
-      typeof cur.value === "string" ? parseInt(cur.value) : cur.value;
-    if (numVal > 1) ++acc;
-
-    return acc;
-  }, 0);
+  const activeLappsCount = res[0]?.data[0]?.value ?? 0;
 
   normalizedStatData["active_lapps"] = {
     text: activeLappsCount.toString(),
     iconName: "Dvr",
     subText: "Active Lapps",
-    color: "#DC7A6E",
+    color: "#189F3F",
   };
 
   return normalizedStatData;

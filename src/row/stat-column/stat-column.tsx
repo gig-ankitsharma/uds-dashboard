@@ -5,7 +5,7 @@ import "./stat-column.css";
 
 import { NetworkError } from "../../types";
 import { addAlphaToHex } from "../../common";
-import { DynamicIconComponent, icons } from "../../icons";
+import { DynamicIconComponent } from "../../icons";
 import {
   ROOT_STORE_DISPATCH_TYPE,
   ROOT_STORE_TYPE,
@@ -205,16 +205,16 @@ export function StatCards({ configKey }: STAT_CARD_TYPE) {
 
   if (loading.show) {
     return (
-      <section className="chart-wrapper">
-        <ul>
-          <li className="bg-white shadow-md">
-            <LoadingTableShimmer size={1} />
+      <section className="chart-wrapper h-full">
+        <ul className="flex flex-col flex-grow h-full">
+          <li className="bg-white shadow-md flex-grow">
+            <LoadingTableShimmer needHeader={false} />
           </li>
-          <li className="bg-white shadow-md my-4">
-            <LoadingTableShimmer size={1} />
+          <li className="bg-white shadow-md flex-grow my-4">
+            <LoadingTableShimmer needHeader={false} />
           </li>
-          <li className="bg-white shadow-md">
-            <LoadingTableShimmer size={1} />
+          <li className="bg-white shadow-md flex-grow">
+            <LoadingTableShimmer needHeader={false} />
           </li>
         </ul>
       </section>

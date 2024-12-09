@@ -125,6 +125,68 @@ export const r3 = [
     success: true,
     status: "SUCCESS",
   },
+  // distinct filter options are not created
+  {
+    aggr: [
+      {
+        data: [
+          {
+            FunctionName: "da_35361_5202e069",
+            ErrorReason: "InternalLambdaError",
+            value: 3,
+          },
+          {
+            FunctionName: "da_35361_5202e069",
+            ErrorReason: "InvalidInvocation",
+            value: 3,
+          },
+          {
+            FunctionName: "da_35361_8b71f25b",
+            ErrorReason: "InternalLambdaError",
+            value: 4,
+          },
+          {
+            FunctionName: "da_35361_db59a4cc",
+            ErrorReason: "InvalidInvocation",
+            value: 4,
+          },
+          {
+            FunctionName: "da_35361_f88a52c8",
+            ErrorReason: "CodeError",
+            value: 4,
+          },
+          {
+            FunctionName: "da_35361_a95e2b0b",
+            ErrorReason: "SystemError",
+            value: 2,
+          },
+          {
+            FunctionName: "da_35361_a95e2b0b",
+            ErrorReason: "TimedOut",
+            value: 1,
+          },
+          {
+            FunctionName: "da_35361_b5c4e6e4",
+            ErrorReason: "MemoryError",
+            value: 2,
+          },
+          {
+            FunctionName: "da_35361_ec3b4678",
+            ErrorReason: "InvalidInvocation",
+            value: 2,
+          },
+          {
+            FunctionName: "da_35361_49fcb46d",
+            ErrorReason: "CodeError",
+            value: 1,
+          },
+        ],
+        errors: {},
+        success: true,
+        status: "SUCCESS",
+      },
+    ],
+  },
 ];
 
 const safeData = [

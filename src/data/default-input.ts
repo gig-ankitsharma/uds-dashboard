@@ -474,7 +474,7 @@ export const inputConfig = [
             mockFilters: [
               {
                 name: "r3",
-                id: 2,
+                id: 4,
               },
             ],
             filters: [

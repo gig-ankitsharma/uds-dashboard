@@ -310,6 +310,7 @@ export const gridSlice = createSlice({
           show: true,
         };
         state.config[key].data = null;
+        state.config[key].error = "";
       })
       .addCase(fetchCol.fulfilled, (state, action) => {
         const key = action.meta.arg.configKey;
@@ -327,6 +328,7 @@ export const gridSlice = createSlice({
       .addCase(fetchCol.rejected, (state, action) => {
         const error = action.error.message;
         const key = action.meta.arg.configKey;
+
         state.config[key].loading = {
           ...state.config[key].loading,
           show: false,
@@ -342,13 +344,18 @@ export const gridSlice = createSlice({
       .addCase(switchTab.pending, (state, action) => {
         const { curTabKeys, activeTabKey } = action.meta.arg;
 
-        const configKey = state.tabs[activeTabKey].configKey;
+        const activeConfigKey = state.tabs[activeTabKey].configKey;
 
-        state.config[configKey].loading = {
-          ...state.config[configKey].loading,
+        // set loading for the next active tab
+        state.config[activeConfigKey].loading = {
+          ...state.config[activeConfigKey].loading,
           show: true,
         };
+        state.config[activeConfigKey].error = "";
 
+        // reset all the tab switch button by setting is active to false
+        // the TabColumn component has the logic to disable all the
+        // tab switch buttons if non of them are active
         for (const index in curTabKeys) {
           const key = curTabKeys[index];
 
@@ -358,16 +365,16 @@ export const gridSlice = createSlice({
       .addCase(switchTab.fulfilled, (state, action) => {
         const { activeTabKey } = action.meta.arg;
 
-        const configKey = state.tabs[activeTabKey].configKey;
+        const activeConfigKey = state.tabs[activeTabKey].configKey;
 
-        state.config[configKey].loading = {
-          ...state.config[configKey].loading,
+        state.config[activeConfigKey].loading = {
+          ...state.config[activeConfigKey].loading,
           show: false,
         };
 
         // TODO: check why there is incopatibility
         // @ts-ignore
-        state.config[configKey].data = action.payload;
+        state.config[activeConfigKey].data = action.payload;
 
         state.tabs[activeTabKey].config.isActive = true;
       })
@@ -375,9 +382,14 @@ export const gridSlice = createSlice({
         const { activeTabKey } = action.meta.arg;
         const error = action.error.message;
 
-        const configKey = state.tabs[activeTabKey].configKey;
+        const activeConfigKey = state.tabs[activeTabKey].configKey;
 
-        state.config[configKey].error =
+        state.config[activeConfigKey].loading = {
+          ...state.config[activeConfigKey].loading,
+          show: false,
+        };
+
+        state.config[activeConfigKey].error =
           error || "Something went wrong, Please try again";
 
         state.tabs[activeTabKey].config.isActive = true;
