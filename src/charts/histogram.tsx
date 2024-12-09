@@ -1,9 +1,9 @@
-// @ts-ignore
 import React, {
   CSSProperties,
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import ReactApexChart from "react-apexcharts";
@@ -30,7 +30,7 @@ import {
   convertToMutableData,
 } from ".";
 import { useDispatch, useSelector } from "react-redux";
-import { computeDataBasedOnInterval } from "../common";
+import { computeDataBasedOnInterval, dateFormatter } from "../common";
 
 interface HISTOGRAM_CHART_TYPE {
   style: CSSProperties;
@@ -75,6 +75,8 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
     return null;
   }, [configKey]);
 
+  const dateHistogramInterval = useRef<RegExpExecArray | null>(null);
+
   const fetchData = useCallback(async () => {
     if (data) {
       dispatch(
@@ -90,12 +92,14 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
         const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
         let mutableData = convertToMutableData(rawData);
         if (isDateHistogram) {
-          mutableData = computeDataBasedOnInterval(
+          const data = computeDataBasedOnInterval(
             config.query.dateRange.startDate,
             config.query.dateRange.endDate,
             mutableData,
             config.dateOffset,
           );
+          mutableData = data.mutableData;
+          dateHistogramInterval.current = data.dateHistogramInterval;
         }
         let transData: CHART_DATA_VALUE_TYPE[] = [];
         if (typeof mappings === "function") {
@@ -326,6 +330,15 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
 
     if (isDateHistogram) {
       chartOptions.xaxis!.type = "datetime";
+      if (chartOptions.tooltip?.x) {
+        chartOptions.tooltip.x.formatter = function (value) {
+          return dateFormatter(
+            value,
+            config.options.dateSettings?.dateFormat ?? "YYYY-MM-DD HH:mm:ss",
+            dateHistogramInterval.current,
+          );
+        };
+      }
     }
 
     return (

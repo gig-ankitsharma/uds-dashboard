@@ -11,23 +11,41 @@ type FIXED_INTERVAL_MAPPING = {
   [key: string]: {
     ms: number;
     allowedMultiples: number[];
+    toString: string;
   };
 };
 type CALENDER_INTERVAL_MAPPING = {
   [key: string]: {
     expectedDataPoints: number[];
     momentEquivalentNotation?: moment.unitOfTime.DurationConstructor;
+    toString: string;
   };
 };
 const fixedIntervalMapping: FIXED_INTERVAL_MAPPING = {
-  m: { ms: 60 * 1000, allowedMultiples: [30, 15, 10, 5, 4, 2, 1] },
-  h: { ms: 60 * 60 * 1000, allowedMultiples: [12, 6, 4, 2, 1] },
-  d: { ms: 24 * 60 * 60 * 1000, allowedMultiples: [15, 10, 5, 3, 2, 1] },
+  m: {
+    ms: 60 * 1000,
+    allowedMultiples: [30, 15, 10, 5, 4, 2, 1],
+    toString: "Minute(s)",
+  },
+  h: {
+    ms: 60 * 60 * 1000,
+    allowedMultiples: [12, 6, 4, 2, 1],
+    toString: "Hour(s)",
+  },
+  d: {
+    ms: 24 * 60 * 60 * 1000,
+    allowedMultiples: [15, 10, 5, 3, 2, 1],
+    toString: "Day(s)",
+  },
 };
 
 const calenderIntervalMapping: CALENDER_INTERVAL_MAPPING = {
-  M: { expectedDataPoints: [8, 16] },
-  q: { expectedDataPoints: [16, 48], momentEquivalentNotation: "Q" },
+  M: { expectedDataPoints: [8, 16], toString: "Month" },
+  q: {
+    expectedDataPoints: [16, 48],
+    momentEquivalentNotation: "Q",
+    toString: "Quarter",
+  },
 };
 
 export const arrayToObject = <T extends Record<K, any>, K extends keyof any>(
@@ -98,6 +116,7 @@ export const computeDataBasedOnInterval = (
   endDate: string,
   existingData: CHART_DATA_VALUE_TYPE[],
   dateOffset?: string,
+  dateFormat?: string,
 ) => {
   // get the interval
   const interval = getIntervalForHistogram(startDate, endDate);
@@ -116,7 +135,7 @@ export const computeDataBasedOnInterval = (
     let currTimestamp = moment(existingData[dataIndex].label);
     timestamps.push({
       ...existingData[dataIndex],
-      label: currTimestamp.format(),
+      label: currTimestamp.format(dateFormat),
     });
     while (currTimestamp.isBefore(endObj)) {
       currTimestamp.add(
@@ -124,11 +143,12 @@ export const computeDataBasedOnInterval = (
         calenderIntervalMapping[unit]?.momentEquivalentNotation ?? unit,
       );
       timestamps.push({
-        label: currTimestamp.format(),
+        label: currTimestamp.format(dateFormat),
         value: [],
       });
     }
-    timestamps[timestamps.length - 1].label = endObj.format();
+    // pop the last data point as its not required
+    timestamps.pop();
     currTimestamp = moment(existingData[dataIndex].label);
     dataIndex--;
     while (currTimestamp.isAfter(startObj)) {
@@ -142,16 +162,30 @@ export const computeDataBasedOnInterval = (
       ) {
         timestamps.unshift({
           ...existingData[dataIndex--],
-          label: currTimestamp.format(),
+          label: currTimestamp.format(dateFormat),
         });
       } else {
         timestamps.unshift({
-          label: currTimestamp.format(),
+          label: currTimestamp.format(dateFormat),
           value: [],
         });
       }
     }
-    timestamps[0].label = startObj.format();
+    timestamps[0].label = startObj.format(dateFormat);
   }
-  return timestamps;
+  return {
+    mutableData: timestamps,
+    dateHistogramInterval: match,
+  };
+};
+
+export const dateFormatter = (
+  dateValue: number,
+  dateFormat: string,
+  interval: RegExpExecArray | null,
+) => {
+  let intervalInString = "1 year";
+  if (interval)
+    intervalInString = `${parseInt(interval[1])} ${fixedIntervalMapping[interval[2]]?.toString ?? calenderIntervalMapping[interval[2]]?.toString}`;
+  return moment(dateValue).format(dateFormat) + ` +  ${intervalInString}`;
 };
