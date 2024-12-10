@@ -116,7 +116,6 @@ export const computeDataBasedOnInterval = (
   endDate: string,
   existingData: CHART_DATA_VALUE_TYPE[],
   dateOffset?: string,
-  dateFormat?: string,
 ) => {
   // get the interval
   const interval = getIntervalForHistogram(startDate, endDate);
@@ -130,12 +129,9 @@ export const computeDataBasedOnInterval = (
     const value = parseInt(match[1]);
     const unit = match[2] as moment.unitOfTime.DurationConstructor;
     let dataIndex = existingData.length - 1;
-    const endObj = convertToUTC(moment(endDate), dateOffset);
-    const startObj = convertToUTC(moment(startDate), dateOffset);
-    let currTimestamp = convertToUTC(
-      moment(existingData[dataIndex].label),
-      dateOffset,
-    );
+    const endObj = convertToUTC(endDate, dateOffset);
+    const startObj = convertToUTC(startDate, dateOffset);
+    let currTimestamp = convertToUTC(existingData[dataIndex].label, dateOffset);
     timestamps.push({
       ...existingData[dataIndex],
       label: currTimestamp.valueOf(),
@@ -152,10 +148,7 @@ export const computeDataBasedOnInterval = (
     }
     // pop the last data point as its not required
     timestamps.pop();
-    currTimestamp = convertToUTC(
-      moment(existingData[dataIndex].label),
-      dateOffset,
-    );
+    currTimestamp = convertToUTC(existingData[dataIndex].label, dateOffset);
     dataIndex--;
     while (currTimestamp.isAfter(startObj)) {
       currTimestamp.subtract(
@@ -164,7 +157,9 @@ export const computeDataBasedOnInterval = (
       );
       if (
         dataIndex >= 0 &&
-        currTimestamp.isSameOrAfter(existingData[dataIndex].label)
+        currTimestamp.isSameOrAfter(
+          convertToUTC(existingData[dataIndex].label, dateOffset),
+        )
       ) {
         timestamps.unshift({
           ...existingData[dataIndex--],
@@ -185,7 +180,8 @@ export const computeDataBasedOnInterval = (
   };
 };
 
-const convertToUTC = (dateObj: moment.Moment, dateOffset: string) => {
+const convertToUTC = (dateInString: string | number, dateOffset: string) => {
+  const dateObj = moment(dateInString).utcOffset(0);
   const hours = parseInt(dateOffset.substring(1, 3));
   const minutes = parseInt(dateOffset.substring(4, 6));
   if (dateOffset[0] === "-") {
