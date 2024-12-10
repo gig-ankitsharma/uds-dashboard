@@ -11,23 +11,41 @@ type FIXED_INTERVAL_MAPPING = {
   [key: string]: {
     ms: number;
     allowedMultiples: number[];
+    toString: string;
   };
 };
 type CALENDER_INTERVAL_MAPPING = {
   [key: string]: {
     expectedDataPoints: number[];
     momentEquivalentNotation?: moment.unitOfTime.DurationConstructor;
+    toString: string;
   };
 };
 const fixedIntervalMapping: FIXED_INTERVAL_MAPPING = {
-  m: { ms: 60 * 1000, allowedMultiples: [30, 15, 10, 5, 4, 2, 1] },
-  h: { ms: 60 * 60 * 1000, allowedMultiples: [12, 6, 4, 2, 1] },
-  d: { ms: 24 * 60 * 60 * 1000, allowedMultiples: [15, 10, 5, 3, 2, 1] },
+  m: {
+    ms: 60 * 1000,
+    allowedMultiples: [30, 15, 10, 5, 4, 2, 1],
+    toString: "Minute(s)",
+  },
+  h: {
+    ms: 60 * 60 * 1000,
+    allowedMultiples: [12, 6, 4, 2, 1],
+    toString: "Hour(s)",
+  },
+  d: {
+    ms: 24 * 60 * 60 * 1000,
+    allowedMultiples: [15, 10, 5, 3, 2, 1],
+    toString: "Day(s)",
+  },
 };
 
 const calenderIntervalMapping: CALENDER_INTERVAL_MAPPING = {
-  M: { expectedDataPoints: [8, 16] },
-  q: { expectedDataPoints: [16, 48], momentEquivalentNotation: "Q" },
+  M: { expectedDataPoints: [8, 16], toString: "Month" },
+  q: {
+    expectedDataPoints: [16, 48],
+    momentEquivalentNotation: "Q",
+    toString: "Quarter",
+  },
 };
 
 export const arrayToObject = <T extends Record<K, any>, K extends keyof any>(
@@ -111,12 +129,12 @@ export const computeDataBasedOnInterval = (
     const value = parseInt(match[1]);
     const unit = match[2] as moment.unitOfTime.DurationConstructor;
     let dataIndex = existingData.length - 1;
-    const endObj = moment(endDate).utcOffset(dateOffset);
-    const startObj = moment(startDate).utcOffset(dateOffset);
-    let currTimestamp = moment(existingData[dataIndex].label);
+    const endObj = convertToUTC(endDate, dateOffset);
+    const startObj = convertToUTC(startDate, dateOffset);
+    let currTimestamp = convertToUTC(existingData[dataIndex].label, dateOffset);
     timestamps.push({
       ...existingData[dataIndex],
-      label: currTimestamp.format(),
+      label: currTimestamp.valueOf(),
     });
     while (currTimestamp.isBefore(endObj)) {
       currTimestamp.add(
@@ -124,12 +142,13 @@ export const computeDataBasedOnInterval = (
         calenderIntervalMapping[unit]?.momentEquivalentNotation ?? unit,
       );
       timestamps.push({
-        label: currTimestamp.format(),
+        label: currTimestamp.valueOf(),
         value: [],
       });
     }
-    timestamps[timestamps.length - 1].label = endObj.format();
-    currTimestamp = moment(existingData[dataIndex].label);
+    // pop the last data point as its not required
+    timestamps.pop();
+    currTimestamp = convertToUTC(existingData[dataIndex].label, dateOffset);
     dataIndex--;
     while (currTimestamp.isAfter(startObj)) {
       currTimestamp.subtract(
@@ -138,20 +157,53 @@ export const computeDataBasedOnInterval = (
       );
       if (
         dataIndex >= 0 &&
-        currTimestamp.isSameOrAfter(existingData[dataIndex].label)
+        currTimestamp.isSameOrAfter(
+          convertToUTC(existingData[dataIndex].label, dateOffset),
+        )
       ) {
         timestamps.unshift({
           ...existingData[dataIndex--],
-          label: currTimestamp.format(),
+          label: currTimestamp.valueOf(),
         });
       } else {
         timestamps.unshift({
-          label: currTimestamp.format(),
+          label: currTimestamp.valueOf(),
           value: [],
         });
       }
     }
-    timestamps[0].label = startObj.format();
+    timestamps[0].label = startObj.valueOf();
   }
-  return timestamps;
+  return {
+    mutableData: timestamps,
+    dateHistogramInterval: match,
+  };
+};
+
+const convertToUTC = (dateInString: string | number, dateOffset: string) => {
+  const dateObj = moment(dateInString).utcOffset(0);
+  const hours = parseInt(dateOffset.substring(1, 3));
+  const minutes = parseInt(dateOffset.substring(4, 6));
+  if (dateOffset[0] === "-") {
+    dateObj.subtract(hours, "hours");
+    dateObj.subtract(minutes, "minutes");
+  } else {
+    dateObj.add(hours, "hours");
+    dateObj.add(minutes, "minutes");
+  }
+  return dateObj;
+};
+
+export const dateFormatter = (
+  dateValue: number,
+  dateFormat: string,
+  interval: RegExpExecArray | null,
+) => {
+  let intervalInString = "1 year";
+  if (interval)
+    intervalInString = `${parseInt(interval[1])} ${fixedIntervalMapping[interval[2]]?.toString ?? calenderIntervalMapping[interval[2]]?.toString}`;
+  const formattedString =
+    moment(dateValue).utcOffset(0).format(dateFormat) +
+    ` +  ${intervalInString}`;
+  return formattedString;
 };

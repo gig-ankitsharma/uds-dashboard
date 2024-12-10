@@ -571,10 +571,10 @@ export const inputConfig = [
             isFlatData: true,
             mockFilters: [
               {
-                name: "r4",
+                name: "r5",
                 id: 0,
                 tabId: 0,
-                isTab: true,
+                isTab: false,
               },
             ],
             filters: [
@@ -634,10 +634,10 @@ export const inputConfig = [
             isFlatData: true,
             mockFilters: [
               {
-                name: "r4",
+                name: "r6",
                 id: 0,
                 tabId: 0,
-                isTab: true,
+                isTab: false,
               },
             ],
             filters: [
