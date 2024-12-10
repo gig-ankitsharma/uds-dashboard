@@ -135,15 +135,24 @@ const sortTableData = (
 
   data.tbody.sort((a, b) => {
     if (a[sortColumn] && b[sortColumn]) {
+      const val1 =
+        typeof a[sortColumn].transformedVal === "string"
+          ? a[sortColumn].transformedVal
+          : "";
+      const val2 =
+        typeof b[sortColumn].transformedVal === "string"
+          ? b[sortColumn].transformedVal
+          : "";
+
       if (direction === SORT_DIRECTIONS.ASC) {
         return compareValues(
-          a[sortColumn].originalVal,
-          b[sortColumn].originalVal,
+          val1 || a[sortColumn].originalVal,
+          val2 || b[sortColumn].originalVal,
         );
       } else {
         return compareValues(
-          b[sortColumn].originalVal,
-          a[sortColumn].originalVal,
+          val2 || b[sortColumn].originalVal,
+          val1 || a[sortColumn].originalVal,
         );
       }
     }
