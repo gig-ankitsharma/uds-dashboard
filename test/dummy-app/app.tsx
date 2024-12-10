@@ -220,7 +220,7 @@ export function App() {
                   options={{
                     noDataIcon: "VapingRooms",
                     dateSettings: {
-                      dateFormat: "dd:MM:yyyy HH:mm:ss",
+                      dateFormat: "DD:MM:YYYY HH:mm A",
                     },
                   }}
                   dateOffset={timeZoneOffset}
