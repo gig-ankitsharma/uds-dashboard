@@ -130,12 +130,15 @@ export const computeDataBasedOnInterval = (
     const value = parseInt(match[1]);
     const unit = match[2] as moment.unitOfTime.DurationConstructor;
     let dataIndex = existingData.length - 1;
-    const endObj = moment(endDate).utcOffset(dateOffset);
-    const startObj = moment(startDate).utcOffset(dateOffset);
-    let currTimestamp = moment(existingData[dataIndex].label);
+    const endObj = convertToUTC(moment(endDate), dateOffset);
+    const startObj = convertToUTC(moment(startDate), dateOffset);
+    let currTimestamp = convertToUTC(
+      moment(existingData[dataIndex].label),
+      dateOffset,
+    );
     timestamps.push({
       ...existingData[dataIndex],
-      label: currTimestamp.format(dateFormat),
+      label: currTimestamp.valueOf(),
     });
     while (currTimestamp.isBefore(endObj)) {
       currTimestamp.add(
@@ -143,13 +146,16 @@ export const computeDataBasedOnInterval = (
         calenderIntervalMapping[unit]?.momentEquivalentNotation ?? unit,
       );
       timestamps.push({
-        label: currTimestamp.format(dateFormat),
+        label: currTimestamp.valueOf(),
         value: [],
       });
     }
     // pop the last data point as its not required
     timestamps.pop();
-    currTimestamp = moment(existingData[dataIndex].label);
+    currTimestamp = convertToUTC(
+      moment(existingData[dataIndex].label),
+      dateOffset,
+    );
     dataIndex--;
     while (currTimestamp.isAfter(startObj)) {
       currTimestamp.subtract(
@@ -162,21 +168,34 @@ export const computeDataBasedOnInterval = (
       ) {
         timestamps.unshift({
           ...existingData[dataIndex--],
-          label: currTimestamp.format(dateFormat),
+          label: currTimestamp.valueOf(),
         });
       } else {
         timestamps.unshift({
-          label: currTimestamp.format(dateFormat),
+          label: currTimestamp.valueOf(),
           value: [],
         });
       }
     }
-    timestamps[0].label = startObj.format(dateFormat);
+    timestamps[0].label = startObj.valueOf();
   }
   return {
     mutableData: timestamps,
     dateHistogramInterval: match,
   };
+};
+
+const convertToUTC = (dateObj: moment.Moment, dateOffset: string) => {
+  const hours = parseInt(dateOffset.substring(1, 3));
+  const minutes = parseInt(dateOffset.substring(4, 6));
+  if (dateOffset[0] === "-") {
+    dateObj.subtract(hours, "hours");
+    dateObj.subtract(minutes, "minutes");
+  } else {
+    dateObj.add(hours, "hours");
+    dateObj.add(minutes, "minutes");
+  }
+  return dateObj;
 };
 
 export const dateFormatter = (
@@ -187,5 +206,8 @@ export const dateFormatter = (
   let intervalInString = "1 year";
   if (interval)
     intervalInString = `${parseInt(interval[1])} ${fixedIntervalMapping[interval[2]]?.toString ?? calenderIntervalMapping[interval[2]]?.toString}`;
-  return moment(dateValue).format(dateFormat) + ` +  ${intervalInString}`;
+  const formattedString =
+    moment(dateValue).utcOffset(0).format(dateFormat) +
+    ` +  ${intervalInString}`;
+  return formattedString;
 };

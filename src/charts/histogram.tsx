@@ -278,13 +278,13 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
           show: false,
         },
         labels: {
-          datetimeUTC: false,
+          datetimeUTC: true,
         },
       },
       tooltip: {
         x: {
           format:
-            config.options.dateSettings?.dateFormat ?? "YYYY-MM-DD HH:mm:ss",
+            config.options.dateSettings?.dateFormat ?? "yyyy-MM-dd HH:mm:ss",
         },
       },
       yaxis: [
