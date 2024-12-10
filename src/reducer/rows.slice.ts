@@ -9,7 +9,7 @@ import {
 } from "../data-fetch-layer";
 import { ROOT_STORE_TYPE } from "./store";
 import { TABS_TYPE } from "../row/column/column";
-import { API_DATA_TYPE, CHART_OPTIONS_TYPE } from "../types";
+import { CHART_OPTIONS_TYPE } from "../types";
 import { globalCommunicator } from "../inter-module-communicator";
 
 export interface COL_INDEX_TYPE {
@@ -344,33 +344,38 @@ export const gridSlice = createSlice({
       .addCase(switchTab.pending, (state, action) => {
         const { curTabKeys, activeTabKey } = action.meta.arg;
 
-        const activeConfigKey = state.tabs[activeTabKey].configKey;
-
-        // set loading for the next active tab
-        state.config[activeConfigKey].loading = {
-          ...state.config[activeConfigKey].loading,
-          show: true,
-        };
-        state.config[activeConfigKey].error = "";
-
-        // reset all the tab switch button by setting is active to false
-        // the TabColumn component has the logic to disable all the
-        // tab switch buttons if non of them are active
+        // set all to loading and set all active property to false
+        // and reset the error
+        // so that the tab switch button will be disabled
         for (const index in curTabKeys) {
           const key = curTabKeys[index];
 
           state.tabs[key].config.isActive = false;
+
+          const configKey = state.tabs[key].configKey;
+          state.config[configKey].loading = {
+            ...state.config[configKey].loading,
+            show: true,
+          };
+          state.config[configKey].data = null;
+          state.config[configKey].error = "";
         }
       })
       .addCase(switchTab.fulfilled, (state, action) => {
-        const { activeTabKey } = action.meta.arg;
+        const { curTabKeys, activeTabKey } = action.meta.arg;
+
+        for (const index in curTabKeys) {
+          const key = curTabKeys[index];
+
+          const configKey = state.tabs[key].configKey;
+
+          state.config[configKey].loading = {
+            ...state.config[configKey].loading,
+            show: false,
+          };
+        }
 
         const activeConfigKey = state.tabs[activeTabKey].configKey;
-
-        state.config[activeConfigKey].loading = {
-          ...state.config[activeConfigKey].loading,
-          show: false,
-        };
 
         // TODO: check why there is incopatibility
         // @ts-ignore
@@ -379,16 +384,21 @@ export const gridSlice = createSlice({
         state.tabs[activeTabKey].config.isActive = true;
       })
       .addCase(switchTab.rejected, (state, action) => {
-        const { activeTabKey } = action.meta.arg;
-        const error = action.error.message;
+        const { curTabKeys, activeTabKey } = action.meta.arg;
+
+        for (const index in curTabKeys) {
+          const key = curTabKeys[index];
+
+          const configKey = state.tabs[key].configKey;
+
+          state.config[configKey].loading = {
+            ...state.config[configKey].loading,
+            show: false,
+          };
+        }
 
         const activeConfigKey = state.tabs[activeTabKey].configKey;
-
-        state.config[activeConfigKey].loading = {
-          ...state.config[activeConfigKey].loading,
-          show: false,
-        };
-
+        const error = action.error.message;
         state.config[activeConfigKey].error =
           error || "Something went wrong, Please try again";
 
