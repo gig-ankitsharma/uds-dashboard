@@ -15,7 +15,7 @@ export const developerplatformmanagement = {
     return res.data;
   },
   retrieveLappNamesForIds: async (ids: string[]) => {
-    return fakeData.retrieveLappNamesForIds[0];
+    // return fakeData.retrieveLappNamesForIds[0];
 
     const rowData = {
       method: "post",

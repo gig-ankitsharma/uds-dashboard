@@ -264,7 +264,7 @@ export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
   const allLappIds: string[] = [];
   for (let i = 0; i < transData.length; ++i) {
     const lappErrors = transData[i];
-    allLappIds.push(`${lappErrors.label}_1`);
+    allLappIds.push(`${lappErrors.label}`);
   }
 
   const lappNames = await retrieveLappByIds(allLappIds);
@@ -363,7 +363,7 @@ export const topFifteenLappExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER 
     const allLappIds: string[] = [];
     for (let i = 0; i < sortedByCountLapExeResArr.length; ++i) {
       const lappId = sortedByCountLapExeResArr[i];
-      allLappIds.push(`${lappId}_1`);
+      allLappIds.push(`${lappId}`);
     }
 
     const lappNames = await retrieveLappByIds(allLappIds);
@@ -425,7 +425,7 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
       const curRow = curDataPerAggr.tbody[i];
       for (const colKey in curRow) {
         if (colKey === "FunctionName") {
-          allLappIds.push(`${curRow[colKey].originalVal}_1`);
+          allLappIds.push(`${curRow[colKey].originalVal}`);
         }
 
         if (colKey === "ErrorReason") {
@@ -494,7 +494,7 @@ async function retrieveLappByIds(lappIds: string[]) {
     --curLappIdCounter;
   }
 
-  if (curLappIdCounter > 0) {
+  if (curLappIds.length > 0) {
     const apiCaller = developerplatformmanagement
       .retrieveLappNamesForIds([...curLappIds])
       .then((response) => response) // If success, return the data

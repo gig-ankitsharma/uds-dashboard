@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import ReactApexChart from "react-apexcharts";
@@ -60,6 +61,7 @@ interface BAR_CHART_PROP_TYPE {
 
 export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
+  const chartRef = useRef<HTMLElement | null>(null);
 
   const curChartDataConfig = useSelector(
     (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
@@ -334,6 +336,27 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
 
             setCoordinateForTooltip(x, y);
           },
+          updated: (chart, options) => {
+            if (chartRef.current) {
+              const tspans = chartRef.current.querySelectorAll(
+                ".apexcharts-xaxis .apexcharts-xaxis-texts-g text tspan",
+              );
+
+              const MAX_LENGTH = 10;
+
+              if (tspans && tspans.length) {
+                for (let i = 0; i < tspans.length; i++) {
+                  const tspan = tspans[i];
+                  if (tspan.textContent) {
+                    if (tspan.textContent?.length > MAX_LENGTH) {
+                      tspan.textContent = tspan.textContent.slice(0, 10);
+                      tspan.textContent += "...";
+                    }
+                  }
+                }
+              }
+            }
+          },
         },
       },
       plotOptions: {
@@ -415,7 +438,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
       <section className="basic-bar chart-wrapper py-2">
         <ul className="flex items-center h-full">
           <li className="flex-grow h-full">
-            <section className="chart h-full">
+            <section className="chart h-full" ref={chartRef}>
               <ReactApexChart
                 options={chartOptions}
                 series={chartSeriesData}

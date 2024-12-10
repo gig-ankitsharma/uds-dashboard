@@ -174,7 +174,7 @@ export const inputConfig = [
           },
           {
             type: "basic-table",
-            icon: "TableRestaurant",
+            icon: "TableChart",
             aggr: [
               {
                 endpoint: "/v1/es/dashboard/tabular",
@@ -221,7 +221,7 @@ export const inputConfig = [
     cols: [
       {
         title: "Request Trends",
-        icon: "trend",
+        icon: "TrendingUp",
         tabs: [
           {
             type: "basic-histo",
@@ -461,6 +461,7 @@ export const inputConfig = [
       {
         type: "basic-table",
         title: "Error Details per lapp",
+        icon: "TableChart",
         aggr: [
           {
             endpoint: "/v1/es/dashboard/tabular",
@@ -525,7 +526,7 @@ export const inputConfig = [
       {
         title: "Error Details Trends",
         type: "basic-histo",
-        icon: "trend",
+        icon: "TrendingUp",
         mappings: [
           {
             key: "SystemError",
@@ -571,10 +572,10 @@ export const inputConfig = [
             isFlatData: true,
             mockFilters: [
               {
-                name: "r5",
+                name: "r4",
                 id: 0,
                 tabId: 0,
-                isTab: false,
+                isTab: true,
               },
             ],
             filters: [
@@ -609,7 +610,7 @@ export const inputConfig = [
       {
         title: "Processing Duration Trend",
         type: "basic-histo",
-        icon: "trend",
+        icon: "TrendingUp",
         mappings: [
           {
             key: "ExecutionDurationInMilliSec",
@@ -634,10 +635,10 @@ export const inputConfig = [
             isFlatData: true,
             mockFilters: [
               {
-                name: "r6",
+                name: "r4",
                 id: 0,
                 tabId: 0,
-                isTab: false,
+                isTab: true,
               },
             ],
             filters: [
