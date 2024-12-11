@@ -26,7 +26,7 @@ export const fetchCol = createAsyncThunk(
   "rows/fetchCol",
   async (req: FETCH_COL_REQUEST_TYPE, { getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token, query, dateOffset } = globalState.config;
+    const { host, query, dateOffset } = globalState.config;
 
     const { aggregations } = globalState.grid.config[req.configKey];
 
@@ -39,7 +39,6 @@ export const fetchCol = createAsyncThunk(
     return await apiHandler.GET({
       ...normalizedApiReqPayload,
       host,
-      token,
       dateOffset,
     });
   },
@@ -52,15 +51,15 @@ interface FETCH_TAB_COL_REQUEST_TYPE {
 
 export const switchTab = createAsyncThunk(
   "rows/switchTab",
-  async (req: FETCH_TAB_COL_REQUEST_TYPE, { getState, dispatch }) => {
+  async (req: FETCH_TAB_COL_REQUEST_TYPE, { getState }) => {
     const globalState = getState() as ROOT_STORE_TYPE;
-    const { host, token, query, dateOffset } = globalState.config;
+    const { host, query, dateOffset } = globalState.config;
 
     const configKey = globalState.grid.tabs[req.activeTabKey].configKey;
 
     const { aggregations } = globalState.grid.config[configKey];
 
-    globalCommunicator.notifyAppLoaderStatus &&
+    if (globalCommunicator.notifyAppLoaderStatus)
       globalCommunicator.notifyAppLoaderStatus(true);
 
     const normalizedApiReqPayload: API_PAYLOAD_DATA_TYPE = {
@@ -72,7 +71,6 @@ export const switchTab = createAsyncThunk(
     const res = await apiHandler.GET({
       ...normalizedApiReqPayload,
       host,
-      token,
       dateOffset,
     });
 

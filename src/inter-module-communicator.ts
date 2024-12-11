@@ -15,6 +15,7 @@ interface GLOBAL_COMMUNICATOR_TYPE {
   mappings: {
     [key: string]: MAPPING_ROW_DATA_TYPE;
   };
+  token: string;
 }
 
 // Type guard function
@@ -77,4 +78,5 @@ export const globalCommunicator: GLOBAL_COMMUNICATOR_TYPE = {
   getToken: null,
   mappings: {},
   notifyAppLoaderStatus: null,
+  token: "",
 };

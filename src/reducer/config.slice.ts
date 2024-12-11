@@ -37,7 +37,6 @@ export interface LIB_GLOBAL_OPTIONS_TYPE {
 interface MASTER_CONFIG_DATA_TYPE {
   host?: string;
   env: ENV;
-  token: string;
   query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
   dateOffset?: string;
@@ -46,7 +45,6 @@ interface MASTER_CONFIG_DATA_TYPE {
 export interface INITIAL_STATE_TYPE {
   host: string;
   env: ENV;
-  token: string;
   query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
   dateOffset?: string;
@@ -55,7 +53,6 @@ export interface INITIAL_STATE_TYPE {
 const initialState: INITIAL_STATE_TYPE = {
   host: "",
   env: ENV.dev,
-  token: "",
   query: {
     dateRange: {
       key: "",
@@ -106,14 +103,13 @@ export const configSlice = createSlice({
   initialState,
   reducers: {
     initConfig: (state, action: PayloadAction<MASTER_CONFIG_DATA_TYPE>) => {
-      const { host, env, token, query, options, dateOffset } = action.payload;
+      const { host, env, query, options, dateOffset } = action.payload;
       if (host) {
         state.host = host;
       } else {
         state.host = urlsMap[env];
       }
       state.env = env;
-      state.token = token;
       state.query = query;
       state.options = options;
       if (dateOffset) state.dateOffset = dateOffset;
