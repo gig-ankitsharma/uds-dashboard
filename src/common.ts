@@ -102,7 +102,7 @@ export const getIntervalForHistogram = (startDate: string, endDate: string) => {
         const intervalInDataPoints = Math.round(
           timeDifference / (multiple * timeMapping.ms),
         );
-        // Make sure that if we can divide it into 8 to 12 data points
+        // Make sure that if we can divide it into 8 to 16 data points
         if (8 <= intervalInDataPoints && 16 >= intervalInDataPoints) {
           prevMultiple = multiple;
         } else if (prevMultiple) break;
