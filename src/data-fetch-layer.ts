@@ -67,7 +67,6 @@ interface POST_BODY_TYPE {
 }
 
 interface API_HANDLER_REQUEST_DATA_TYPE extends API_PAYLOAD_DATA_TYPE {
-  token: string;
   host: string;
   dateOffset?: string;
 }
@@ -77,6 +76,8 @@ const filterKey =
   localStorage.getItem("use-dummy-uds-apis") === "true"
     ? "mockFilters"
     : "filters";
+
+let isfetchTokenInprogress = false;
 
 const fakeAxios = {
   post: (aggrResIndex: number, postBody: POST_BODY_TYPE) => {
@@ -157,7 +158,6 @@ const postMethodApiCaller = async (
   aggrIndex: number,
   postBody: POST_BODY_TYPE,
   url: string,
-  token: string,
 ) => {
   // if fake delay is added, execute it
   await new Promise((res, rej) => {
@@ -188,7 +188,7 @@ const postMethodApiCaller = async (
       TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE
     >(url, postBody, {
       headers: {
-        Authorization: token,
+        Authorization: globalCommunicator.token,
       },
     });
 
@@ -220,7 +220,6 @@ export const apiHandler = {
         aggrIndex,
         postBody,
         url,
-        req.token,
       )) as BAR_CHART_RESPONSE_DATA_TYPE;
 
       if (subAggr) {
@@ -265,7 +264,7 @@ export const apiHandler = {
           aggregation: aggregation,
         };
 
-        res = await postMethodApiCaller(i, postBody, url, req.token);
+        res = await postMethodApiCaller(i, postBody, url);
       } else {
         const curAggr = aggregation;
         res = await dfsAggrNodes(
@@ -371,15 +370,8 @@ axios.interceptors.response.use(
       (error.response.status === 403 || error.response.status === 401) &&
       !originalRequest._retry
     ) {
-      originalRequest._retry = true; // Mark the request as retried to avoid infinite loops
-
       try {
-        // Reattempt the get auth token request again
-        if (globalCommunicator.getToken) {
-          originalRequest.headers.Authorization =
-            await globalCommunicator.getToken();
-          return await axios(originalRequest);
-        }
+        return await handleGetToken(originalRequest);
       } catch (retryError) {
         // Handle retry error if needed
         return Promise.reject(retryError);
@@ -390,6 +382,41 @@ axios.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+const handleGetToken = async (originalRequest: any) => {
+  const waitForAuthTokenRefesh = async () => {
+    return new Promise((resolve, reject) => {
+      const intervalId = setInterval(() => {
+        try {
+          if (!isfetchTokenInprogress) {
+            clearInterval(intervalId);
+            resolve(true);
+          }
+        } catch (error) {
+          clearInterval(intervalId);
+          reject(error);
+        }
+      }, 100);
+    });
+  };
+
+  originalRequest._retry = true; // Mark the request as retried to avoid infinite loops
+
+  if (!isfetchTokenInprogress) {
+    isfetchTokenInprogress = true;
+
+    // Reattempt the get auth token request again
+    if (globalCommunicator.getToken) {
+      globalCommunicator.token = await globalCommunicator.getToken();
+      isfetchTokenInprogress = false;
+    }
+  } else {
+    // wait till the token is fetched, then contiue the request
+    await waitForAuthTokenRefesh();
+  }
+  originalRequest.headers.Authorization = globalCommunicator.token;
+  return await axios(originalRequest);
+};
 
 function addAggregationFuncMeta(
   aggregation: API_AGGREGATION_TYPE,

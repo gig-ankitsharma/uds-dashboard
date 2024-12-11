@@ -23,10 +23,6 @@ export type LABEL_MAPPING_TYPE = {
   [key: string]: MAPPING_DETAILS_TYPE;
 };
 
-export interface API_DATA_TYPE {
-  payload: API_PAYLOAD_DATA_TYPE;
-}
-
 enum LEGEND_SIZE {
   small = "small",
   medium = "medium",

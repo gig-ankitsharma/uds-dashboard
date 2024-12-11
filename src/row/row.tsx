@@ -299,9 +299,9 @@ export function Rows({
       globalCommunicator.notifyAppLoaderStatus(true);
 
       if (globalCommunicator.getToken) {
-        const token = await globalCommunicator.getToken();
+        globalCommunicator.token = await globalCommunicator.getToken();
 
-        dispatch(initConfig({ env, host, token, query, options }));
+        dispatch(initConfig({ env, host, query, options }));
 
         // after the token is fetched the Unified dashboard is properly
         // rendered in the application, so we can initiate API calls requests
