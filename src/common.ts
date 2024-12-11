@@ -10,18 +10,22 @@ export const LSQ_DASHBOARD_ROOT_ELEM_ID = "lsq-unified-dashboard-root";
 type FIXED_INTERVAL_MAPPING = {
   [key: string]: {
     ms: number;
-    allowedMultiples: number[];
+    allowedMultiples?: number[];
     toString: string;
   };
 };
 type CALENDER_INTERVAL_MAPPING = {
   [key: string]: {
-    expectedDataPoints: number[];
+    expectedDataPoints?: number[];
     momentEquivalentNotation?: moment.unitOfTime.DurationConstructor;
     toString: string;
   };
 };
 const fixedIntervalMapping: FIXED_INTERVAL_MAPPING = {
+  s: {
+    ms: 1000,
+    toString: "Second(s)",
+  },
   m: {
     ms: 60 * 1000,
     allowedMultiples: [30, 15, 10, 5, 4, 2, 1],
@@ -45,6 +49,9 @@ const calenderIntervalMapping: CALENDER_INTERVAL_MAPPING = {
     expectedDataPoints: [16, 48],
     momentEquivalentNotation: "Q",
     toString: "Quarter",
+  },
+  y: {
+    toString: "Year",
   },
 };
 
@@ -85,21 +92,29 @@ export const getIntervalForHistogram = (startDate: string, endDate: string) => {
   for (const timeUnit in fixedIntervalMapping) {
     // check in fixed interval
     const timeMapping = fixedIntervalMapping[timeUnit];
-    for (const multiple of timeMapping.allowedMultiples) {
-      const intervalInDataPoints = Math.round(
-        timeDifference / (multiple * timeMapping.ms),
-      );
-      // Make sure that if we can divide it into 8 to 12 data points
-      if (8 <= intervalInDataPoints && 16 >= intervalInDataPoints) {
-        prevMultiple = multiple;
-      } else if (prevMultiple) break;
+    if (!timeMapping.allowedMultiples) {
+      // In case of seconds keep the interval as 30 seconds if less than 8min
+      if (timeDifference < 8 * 60 * 1000) {
+        return `30${timeUnit}`;
+      }
+    } else {
+      for (const multiple of timeMapping.allowedMultiples) {
+        const intervalInDataPoints = Math.round(
+          timeDifference / (multiple * timeMapping.ms),
+        );
+        // Make sure that if we can divide it into 8 to 12 data points
+        if (8 <= intervalInDataPoints && 16 >= intervalInDataPoints) {
+          prevMultiple = multiple;
+        } else if (prevMultiple) break;
+      }
+      if (prevMultiple) return `${prevMultiple}${timeUnit}`;
     }
-    if (prevMultiple) return `${prevMultiple}${timeUnit}`;
   }
   // check in calender interval
   const momentDiffInMonths = moment(endDate).diff(moment(startDate), "months");
   for (const timeUnit in calenderIntervalMapping) {
     if (
+      calenderIntervalMapping[timeUnit].expectedDataPoints &&
       calenderIntervalMapping[timeUnit].expectedDataPoints[0] <=
         momentDiffInMonths &&
       calenderIntervalMapping[timeUnit].expectedDataPoints[1] >=
