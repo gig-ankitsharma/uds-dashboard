@@ -76,8 +76,6 @@ const filterKey =
     ? "mockFilters"
     : "filters";
 
-let isfetchTokenInprogress = false;
-
 const fakeAxios = {
   post: (aggrResIndex: number, postBody: POST_BODY_TYPE) => {
     return new Promise<{
@@ -368,20 +366,17 @@ axios.interceptors.response.use(
   },
 );
 
+let isfetchTokenInprogress = false;
+
 const handleGetToken = async (originalRequest: any) => {
   const waitForAuthTokenRefesh = async () => {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       const intervalId = setInterval(() => {
-        try {
           if (!isfetchTokenInprogress) {
             clearInterval(intervalId);
             resolve(true);
           }
-        } catch (error) {
-          clearInterval(intervalId);
-          reject(error);
-        }
-      }, 100);
+      }, 500);
     });
   };
 

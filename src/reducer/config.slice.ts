@@ -45,7 +45,6 @@ interface MASTER_CONFIG_DATA_TYPE {
 export interface INITIAL_STATE_TYPE {
   host: string;
   env: ENV;
-  token: string;
   query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
   dateOffset?: string;
@@ -54,7 +53,6 @@ export interface INITIAL_STATE_TYPE {
 const initialState: INITIAL_STATE_TYPE = {
   host: "",
   env: ENV.dev,
-  token: "",
   query: {
     dateRange: {
       key: "",
