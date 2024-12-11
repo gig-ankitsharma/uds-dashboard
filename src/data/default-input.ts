@@ -8,7 +8,6 @@ export const inputConfig = [
         aggr: [
           {
             endpoint: "/v1/es/dashboard/tabular",
-            isFlatData: true,
             aggr: {
               func: "cardinality",
               field: "FunctionName",
@@ -44,7 +43,6 @@ export const inputConfig = [
         aggr: [
           {
             endpoint: "/v1/es/dashboard/chart",
-            isFlatData: true,
             aggr: {
               field: "RequestStatus",
             },
@@ -72,7 +70,6 @@ export const inputConfig = [
           },
           {
             endpoint: "/v1/es/dashboard/chart",
-            isFlatData: true,
             aggr: {
               field: "RequestStatus",
               subAgg: {
@@ -139,7 +136,6 @@ export const inputConfig = [
             aggr: [
               {
                 endpoint: "/v1/es/dashboard/chart",
-                isFlatData: true,
                 aggr: {
                   field: "FunctionName",
                   funcMeta: {
@@ -178,7 +174,6 @@ export const inputConfig = [
             aggr: [
               {
                 endpoint: "/v1/es/dashboard/tabular",
-                isFlatData: true,
                 aggr: {
                   field: "FunctionName",
                   funcMeta: {
@@ -249,7 +244,6 @@ export const inputConfig = [
                     field: "RequestStatus",
                   },
                 },
-                isFlatData: true,
                 mockFilters: [
                   {
                     name: "r4",
@@ -295,7 +289,6 @@ export const inputConfig = [
                     field: "RequestStatus",
                   },
                 },
-                isFlatData: true,
                 mockFilters: [
                   {
                     name: "r4",
@@ -346,7 +339,6 @@ export const inputConfig = [
                     field: "RequestStatus",
                   },
                 },
-                isFlatData: true,
                 mockFilters: [
                   {
                     name: "r4",
@@ -465,7 +457,6 @@ export const inputConfig = [
         aggr: [
           {
             endpoint: "/v1/es/dashboard/tabular",
-            isFlatData: true,
             aggr: {
               field: "FunctionName",
               subAgg: {
@@ -569,7 +560,6 @@ export const inputConfig = [
                 field: "ErrorReason",
               },
             },
-            isFlatData: true,
             mockFilters: [
               {
                 name: "r4",
@@ -632,7 +622,6 @@ export const inputConfig = [
                 func: "avg",
               },
             },
-            isFlatData: true,
             mockFilters: [
               {
                 name: "r4",

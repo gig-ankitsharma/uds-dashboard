@@ -35,7 +35,6 @@ interface API_AGGREGATION_TYPE {
 
 export interface CONFIG_API_AGGREGATION_TYPE {
   endpoint: string;
-  isFlatData?: boolean;
   aggr: API_AGGREGATION_TYPE;
   filters: API_FILTER_TYPE;
   mockFilters?: API_FILTER_TYPE;
@@ -246,34 +245,20 @@ export const apiHandler = {
     )[] = [];
 
     for (let i = 0; i < req.aggregations.length; ++i) {
-      const { aggr, endpoint, isFlatData } = req.aggregations[i];
+      const { aggr, endpoint } = req.aggregations[i];
       const url = req.host + endpoint;
       const aggregation = addAggregationFuncMeta({ ...aggr }, req);
 
       // @ts-ignore
       const filters = [...req.aggregations[i][filterKey], ...req.globalFilters];
 
-      let res: TABULAR_CHART_RESPONSE_DATA_TYPE | BAR_CHART_RESPONSE_DATA_TYPE;
-      if (isFlatData) {
-        // if the the API response data is flat
-        // there is no need to perform recursive API calls
-        // based on the nested aggregations
-        const postBody = {
-          filters,
-          range: req.range,
-          aggregation: aggregation,
-        };
+      const postBody = {
+        filters,
+        range: req.range,
+        aggregation: aggregation,
+      };
 
-        res = await postMethodApiCaller(i, postBody, url);
-      } else {
-        const curAggr = aggregation;
-        res = await dfsAggrNodes(
-          i,
-          url,
-          { field: curAggr.field },
-          curAggr.subAgg,
-        );
-      }
+      const res = await postMethodApiCaller(i, postBody, url);
 
       allRes.push(res);
     }
