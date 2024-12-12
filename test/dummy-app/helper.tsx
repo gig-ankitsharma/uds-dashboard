@@ -544,7 +544,7 @@ export const ProcessingDurationHistogramMapper: HISTOGRAM_COL_DATA_DYNAMIC_MAPPE
       const colappings = {
         ExecutionDurationInMilliSec: {
           key: "ExecutionDurationInMilliSec",
-          value: "Processing Duration",
+          value: "Average Processing Duration",
           color: "#1F70B5",
         },
       };
@@ -557,7 +557,7 @@ export const ProcessingDurationHistogramMapper: HISTOGRAM_COL_DATA_DYNAMIC_MAPPE
         if (dataRow && dataRow.value !== null) {
           dataRow.value = formatMilliSeconds(dataRow.value, 2, true);
           dataRow.color = "#1F70B5";
-          dataRow.mappedLabel = "Processing Duration";
+          dataRow.mappedLabel = "Average Processing Duration";
         }
       }
 

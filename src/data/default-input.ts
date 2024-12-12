@@ -598,13 +598,13 @@ export const inputConfig = [
     type: "basic-row",
     cols: [
       {
-        title: "Processing Duration Trend",
+        title: "Average Processing Duration Trend",
         type: "basic-histo",
         icon: "TrendingUp",
         mappings: [
           {
             key: "ExecutionDurationInMilliSec",
-            value: "Processing Duration",
+            value: "Average Processing Duration",
             color: "#1F70B5",
           },
         ],
