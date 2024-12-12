@@ -30,3 +30,9 @@ use the .env file for the lapp autorization
 ```
 VITE_LAPP_API_KEY=64CdPWTP2uh8Eu52...uZnnVwr1sO71wHPY=
 ```
+
+# deployment
+
+- run the 01-pack-npm.sh to create the dist folder containing npm module installation files
+- copy all the content except "npm-unified-ui-dashboard-0.0.1.tgz" to repository - git@bitbucket.org:lsqdevplatform/npm-unified-ui-dashboard-build.git
+- then run the build pipelines of any UI repository projects using this library

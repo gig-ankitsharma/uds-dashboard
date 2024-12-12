@@ -136,8 +136,36 @@ const actualData_tab_1 = [
       {
         label: "da_35361_28167fa7",
         value: [
+          { label: "Error", value: 0 },
+          { label: "Success", value: 0 },
+        ],
+      },
+      {
+        label: "da_35361_281678a7",
+        value: [
+          { label: "Error", value: 10 },
+          { label: "Success", value: 2 },
+        ],
+      },
+      {
+        label: "da_35361_28137fa7",
+        value: [
           { label: "Error", value: 1 },
+          { label: "Success", value: 0 },
+        ],
+      },
+      {
+        label: "da_35361_28127fa7",
+        value: [
+          { label: "Error", value: 0 },
           { label: "Success", value: 1 },
+        ],
+      },
+      {
+        label: "da_35361_28177fa7",
+        value: [
+          { label: "Error", value: 0 },
+          { label: "Success", value: 0 },
         ],
       },
     ],
@@ -219,7 +247,7 @@ export const r2 = [
       {
         aggr: [
           {
-            ...actualData_tab_1[2],
+            ...actualData_tab_1[1],
           },
         ],
       },

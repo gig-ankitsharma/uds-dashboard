@@ -108,19 +108,6 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     return container;
   }, []);
 
-  const setCoordinateForTooltip = useCallback((x: number, y: number) => {
-    const tooltip = withinPopupTooltipWrapper.querySelector(".custom-tooltip");
-
-    let tooltipHeight = 0;
-    if (tooltip) {
-      const tooltipRect = tooltip.getBoundingClientRect();
-      tooltipHeight = tooltipRect.height / 3;
-    }
-
-    withinPopupTooltipWrapper.style.top = `${y - 40 - tooltipHeight}px`;
-    withinPopupTooltipWrapper.style.left = `${x + 30}px`;
-  }, []);
-
   const fetchData = useCallback(async () => {
     if (data) {
       dispatch(
@@ -291,51 +278,6 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
           enabled: false,
         },
         events: {
-          /**
-           * @param event
-           * @param chartContext
-           * @param opts
-           */
-          mouseLeave: function () {
-            setTooltipConfig({ ...defaultTooltipState });
-          },
-          /**
-           *
-           * @param event
-           * @param chartContext
-           * @param config
-           */
-          // eslint-disable-next-line
-          dataPointMouseEnter: function (event, {}, config) {
-            // Get the index of the hovered section
-            const hoveredIndex: number = config.dataPointIndex;
-
-            setTooltipConfig((curState) => ({
-              ...curState,
-              show: true,
-              seriesIndex: hoveredIndex,
-            }));
-
-            const x = event.clientX;
-            const y = event.clientY;
-
-            setTimeout(() => {
-              setCoordinateForTooltip(x, y);
-            }, 0);
-          },
-          mouseMove: function (event, chartContext, config) {
-            // IMPORTANT: using the mouse move and mouse coordinates to
-            // directly set the coordinates on the tooltip
-            // coz using a state causes flicker as there are so many events
-            // gettting fired
-            // and only 1 instance of withinPopupTooltipWrapper is used
-            // i.e. only once and 1 dom element is attached in the root element
-
-            const x = event.clientX;
-            const y = event.clientY;
-
-            setCoordinateForTooltip(x, y);
-          },
           updated: (chart, options) => {
             if (chartRef.current) {
               const tspans = chartRef.current.querySelectorAll(
@@ -380,20 +322,6 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
         show: true,
         width: 2,
         colors: ["#fff"],
-      },
-      tooltip: {
-        /**
-         * @param series,
-         * @param seriesIndex,
-         * @param dataPointIndex,
-         * @param w
-         * @returns
-         */
-        custom: function ({ series, seriesIndex }) {
-          // apexCharts custom tooltip expects HTML element in string format
-          // but here we have used react portals to create and control the tooltip
-          return "";
-        },
       },
       xaxis: {
         categories: [...xAxisLabelSet],
@@ -449,96 +377,23 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
             </section>
           </li>
         </ul>
-
-        {tooltipConfig.show && (
-          <Portal
-            normalizedData={normalizedData}
-            tooltipConfig={tooltipConfig}
-            container={withinPopupTooltipWrapper}
-          />
-        )}
       </section>
     );
   } else {
     return (
       <section className="basic-donut chart-wrapper py-8 flex items-center justify-center">
         <ul>
-          <li className="flex justify-center">
+          {/* <li className="flex justify-center">
             <DynamicIconComponent
               iconName={config.options.noDataIcon}
               iconSize={"200px"}
             />
-          </li>
+          </li> */}
           <li className="text-center">
-            <b className="font-medium">No Data</b>
+            <b className="font-medium">No Data to Display</b>
           </li>
         </ul>
       </section>
     );
   }
 }
-
-const Portal: FC<{
-  normalizedData: CHART_DATA_VALUE_TYPE[];
-  tooltipConfig: TOOLTIP_CONFIG_STATE_TYPE;
-  container: HTMLElement;
-}> = ({ normalizedData, tooltipConfig, container }) => {
-  const rootContainer = document.querySelector(
-    `#${LSQ_DASHBOARD_ROOT_ELEM_ID}`,
-  );
-
-  useEffect(() => {
-    rootContainer?.appendChild(container);
-
-    return () => {
-      rootContainer?.removeChild(container);
-    };
-  });
-
-  const ToolTip: FC<{
-    data: CHART_DATA_VALUE_TYPE[];
-    index: number | null;
-  }> = ({ data, index }) => {
-    function MapNestedValueFieldComponent({
-      data,
-    }: {
-      data: CHART_DATA_VALUE_TYPE;
-    }) {
-      const { value, label, color } = data;
-      return (
-        <ul className="flex">
-          <li style={{ color }}>{label} :&nbsp;</li>
-          {(typeof value === "string" || typeof value === "number") && (
-            <li>{value}</li>
-          )}
-        </ul>
-      );
-    }
-
-    if (typeof index === "number") {
-      return (
-        <section className="custom-tooltip bar bg-white">
-          <ul className="flex">
-            <li>
-              <b className="whitespace-nowrap">{data[index].label}</b>
-            </li>
-          </ul>
-          <ul>
-            {Array.isArray(data[index].value) && (
-              <li className="mt-2">
-                {data[index].value.map((v) => (
-                  <MapNestedValueFieldComponent key={v.label} data={v} />
-                ))}
-              </li>
-            )}
-          </ul>
-        </section>
-      );
-    }
-  };
-
-  return createPortal(
-    <ToolTip data={normalizedData} index={tooltipConfig.seriesIndex} />,
-    container,
-  );
-};

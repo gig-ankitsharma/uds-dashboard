@@ -132,7 +132,7 @@ export function StatCards({ configKey }: STAT_CARD_TYPE) {
                 };
               } else {
                 curStatData[i] = {
-                  text: "No Data",
+                  text: "No Data to Display",
                   iconName: "",
                   subText: "Modify the date range",
                   color: "",

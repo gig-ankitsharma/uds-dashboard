@@ -372,10 +372,10 @@ const handleGetToken = async (originalRequest: any) => {
   const waitForAuthTokenRefesh = async () => {
     return new Promise((resolve) => {
       const intervalId = setInterval(() => {
-          if (!isfetchTokenInprogress) {
-            clearInterval(intervalId);
-            resolve(true);
-          }
+        if (!isfetchTokenInprogress) {
+          clearInterval(intervalId);
+          resolve(true);
+        }
       }, 500);
     });
   };

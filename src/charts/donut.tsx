@@ -448,14 +448,14 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
     return (
       <section className="basic-table chart-wrapper py-8 flex items-center justify-center">
         <ul>
-          <li className="flex justify-center">
+          {/* <li className="flex justify-center">
             <DynamicIconComponent
               iconName={config.options.noDataIcon}
               iconSize={"200px"}
             />
-          </li>
+          </li> */}
           <li className="text-center">
-            <b className="font-medium">No Data</b>
+            <b className="font-medium">No Data to Display</b>
           </li>
         </ul>
       </section>

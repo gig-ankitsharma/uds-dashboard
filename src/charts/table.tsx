@@ -537,13 +537,13 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
                 <tr className="border-none">
                   <td colSpan={thead.length}>
                     <ul className="text-center">
-                      <li className="flex justify-center">
+                      {/* <li className="flex justify-center">
                         <DynamicIconComponent
                           iconName={config.options.noDataIcon}
                           iconSize={"200px"}
                         />
-                      </li>
-                      <li>
+                      </li> */}
+                      <li className="p-4">
                         <b className="ml-3"> No Data matching any filters...</b>
                       </li>
                     </ul>
@@ -560,14 +560,14 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
     return (
       <section className="basic-table chart-wrapper py-8 flex items-center justify-center">
         <ul>
-          <li className="flex justify-center">
+          {/* <li className="flex justify-center">
             <DynamicIconComponent
               iconName={config.options.noDataIcon}
               iconSize={"200px"}
             />
-          </li>
+          </li> */}
           <li className="text-center">
-            <b className="font-medium">No Data</b>
+            <b className="font-medium">No Data to Display</b>
           </li>
         </ul>
       </section>
@@ -582,19 +582,21 @@ interface TABLE_COL_DATA_TYPE {
 }
 
 function TableCol({ keyId, ColValue, originalVal }: TABLE_COL_DATA_TYPE) {
-  // if a custom value for column is
+  // if a custom value for column is truthy or is available
   if (ColValue) {
     if (typeof ColValue === "string") {
       return (
         <td
           className="py-3 px-6 text-left column-name-wrapper"
           key={keyId}
-          title={originalVal}
+          title={ColValue}
         >
           <span>{ColValue}</span>
         </td>
       );
-    } else {
+    }
+    // if the column data is passed directly as react element
+    else {
       return <ColValue key={keyId} />;
     }
   }
