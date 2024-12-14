@@ -15,28 +15,41 @@ export type CHART_DATA_VALUE_TYPE = {
   color?: string;
 };
 
+export function getColor(autoColorIndex: number) {
+  let color = "";
+  if (autoColorIndex < colors.length) {
+    color = colors[autoColorIndex++];
+  } else {
+    let addVal = autoColorIndex * 20;
+    addVal += 20;
+
+    let green = parseInt(defaultColor.slice(2, 4), 16) + (addVal -= 20); // Next 2 characters
+    let red = parseInt(defaultColor.slice(0, 2), 16) + (addVal -= 20); // First 2 characters
+    let blue = parseInt(defaultColor.slice(4, 6), 16) + (addVal -= 20); // Last 2 characters
+
+    // Increment each component (clamp to 0-255 if needed)
+    red = Math.min(red, 255);
+    green = Math.min(green, 255);
+    blue = Math.min(blue, 255);
+
+    // Convert each component back to a 2-character hex string
+    let incrementedHex = (
+      red.toString(16).padStart(2, "0") +
+      green.toString(16).padStart(2, "0") +
+      blue.toString(16).padStart(2, "0")
+    ).toUpperCase();
+
+    color = "#" + incrementedHex;
+  }
+
+  return color;
+}
+
 export function addColorNestedBarResData(
   data: CHART_DATA_VALUE_TYPE[],
   mappings: LABEL_MAPPING_TYPE,
 ) {
   let autoColorIndex = 0;
-  let currentDefaultColor = defaultColor;
-
-  function getColor() {
-    let color = "";
-    if (autoColorIndex < colors.length) {
-      color = colors[autoColorIndex++];
-    } else {
-      const hexToDec = parseInt(currentDefaultColor, 16);
-      color = currentDefaultColor = (hexToDec + 100)
-        .toString(16)
-        .padStart(6, "0");
-
-      color = "#" + color;
-    }
-
-    return color;
-  }
 
   function dfsMapNestedChartData(curData: CHART_DATA_VALUE_TYPE[]) {
     for (let i = 0; i < curData.length; i++) {
@@ -50,7 +63,7 @@ export function addColorNestedBarResData(
           const value = availableMapping.value;
 
           if (color) cur.color = color;
-          else cur.color = getColor();
+          else cur.color = getColor(autoColorIndex++);
 
           if (value) {
             cur.mappedLabel = value;
@@ -58,7 +71,7 @@ export function addColorNestedBarResData(
         }
         // no mapping then directly add a default color
         else {
-          cur.color = getColor();
+          cur.color = getColor(autoColorIndex++);
         }
       }
     }

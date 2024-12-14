@@ -2,10 +2,6 @@
   &.stat-cards {
     min-width: 300px;
     .stat-card {
-      &:first-child,
-      &:last-child {
-        margin: 0;
-      }
       > ul {
         height: 100%;
         .stat-color {

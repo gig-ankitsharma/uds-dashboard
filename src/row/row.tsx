@@ -266,15 +266,17 @@ export function Rows({
                 }),
               );
 
-              if (typeof col.mappings === "function") {
-                globalCommunicator.mappings[configKey] = col.mappings;
-              } else {
-                const curColMapping = arrayToObject(
-                  col.mappings,
-                  (item) => item.key,
-                );
-                globalCommunicator.mappings[configKey] =
-                  initializeColorsForMapping(curColMapping);
+              if (col.mappings) {
+                if (typeof col.mappings === "function") {
+                  globalCommunicator.mappings[configKey] = col.mappings;
+                } else {
+                  const curColMapping = arrayToObject(
+                    col.mappings,
+                    (item) => item.key,
+                  );
+                  globalCommunicator.mappings[configKey] =
+                    initializeColorsForMapping(curColMapping);
+                }
               }
             }
           }

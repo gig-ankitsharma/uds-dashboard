@@ -14,8 +14,13 @@ export const DynamicIconComponent: FC<DYNMAIC_ICON_COMPONENT_TYPE> = ({
   iconSize = "20px",
   color,
 }) => {
+  let IconComponent = Icons.Analytics;
+
   // @ts-ignore
-  const IconComponent = (iconName && Icons[iconName]) ?? Icons.Analytics;
+  if (iconName && Icons[iconName]) {
+    // @ts-ignore
+    IconComponent = Icons[iconName];
+  }
   return (
     <Suspense fallback={<span>Loading...</span>}>
       <IconComponent sx={{ fontSize: iconSize, color }} className={className} />

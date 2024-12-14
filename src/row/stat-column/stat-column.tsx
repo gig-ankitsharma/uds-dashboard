@@ -22,6 +22,7 @@ import {
 import { LoadingTableShimmer } from "../row";
 import { defaultColor } from "../../theme";
 import { useDispatch, useSelector } from "react-redux";
+import { getColor } from "../../charts";
 
 interface STAT_CARD_DATA_TYPE {
   text: string;
@@ -107,35 +108,35 @@ export function StatCards({ configKey }: STAT_CARD_TYPE) {
             setNormalizedStatData(mappedData);
           } else {
             const curStatData: STAT_CARD_INPUT_DATA_TYPE = {};
+
             for (let i = 0; i < data.length; i++) {
               const { data: curResData } = data[i];
 
               if (curResData.length > 0) {
-                const key =
-                  curResData.length > 0
-                    ? Object.keys(curResData[0])[0]
-                    : "<invalid attribute>";
-                const value = curResData.reduce(
-                  (acc, cur) =>
-                    acc +
-                    (typeof cur.value === "number"
-                      ? cur.value
-                      : parseInt(cur.value)),
-                  0,
-                );
+                const curVal = curResData[0] && curResData[0].value;
+                const key = (i + 1).toString();
+
+                let value = "0";
+                if (typeof curVal === "number") {
+                  value = curVal.toString();
+                }
+
+                if (typeof curVal === "string") {
+                  value = curVal;
+                }
 
                 curStatData[key] = {
-                  text: value.toString(),
+                  text: value,
                   iconName: "",
                   subText: key,
-                  color: "",
+                  color: getColor(i),
                 };
               } else {
                 curStatData[i] = {
                   text: "No Data to Display",
                   iconName: "",
                   subText: "Modify the date range",
-                  color: "",
+                  color: getColor(i),
                 };
               }
             }
@@ -147,7 +148,8 @@ export function StatCards({ configKey }: STAT_CARD_TYPE) {
                   curStatData[key].iconName = mappings[key].icon ?? "default";
                   curStatData[key].subText =
                     mappings[key].value ?? "<empty text>";
-                  curStatData[key].color = mappings[key].color ?? defaultColor;
+                  curStatData[key].color =
+                    mappings[key].color ?? curStatData[key].color;
                 }
               }
             }
@@ -253,7 +255,7 @@ const StatCard: FC<STAT_CARD_DATA_TYPE> = ({
   return (
     <section
       style={style}
-      className="stat-card flex-grow bg-white shadow-md my-4"
+      className="stat-card flex-grow bg-white shadow-md first:mt-0 last:mb-0 mt-5"
     >
       <ul className="flex items-center">
         <section className="stat-color" style={{ background: color }}></section>
