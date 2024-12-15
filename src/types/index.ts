@@ -97,7 +97,6 @@ interface STAT_COL extends PLAIN_CHART_DETAILS {
 
 // this is a global type for the library master input data
 export interface MASTER_INPUT_BASIC_ROW_TYPE {
-  type: string;
   cols: (STAT_COL | CHART_COL | TAB_COL)[];
 }
 

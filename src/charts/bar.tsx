@@ -235,12 +235,22 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     const xAxisLabelSet = new Set<string>();
     for (let i = 0; i < normalizedData.length; ++i) {
       const curSeries = normalizedData[i];
-      xAxisLabelSet.add(curSeries.label as string);
+
+      if (curSeries.mappedLabel) {
+        xAxisLabelSet.add(curSeries.mappedLabel as string);
+      } else {
+        xAxisLabelSet.add(curSeries.label as string);
+      }
 
       // captures the second level value attribute in the normalizedData
       if (Array.isArray(curSeries.value)) {
         for (let j = 0; j < curSeries.value.length; ++j) {
-          const curLabel = curSeries.value[j].label;
+          let curLabel = curSeries.value[j].label;
+
+          if (curSeries.value[j].mappedLabel) {
+            curLabel = curSeries.value[j].mappedLabel as string;
+          }
+
           if (typeof curLabel === "string") valueLabelSet.add(curLabel);
         }
       }
@@ -381,7 +391,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     );
   } else {
     return (
-      <section className="basic-donut chart-wrapper py-8 flex items-center justify-center">
+      <section className="basic-bar chart-wrapper py-8 flex items-center justify-center">
         <ul>
           {/* <li className="flex justify-center">
             <DynamicIconComponent
