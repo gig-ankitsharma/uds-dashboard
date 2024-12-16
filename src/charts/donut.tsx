@@ -182,7 +182,10 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
           } else {
             const firstLvlMapping = mutableData[0].reduce((acc, cur) => {
               acc[cur.label] = {
-                key: cur.label as string,
+                key:
+                  typeof cur.label === "number"
+                    ? cur.label.toString()
+                    : cur.label,
               };
 
               return acc;

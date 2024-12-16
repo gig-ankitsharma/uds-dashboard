@@ -38,7 +38,7 @@ interface HISTOGRAM_CHART_TYPE {
 
 // generic mapper function
 export type HISTOGRAM_COL_DATA_DYNAMIC_MAPPER = (
-  data: CHART_DATA_VALUE_TYPE[],
+  data: CHART_DATA_VALUE_TYPE[][],
 ) => Promise<CHART_DATA_VALUE_TYPE[]> | CHART_DATA_VALUE_TYPE[];
 
 export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
@@ -88,34 +88,51 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
       try {
         // for static mapping only one aggregation data (i.e. first aggregation) will be processed
         // for processing multiple aggregations use dynamic mapping function
-        const { data: rawData } = data[0] as BAR_CHART_RESPONSE_DATA_TYPE;
-        let mutableData = convertToMutableData(rawData);
-        if (isDateHistogram) {
-          const data = computeDataBasedOnInterval(
-            config.query.dateRange.startDate,
-            config.query.dateRange.endDate,
-            mutableData,
-            config.dateOffset,
-          );
-          mutableData = data.mutableData;
-          dateHistogramInterval.current = data.dateHistogramInterval;
+
+        const mutableData: CHART_DATA_VALUE_TYPE[][] = [];
+        for (let i = 0; i < data.length; i++) {
+          const rawData = data[i] as BAR_CHART_RESPONSE_DATA_TYPE;
+          let curMutableData = convertToMutableData(rawData.data);
+
+          if (isDateHistogram) {
+            const data = computeDataBasedOnInterval(
+              config.query.dateRange.startDate,
+              config.query.dateRange.endDate,
+              curMutableData,
+              config.dateOffset,
+            );
+
+            curMutableData = data.mutableData;
+            dateHistogramInterval.current = data.dateHistogramInterval;
+          }
+
+          mutableData.push(curMutableData);
         }
+
         let transData: CHART_DATA_VALUE_TYPE[] = [];
         if (typeof mappings === "function") {
-          transData = await mappings(mutableData);
+          const correctedTypeMapFunc =
+            mappings as HISTOGRAM_COL_DATA_DYNAMIC_MAPPER;
+          transData = await correctedTypeMapFunc(mutableData);
         } else {
           if (mappings) {
-            transData = addColorNestedBarResData(mutableData, mappings);
+            transData = addColorNestedBarResData(mutableData[0], mappings);
           } else {
-            const firstLvlMapping = rawData.reduce((acc, cur) => {
+            const firstLvlMapping = mutableData[0].reduce((acc, cur) => {
               acc[cur.label] = {
-                key: cur.label,
+                key:
+                  typeof cur.label === "number"
+                    ? cur.label.toString()
+                    : cur.label,
               };
 
               return acc;
             }, {} as GENERAL_MAPPING_DATA_TYPE);
 
-            transData = addColorNestedBarResData(mutableData, firstLvlMapping);
+            transData = addColorNestedBarResData(
+              mutableData[0],
+              firstLvlMapping,
+            );
           }
         }
         setNormalizedData(transData);

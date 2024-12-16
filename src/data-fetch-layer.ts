@@ -6,6 +6,7 @@ import { r3 } from "./data/r3";
 import { r4 } from "./data/r4";
 import { r5 } from "./data/r5";
 import { r6 } from "./data/r6";
+import { r7 } from "./data/r7";
 
 import { globalCommunicator } from "./inter-module-communicator";
 import {
@@ -21,6 +22,7 @@ const allData = {
   r4,
   r5,
   r6,
+  r7,
 };
 
 interface API_AGGREGATION_TYPE {

@@ -41,6 +41,8 @@ export function App() {
     inputConfig[3].cols[1].mappings = errorDetailsPerLappDataMapper;
     // @ts-ignore
     inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
+    // @ts-ignore
+    inputConfig[6].cols[0].mappings = topLappsExecutionMapper;
 
     if (localStorage.getItem("show-rows-only")) {
       const getRows = localStorage.getItem("show-rows-only") as string;
@@ -133,15 +135,15 @@ export function App() {
   const [filters, setFilters] = useState({
     dateRange: {
       key: "RequestStartTime",
-      startDate: "2023-12-16T00:00:00.000Z",
-      endDate: "2024-11-17T00:00:00.000Z",
+      startDate: "2024-12-01T00:00:00.000Z",
+      endDate: "2024-12-31T00:00:00.000Z",
     },
     filters: [
-      {
-        key: "FunctionName",
-        values: ["da_35361_db59a4cc", "da_35361_f88a52c8", "da_35361_156b3570"],
-        operator: "IN",
-      },
+      // {
+      //   key: "FunctionName",
+      //   values: ["da_35361_db59a4cc", "da_35361_f88a52c8", "da_35361_156b3570"],
+      //   operator: "IN",
+      // },
     ],
   });
   const [dashboardLoading, setDashboardLoading] = useState(false);

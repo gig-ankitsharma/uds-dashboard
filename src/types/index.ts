@@ -1,6 +1,5 @@
 import {
   API_FILTER_TYPE,
-  API_PAYLOAD_DATA_TYPE,
   CONFIG_API_AGGREGATION_TYPE,
 } from "../data-fetch-layer";
 import { STAT_CARD_DATA_DYNAMIC_MAPPER } from "../row/stat-column/stat-column";

@@ -1,11 +1,99 @@
 export const inputConfig = [
   // stat cards and request summary
   {
-    type: "basic-row",
     cols: [
       {
         type: "stat-card",
+        mappings: [
+          {
+            key: "1",
+            value: "Success",
+            color: "#189F3F",
+          },
+          {
+            key: "2",
+            value: "Error",
+            color: "#DE323B",
+            icon: "AccessTime",
+          },
+          {
+            key: "3",
+            value: "Error",
+            icon: "AccessibilityNew",
+          },
+          {
+            key: "4",
+            value: "Error",
+            icon: "Balcony",
+          },
+        ],
         aggr: [
+          {
+            endpoint: "/v1/es/dashboard/tabular",
+            aggr: {
+              func: "cardinality",
+              field: "FunctionName",
+            },
+            mockFilters: [
+              {
+                name: "r1",
+                id: 0,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
+          },
+          {
+            endpoint: "/v1/es/dashboard/tabular",
+            aggr: {
+              func: "cardinality",
+              field: "RequestStatus",
+            },
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
+          },
+          {
+            endpoint: "/v1/es/dashboard/tabular",
+            aggr: {
+              func: "cardinality",
+              field: "RequestStatus",
+            },
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
+          },
           {
             endpoint: "/v1/es/dashboard/tabular",
             aggr: {
@@ -40,6 +128,18 @@ export const inputConfig = [
         type: "basic-donut",
         title: "Request Summary",
         icon: "DataUsage",
+        mappings: [
+          {
+            key: "Success",
+            value: "Passed",
+            color: "#189F3F",
+          },
+          {
+            key: "Error",
+            value: "Failed",
+            color: "#DE323B",
+          },
+        ],
         aggr: [
           {
             endpoint: "/v1/es/dashboard/chart",
@@ -106,6 +206,7 @@ export const inputConfig = [
         ],
         options: {
           label: "Total Requests",
+          legendSize: "small",
         },
         span: 2,
       },
@@ -113,7 +214,6 @@ export const inputConfig = [
   },
   // tabs
   {
-    type: "basic-row",
     cols: [
       {
         title: "Top 15 Lapps Execution",
@@ -203,6 +303,12 @@ export const inputConfig = [
                     operator: "EQUAL",
                   },
                 ],
+                options: {
+                  filter: {
+                    enable: true,
+                    attr: "RequestStatus",
+                  },
+                },
               },
             ],
           },
@@ -212,7 +318,6 @@ export const inputConfig = [
   },
   // Requests Trend
   {
-    type: "basic-row",
     cols: [
       {
         title: "Request Trends",
@@ -376,7 +481,6 @@ export const inputConfig = [
   },
   // Error details per Lapp
   {
-    type: "basic-row",
     cols: [
       {
         type: "basic-donut",
@@ -503,7 +607,6 @@ export const inputConfig = [
           },
           search: {
             enable: true,
-            attr: "FunctionName",
           },
           sortAttr: "value",
         },
@@ -512,44 +615,43 @@ export const inputConfig = [
   },
   // Error details trends
   {
-    type: "basic-row",
     cols: [
       {
         title: "Error Details Trends",
         type: "basic-histo",
         icon: "TrendingUp",
-        mappings: [
-          {
-            key: "SystemError",
-            value: "System Error",
-            color: "#FEA4AD",
-          },
-          {
-            key: "CodeError",
-            value: "Code Error",
-            color: "#F5D351",
-          },
-          {
-            key: "MemoryError",
-            value: "Memory Error",
-            color: "#EA915F",
-          },
-          {
-            key: "InvalidInvocation",
-            value: "Invalid Invocation",
-            color: "#F87171",
-          },
-          {
-            key: "TimedOut",
-            value: "Timed Out",
-            color: "#FFAD66",
-          },
-          {
-            key: "InternalLambdaError",
-            value: "Internal Lapp Error",
-            color: "#A8A29F",
-          },
-        ],
+        // mappings: [
+        //   {
+        //     key: "SystemError",
+        //     value: "System Error",
+        //     color: "#FEA4AD",
+        //   },
+        //   {
+        //     key: "CodeError",
+        //     value: "Code Error",
+        //     color: "#F5D351",
+        //   },
+        //   {
+        //     key: "MemoryError",
+        //     value: "Memory Error",
+        //     color: "#EA915F",
+        //   },
+        //   {
+        //     key: "InvalidInvocation",
+        //     value: "Invalid Invocation",
+        //     color: "#F87171",
+        //   },
+        //   {
+        //     key: "TimedOut",
+        //     value: "Timed Out",
+        //     color: "#FFAD66",
+        //   },
+        //   {
+        //     key: "InternalLambdaError",
+        //     value: "Internal Lapp Error",
+        //     color: "#A8A29F",
+        //   },
+        // ],
         aggr: [
           {
             endpoint: "/v1/es/dashboard/chart",
@@ -595,19 +697,18 @@ export const inputConfig = [
   },
   // Execution Duration trend
   {
-    type: "basic-row",
     cols: [
       {
         title: "Average Processing Duration Trend",
         type: "basic-histo",
         icon: "TrendingUp",
-        mappings: [
-          {
-            key: "ExecutionDurationInMilliSec",
-            value: "Average Processing Duration",
-            color: "#1F70B5",
-          },
-        ],
+        // mappings: [
+        //   {
+        //     key: "ExecutionDurationInMilliSec",
+        //     value: "Average Processing Duration",
+        //     color: "#1F70B5",
+        //   },
+        // ],
         aggr: [
           {
             endpoint: "/v1/es/dashboard/chart",
@@ -647,6 +748,58 @@ export const inputConfig = [
         options: {
           isDateHistogram: true,
         },
+      },
+    ],
+  },
+  // bar chart without tab
+  {
+    cols: [
+      {
+        type: "basic-bars",
+        title: "Top 15 Lapps Execution",
+        icon: "DataUsage",
+        mappings: [
+          {
+            key: "Success",
+            color: "#189F3F",
+          },
+          {
+            key: "Error",
+            color: "#DE323B",
+          },
+        ],
+        aggr: [
+          {
+            endpoint: "/v1/es/dashboard/chart",
+            aggr: {
+              field: "FunctionName",
+              funcMeta: {
+                size: 15,
+              },
+              subAgg: {
+                field: "RequestStatus",
+              },
+            },
+            mockFilters: [
+              {
+                name: "r7",
+                id: 0,
+              },
+            ],
+            filters: [
+              {
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+              {
+                key: "Stage",
+                value: "Closed",
+                operator: "EQUAL",
+              },
+            ],
+          },
+        ],
       },
     ],
   },

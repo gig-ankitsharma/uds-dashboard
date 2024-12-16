@@ -540,27 +540,26 @@ export const ProcessingDurationHistogramMapper: HISTOGRAM_COL_DATA_DYNAMIC_MAPPE
         );
       }
     }
-    return new Promise((res, rej) => {
-      const colappings = {
-        ExecutionDurationInMilliSec: {
-          key: "ExecutionDurationInMilliSec",
-          value: "Average Processing Duration",
-          color: "#1F70B5",
-        },
-      };
 
-      const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-        data,
-        colappings,
-      );
-      for (const dataRow of transData) {
-        if (dataRow && dataRow.value !== null) {
-          dataRow.value = formatMilliSeconds(dataRow.value, 2, true);
-          dataRow.color = "#1F70B5";
-          dataRow.mappedLabel = "Average Processing Duration";
-        }
+    const colappings = {
+      ExecutionDurationInMilliSec: {
+        key: "ExecutionDurationInMilliSec",
+        value: "Average Processing Duration",
+        color: "#1F70B5",
+      },
+    };
+
+    const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+      data[0],
+      colappings,
+    );
+    for (const dataRow of transData) {
+      if (dataRow && dataRow.value !== null) {
+        dataRow.value = formatMilliSeconds(dataRow.value, 2, true);
+        dataRow.color = "#1F70B5";
+        dataRow.mappedLabel = "Average Processing Duration";
       }
+    }
 
-      res(transData);
-    });
+    return transData;
   };

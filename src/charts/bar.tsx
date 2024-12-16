@@ -19,7 +19,7 @@ import {
   setError,
   setLoading,
 } from "../reducer";
-import { NetworkError } from "../types";
+import { LABEL_MAPPING_TYPE, NetworkError } from "../types";
 import {
   GENERAL_MAPPING_DATA_TYPE,
   globalCommunicator,
@@ -138,7 +138,10 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
           } else {
             const firstLvlMapping = mutableData[0].reduce((acc, cur) => {
               acc[cur.label] = {
-                key: cur.label as string,
+                key:
+                  typeof cur.label === "number"
+                    ? cur.label.toString()
+                    : cur.label,
               };
 
               return acc;
