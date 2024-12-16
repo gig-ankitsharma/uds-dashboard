@@ -26,6 +26,7 @@ npm run build:webpack
 
 if ls ./dist/src/lib.* 1> /dev/null 2>&1; then
     cp -r ./dist-resources/* ./dist
+    cp ./dist-resources/.gitignore ./dist/
     cd ./dist
 
     node post-build.js    
