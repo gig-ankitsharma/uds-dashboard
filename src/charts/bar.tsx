@@ -1,7 +1,6 @@
 // @ts-ignore
 import React, {
   CSSProperties,
-  FC,
   useCallback,
   useEffect,
   useMemo,
@@ -9,11 +8,9 @@ import React, {
   useState,
 } from "react";
 import ReactApexChart from "react-apexcharts";
-import { createPortal } from "react-dom";
 
 import "./bar.css";
 
-import { LSQ_DASHBOARD_ROOT_ELEM_ID } from "../common";
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
   fetchCol,
@@ -36,7 +33,6 @@ import {
 import { useInit, useStateMemo } from "../hooks";
 import { useDispatch, useSelector } from "react-redux";
 import { LoadingTableShimmer } from "../row/row";
-import { DynamicIconComponent } from "../icons";
 
 interface TRANSFORMED_BAR_COL_DATA_TYPE {}
 

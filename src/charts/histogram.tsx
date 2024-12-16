@@ -7,6 +7,7 @@ import React, {
   useState,
 } from "react";
 import ReactApexChart from "react-apexcharts";
+import { useDispatch, useSelector } from "react-redux";
 
 import {
   BAR_CHART_RESPONSE_DATA_TYPE,
@@ -23,13 +24,11 @@ import {
   MAPPING_ROW_DATA_TYPE,
 } from "../inter-module-communicator";
 import { LoadingTableShimmer } from "../row/row";
-import { DynamicIconComponent } from "../icons";
 import {
   addColorNestedBarResData,
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
 } from ".";
-import { useDispatch, useSelector } from "react-redux";
 import { computeDataBasedOnInterval, dateFormatter } from "../common";
 
 interface HISTOGRAM_CHART_TYPE {
@@ -44,6 +43,7 @@ export type HISTOGRAM_COL_DATA_DYNAMIC_MAPPER = (
 
 export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
   const dispatch = useDispatch<ROOT_STORE_DISPATCH_TYPE>();
+  const chartRef = useRef<HTMLElement | null>(null);
 
   const curChartDataConfig = useSelector(
     (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
@@ -268,6 +268,29 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
         zoom: {
           enabled: false,
         },
+        events: {
+          updated: (chart, options) => {
+            if (chartRef.current) {
+              const tspans = chartRef.current.querySelectorAll(
+                ".apexcharts-xaxis .apexcharts-xaxis-texts-g text tspan",
+              );
+
+              const MAX_LENGTH = 10;
+
+              if (tspans && tspans.length) {
+                for (let i = 0; i < tspans.length; i++) {
+                  const tspan = tspans[i];
+                  if (tspan.textContent) {
+                    if (tspan.textContent?.length > MAX_LENGTH) {
+                      tspan.textContent = tspan.textContent.slice(0, 10);
+                      tspan.textContent += "...";
+                    }
+                  }
+                }
+              }
+            }
+          },
+        },
       },
       xaxis: {
         categories: [...xAxisLabelSet],
@@ -345,7 +368,7 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
       <section className="basic-bar chart-wrapper pt-2">
         <ul className="flex items-center h-full">
           <li className="flex-grow h-full">
-            <section className="chart h-full">
+            <section className="chart h-full" ref={chartRef}>
               <ReactApexChart
                 options={chartOptions}
                 series={chartSeriesData}
