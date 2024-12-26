@@ -28,7 +28,7 @@ export default function LSQ_DASHBOARD_LIB({
   // region,
 }: {
   rowData: MASTER_INPUT_BASIC_ROW_TYPE[];
-  env: ENV;
+  env?: ENV;
   host?: string; // optional otherwise use lookup for url
   query: ROWS_QUERY_TYPE;
   options?: LIB_GLOBAL_OPTIONS_TYPE;

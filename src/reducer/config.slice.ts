@@ -36,7 +36,7 @@ export interface LIB_GLOBAL_OPTIONS_TYPE {
 
 interface MASTER_CONFIG_DATA_TYPE {
   host?: string;
-  env: ENV;
+  env?: ENV;
   query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
   dateOffset?: string;
@@ -107,9 +107,15 @@ export const configSlice = createSlice({
       if (host) {
         state.host = host;
       } else {
-        state.host = urlsMap[env];
+        if (env) {
+          state.host = urlsMap[env];
+          state.env = env;
+        } else {
+          state.host = urlsMap[ENV.dev];
+          state.env = ENV.dev;
+        }
       }
-      state.env = env;
+
       state.query = query;
       state.options = options;
       if (dateOffset) state.dateOffset = dateOffset;

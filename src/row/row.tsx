@@ -69,7 +69,7 @@ function Row({ id }: { id: string }) {
 
 interface ROWS_INPUT_DATA_TYPE {
   input: MASTER_INPUT_BASIC_ROW_TYPE[];
-  env: ENV;
+  env?: ENV;
   host?: string;
   query: ROWS_QUERY_TYPE;
   options: LIB_GLOBAL_OPTIONS_TYPE;
