@@ -11,9 +11,48 @@ export * from "./histogram";
 export type CHART_DATA_VALUE_TYPE = {
   label: string | number;
   mappedLabel?: string;
-  value: number | string | CHART_DATA_VALUE_TYPE[];
   color?: string;
+  value: number | string | CHART_DATA_VALUE_TYPE[];
 };
+
+// Type guard to check if a value is of type CHART_DATA_VALUE_TYPE
+function isChartDataValueType(data: any): data is CHART_DATA_VALUE_TYPE {
+  if (!data) {
+    return false;
+  }
+
+  if (typeof data.label !== "string" && typeof data.label !== "number") {
+    return false;
+  }
+
+  if (data.mappedLabel !== undefined && typeof data.mappedLabel !== "string") {
+    return false;
+  }
+
+  if (data.color !== undefined && typeof data.color !== "string") {
+    return false;
+  }
+
+  if (typeof data.value === "string" || typeof data.value === "number") {
+    return true;
+  }
+
+  if (Array.isArray(data.value)) {
+    return data.value.every(isChartDataValueType);
+  }
+
+  return false;
+}
+
+export function isChartDataValueArrayType(
+  data: any,
+): data is CHART_DATA_VALUE_TYPE[] {
+  if (Array.isArray(data)) {
+    return data.every(isChartDataValueType);
+  }
+
+  return false;
+}
 
 export function getColor(autoColorIndex: number) {
   let color = "";

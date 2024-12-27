@@ -27,6 +27,7 @@ export type {
   CHART_DATA_VALUE_TYPE,
   TRANSFORMED_TABLE_DATA_TYPE,
   TRANSFORMED_DONUT_COL_DATA_TYPE,
+  HISTOGRAM_COL_DATA_DYNAMIC_MAPPER,
 } from "./charts";
 
-export { addColorNestedBarResData } from "./charts";
+export { addColorNestedBarResData, isChartDataValueArrayType } from "./charts";

@@ -9,9 +9,10 @@ import {
   TABLE_COL_DATA_DYNAMIC_MAPPER,
   TRANSFORMED_DONUT_COL_DATA_TYPE,
   TRANSFORMED_TABLE_TBODY_DATA_TYPE,
+  HISTOGRAM_COL_DATA_DYNAMIC_MAPPER,
+  isChartDataValueArrayType,
 } from "../../src";
 import { developerplatformmanagement } from "./api-handler-helper";
-import { HISTOGRAM_COL_DATA_DYNAMIC_MAPPER } from "../../src/charts/histogram";
 
 export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
   res,
@@ -143,15 +144,20 @@ export const requestSummaryDonutMapper: DONUT_COL_DATA_DYNAMIC_MAPPER = async (
 export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
   data,
 ) => {
-  function getErrSuccCount(errSuccData: { label: string; value: number }) {
+  function getErrSuccCount(errSuccData: CHART_DATA_VALUE_TYPE) {
     let err: null | number = null,
       succ: null | number = null;
-    if (errSuccData.label === "Error") {
-      err = errSuccData.value ?? 0;
-    }
 
-    if (errSuccData.label === "Success") {
-      succ = errSuccData.value ?? 0;
+    const { label, value } = errSuccData;
+
+    if (typeof value === "number") {
+      if (label === "Error") {
+        err = value ?? 0;
+      }
+
+      if (label === "Success") {
+        succ = value ?? 0;
+      }
     }
 
     return {
@@ -167,34 +173,39 @@ export const topLappsExecutionMapper: BAR_COL_DATA_DYNAMIC_MAPPER = async (
 
       let aErrCount = 0,
         aSuccCount = 0;
-      if (aVal[0]) {
-        const { err, succ } = getErrSuccCount(aVal[0]);
-        if (typeof err === "number") aErrCount = err;
 
-        if (typeof succ === "number") aSuccCount = succ;
-      }
+      if (isChartDataValueArrayType(aVal)) {
+        if (aVal[0]) {
+          const { err, succ } = getErrSuccCount(aVal[0]);
+          if (typeof err === "number") aErrCount = err;
 
-      if (aVal[1]) {
-        const { err, succ } = getErrSuccCount(aVal[1]);
-        if (typeof err === "number") aErrCount = err;
+          if (typeof succ === "number") aSuccCount = succ;
+        }
 
-        if (typeof succ === "number") aSuccCount = succ;
+        if (aVal[1]) {
+          const { err, succ } = getErrSuccCount(aVal[1]);
+          if (typeof err === "number") aErrCount = err;
+
+          if (typeof succ === "number") aSuccCount = succ;
+        }
       }
 
       let bErrCount = 0,
         bSuccCount = 0;
-      if (bVal[0]) {
-        const { err, succ } = getErrSuccCount(bVal[0]);
-        if (typeof err === "number") bErrCount = err;
+      if (isChartDataValueArrayType(bVal)) {
+        if (bVal[0]) {
+          const { err, succ } = getErrSuccCount(bVal[0]);
+          if (typeof err === "number") bErrCount = err;
 
-        if (typeof succ === "number") bSuccCount = succ;
-      }
+          if (typeof succ === "number") bSuccCount = succ;
+        }
 
-      if (bVal[1]) {
-        const { err, succ } = getErrSuccCount(bVal[1]);
-        if (typeof err === "number") bErrCount = err;
+        if (bVal[1]) {
+          const { err, succ } = getErrSuccCount(bVal[1]);
+          if (typeof err === "number") bErrCount = err;
 
-        if (typeof succ === "number") bSuccCount = succ;
+          if (typeof succ === "number") bSuccCount = succ;
+        }
       }
 
       return bErrCount + bSuccCount - (aErrCount + aSuccCount);
@@ -470,6 +481,48 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
     return curDataPerAggr;
   };
 
+export const ProcessingDurationHistogramMapper: HISTOGRAM_COL_DATA_DYNAMIC_MAPPER =
+  async (data) => {
+    function formatMilliSeconds(milliseconds, decimals = 2, isLogs = false) {
+      if (milliseconds === 0) return "0 ms";
+      const k = 1000;
+      const dm = decimals < 0 ? 0 : decimals;
+      const sizes = ["ms", "s", "min", "hr"];
+      const i = Math.floor(Math.log(milliseconds) / Math.log(k));
+      if (isLogs) {
+        return parseFloat((milliseconds / k).toFixed(dm));
+      } else {
+        return (
+          parseFloat((milliseconds / Math.pow(k, i)).toFixed(dm)) +
+          " " +
+          sizes[i]
+        );
+      }
+    }
+
+    const colappings = {
+      ExecutionDurationInMilliSec: {
+        key: "ExecutionDurationInMilliSec",
+        value: "Average Processing Duration",
+        color: "#1F70B5",
+      },
+    };
+
+    const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+      data[0],
+      colappings,
+    );
+    for (const dataRow of transData) {
+      if (dataRow && dataRow.value !== null) {
+        dataRow.value = formatMilliSeconds(dataRow.value, 2, true);
+        dataRow.color = "#1F70B5";
+        dataRow.mappedLabel = "Average Processing Duration";
+      }
+    }
+
+    return transData;
+  };
+
 async function retrieveLappByIds(lappIds: string[]) {
   const getAllLappIdsName: Promise<any>[] = [];
   const maxLappIdsCount = 1000;
@@ -521,45 +574,3 @@ async function retrieveLappByIds(lappIds: string[]) {
 
   return lappNamesMap as Record<string, string>;
 }
-
-export const ProcessingDurationHistogramMapper: HISTOGRAM_COL_DATA_DYNAMIC_MAPPER =
-  async (data) => {
-    function formatMilliSeconds(milliseconds, decimals = 2, isLogs = false) {
-      if (milliseconds === 0) return "0 ms";
-      const k = 1000;
-      const dm = decimals < 0 ? 0 : decimals;
-      const sizes = ["ms", "s", "min", "hr"];
-      const i = Math.floor(Math.log(milliseconds) / Math.log(k));
-      if (isLogs) {
-        return parseFloat((milliseconds / k).toFixed(dm));
-      } else {
-        return (
-          parseFloat((milliseconds / Math.pow(k, i)).toFixed(dm)) +
-          " " +
-          sizes[i]
-        );
-      }
-    }
-
-    const colappings = {
-      ExecutionDurationInMilliSec: {
-        key: "ExecutionDurationInMilliSec",
-        value: "Average Processing Duration",
-        color: "#1F70B5",
-      },
-    };
-
-    const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-      data[0],
-      colappings,
-    );
-    for (const dataRow of transData) {
-      if (dataRow && dataRow.value !== null) {
-        dataRow.value = formatMilliSeconds(dataRow.value, 2, true);
-        dataRow.color = "#1F70B5";
-        dataRow.mappedLabel = "Average Processing Duration";
-      }
-    }
-
-    return transData;
-  };
