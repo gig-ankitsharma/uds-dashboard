@@ -19,6 +19,26 @@ const statCardData = [
     success: true,
     status: "SUCCESS",
   },
+  {
+    data: [
+      {
+        value: 322,
+      },
+    ],
+    errors: {},
+    success: true,
+    status: "SUCCESS",
+  },
+  {
+    data: [
+      {
+        value: 2992202200,
+      },
+    ],
+    errors: {},
+    success: true,
+    status: "SUCCESS",
+  },
 ];
 
 const donutRow1Col2Data = [
@@ -113,6 +133,12 @@ export const r1 = [
       },
       {
         ...statCardData[1],
+      },
+      {
+        ...statCardData[2],
+      },
+      {
+        ...statCardData[3],
       },
     ],
   },

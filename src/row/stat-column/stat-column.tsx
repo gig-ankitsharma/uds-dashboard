@@ -20,7 +20,6 @@ import {
   MAPPING_ROW_DATA_TYPE,
 } from "../../inter-module-communicator";
 import { LoadingTableShimmer } from "../row";
-import { defaultColor } from "../../theme";
 import { useDispatch, useSelector } from "react-redux";
 import { getColor } from "../../charts";
 
@@ -29,6 +28,7 @@ interface STAT_CARD_DATA_TYPE {
   subText: string;
   iconName: string;
   color: string;
+  helpText?: string;
 }
 
 export interface STAT_CARD_INPUT_DATA_TYPE {
@@ -150,6 +150,7 @@ export function StatCards({ configKey }: STAT_CARD_TYPE) {
                     mappings[key].value ?? "<empty text>";
                   curStatData[key].color =
                     mappings[key].color ?? curStatData[key].color;
+                  curStatData[key].helpText = mappings[key].helpText;
                 }
               }
             }
@@ -249,6 +250,7 @@ const StatCard: FC<STAT_CARD_DATA_TYPE> = ({
   text,
   subText,
   iconName,
+  helpText,
 }) => {
   const style = {};
 
@@ -270,10 +272,19 @@ const StatCard: FC<STAT_CARD_DATA_TYPE> = ({
               </p>
               {subText && (
                 <p
-                  className="text-gray-400 text-nowrap truncate w-40"
+                  className="text-gray-400 text-nowrap truncate w-40 flex"
                   title={subText}
                 >
-                  {subText}
+                  <span>{subText}</span>
+                  {helpText && (
+                    <span title={helpText} className="ml-2">
+                      <DynamicIconComponent
+                        iconName="Help"
+                        iconSize={"20px"}
+                        color={"#949494"}
+                      />
+                    </span>
+                  )}
                 </p>
               )}
             </li>

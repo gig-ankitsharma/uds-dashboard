@@ -9,6 +9,7 @@ export const inputConfig = [
             key: "1",
             value: "Success",
             color: "#189F3F",
+            helpText: "total successful requests",
           },
           {
             key: "2",
@@ -62,6 +63,15 @@ export const inputConfig = [
               func: "cardinality",
               field: "RequestStatus",
             },
+            mockFilters: [
+              {
+                name: "r1",
+                id: 0,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+            ],
             filters: [
               {
                 key: "Client",
@@ -81,6 +91,15 @@ export const inputConfig = [
               func: "cardinality",
               field: "RequestStatus",
             },
+            mockFilters: [
+              {
+                name: "r1",
+                id: 0,
+                key: "Client",
+                value: "System",
+                operator: "EQUAL",
+              },
+            ],
             filters: [
               {
                 key: "Client",
@@ -206,7 +225,7 @@ export const inputConfig = [
         ],
         options: {
           label: "Total Requests",
-          legendSize: "small",
+          legendSize: "med",
         },
         span: 2,
       },
@@ -303,14 +322,15 @@ export const inputConfig = [
                     operator: "EQUAL",
                   },
                 ],
-                options: {
-                  filter: {
-                    enable: true,
-                    attr: "RequestStatus",
-                  },
-                },
               },
             ],
+            options: {
+              filter: {
+                enable: true,
+                attr: "RequestStatus",
+              },
+              sortAttr: "value",
+            },
           },
         ],
       },

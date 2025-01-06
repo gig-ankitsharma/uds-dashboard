@@ -26,6 +26,7 @@ export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
     iconName: "FormatListBulleted",
     subText: "Total Lapps",
     color: "#212B36",
+    helpText: "Total number of Lapps currently",
   };
 
   let publishedToLiveCount = 0;
@@ -38,6 +39,8 @@ export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
     iconName: "ChecklistRtl",
     subText: "Published to Live",
     color: "#016FD6",
+    helpText:
+      "Total number of Lapps that are currently published to live and test environment",
   };
 
   const activeLappsCount = res[0]?.data[0]?.value ?? 0;
@@ -47,6 +50,8 @@ export const statCardsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
     iconName: "Dvr",
     subText: "Active Lapps",
     color: "#189F3F",
+    helpText:
+      "Number of Lapps which are executed atleast once in the time period",
   };
 
   return normalizedStatData;

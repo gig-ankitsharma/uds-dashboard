@@ -3,7 +3,6 @@
     li.chart-details-section {
       & > ul {
         & > li {
-          grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
           ul.legend {
             .color-box {
               width: 50px;

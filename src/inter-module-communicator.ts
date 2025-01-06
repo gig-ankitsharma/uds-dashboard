@@ -4,6 +4,7 @@ export interface GENERAL_MAPPING_DATA_TYPE {
     value?: string;
     color?: string;
     icon?: string;
+    helpText?: string;
   };
 }
 

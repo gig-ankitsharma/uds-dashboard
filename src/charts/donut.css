@@ -6,6 +6,7 @@
 
   .chart-details-section {
     .grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       &.small {
         .legend {
           display: flex;
@@ -21,7 +22,7 @@
 
       .legend {
         li:nth-child(2) {
-          width: 120px;
+          width: 200px;
         }
       }
     }

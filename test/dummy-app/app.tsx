@@ -60,6 +60,9 @@ export function App() {
         }
       }
 
+      // in case a col needs to be removed from a row
+      // selectedDefaultConfigs[0].cols.splice(1, 1);
+
       setRowData(selectedDefaultConfigs);
     } else {
       // @ts-ignore

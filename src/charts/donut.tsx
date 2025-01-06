@@ -373,7 +373,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
         return acc + cur.count;
       }, 0);
 
-      chartLabelText = sum.toString();
+      chartLabelText = sum.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     }
 
     return (
@@ -414,7 +414,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
 
                   return (
                     <ul
-                      className={`legend flex-shrink ${legendPaddingClass}`}
+                      className={`legend ${legendPaddingClass}`}
                       key={s.label}
                     >
                       <li>
@@ -429,7 +429,11 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
                       >
                         {s.mappedLabel || s.label}
                       </li>
-                      <li className="text-xl font-bold">{s.count}</li>
+                      <li className="text-xl font-bold">
+                        {s.count
+                          .toString()
+                          .replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                      </li>
                     </ul>
                   );
                 })}
