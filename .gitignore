@@ -28,3 +28,4 @@ package-lock.json
 .env
 .env.*
 vite.config.ts.timestamp*
+.scannerwork

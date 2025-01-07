@@ -15,7 +15,9 @@
     "build:js": "tsc --jsx preserve -t es2020 --outDir dist --noEmit false src/**/*.{tsx,ts} && cp -r src/**/*.css dist/",
     "build:dev": "webpack --mode=development",
     "build:prod": "webpack --mode=production --node-env=production",
-    "watch": "webpack --watch"
+    "watch": "webpack --watch",
+    "sonar:scan": "node sonar-project.mjs",
+    "valid:tsc": "tsc --project tsconfig.json"
   },
   "dependencies": {
     "@emotion/react": "^11.13.3",
@@ -59,6 +61,7 @@
     "postcss-loader": "^8.1.1",
     "postcss-prefix-selector": "^2.1.0",
     "prettier": "^3.3.3",
+    "sonarqube-scanner": "^4.2.6",
     "style-loader": "^4.0.0",
     "tailwindcss": "^3.4.13",
     "ts-loader": "^9.5.1",
