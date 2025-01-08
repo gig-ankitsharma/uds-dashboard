@@ -16,6 +16,7 @@ definitions:
           - npm run test
         artifacts:
           - coverage/**
+          - node_modules/**
     - step: &sonarqube-analysis
         name: "SonarQube Analysis"
         script:
@@ -29,7 +30,6 @@ definitions:
         image: node:22.7.0
         script:
           - source env.sh
-          - npm i
           - CI= npm run build:tsx
           - CI= npm run build:webpack
 pipelines:
