@@ -30,7 +30,7 @@ definitions:
         script:
           - source env.sh
           - npm i
-          - npm run build:tsx
+          - CI= npm run build:tsx
           - CI= npm run build:webpack
 pipelines:
   custom:
