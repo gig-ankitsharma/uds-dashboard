@@ -30,7 +30,7 @@ definitions:
           - CI= npm run build:webpack
 pipelines:
   custom:
-    test-mum:
+    test:
       - step:
           <<: *set-environment-variables
           deployment: test
