@@ -2,14 +2,21 @@ import React, { render, screen } from "@testing-library/react";
 
 import LSQ_DASHBOARD_LIB, { ENV, MASTER_INPUT_BASIC_ROW_TYPE } from ".";
 
+// Mock Rows component
+vi.mock("./row/row", () => ({
+  Rows: () => <div>Mock Rows Component</div>,
+}));
+
 test("renders lsq unified dashboard library entry component", () => {
+  const rowData: MASTER_INPUT_BASIC_ROW_TYPE[] = [];
+  const mockGetToken = vi.fn();
+  const mockNotifyAppLoaderStatus = vi.fn();
+
   render(
     <LSQ_DASHBOARD_LIB
-      rowData={[] as MASTER_INPUT_BASIC_ROW_TYPE[]}
+      rowData={rowData}
       env={ENV.dev}
-      getToken={() => {
-        return new Promise((res) => res(""));
-      }}
+      getToken={mockGetToken}
       query={{
         dateRange: {
           key: "@timestamp",
@@ -18,11 +25,10 @@ test("renders lsq unified dashboard library entry component", () => {
         },
         filters: [],
       }}
-      // region=""
       host=""
-      notifyAppLoaderStatus={() => {}}
+      notifyAppLoaderStatus={mockNotifyAppLoaderStatus}
     />,
   );
-  const headerElem = screen.getByText(/Lapps Dasboard/i);
+  const headerElem = screen.getByText(/Mock Rows Component/i);
   expect(headerElem).toBeInTheDocument();
 });

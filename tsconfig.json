@@ -12,6 +12,6 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true
   },
-  "include": ["src/**/*"], // Include all files in `src` folder
+  "include": ["src/**/*", "./global.d.ts"], // Include all files in `src` folder
   "exclude": ["node_modules"] // Exclude `node_modules` folder
 }

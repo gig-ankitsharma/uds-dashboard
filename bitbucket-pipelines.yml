@@ -1,0 +1,39 @@
+definitions:
+  steps:
+    - step: &set-environment-variables
+        name: "Set environment variables"
+        script:
+          - printenv | grep -e "LSQ_" | xargs echo export
+          - printenv | grep -e "LSQ_" | xargs echo export > env.sh
+        artifacts:
+          - env.sh
+    - step: &sonarqube-analysis
+        name: "SonarQube Analysis"
+        script:
+          - source env.sh
+          - pipe: sonarsource/sonarqube-scan:3.1.0
+            variables:
+              SONAR_HOST_URL: ${LSQ_SONARQUBE_HOST}
+              SONAR_TOKEN: ${LSQ_SONARQUBE_TOKEN}
+    - step: &test
+        name: "Run Unit Tests"
+        script:
+          - source env.sh
+          - npm run test
+    - step: &build
+        oidc: true
+        image: node:22.7.0
+        name: Build
+        script:
+          - source env.sh
+          - npm run build:tsx
+          - CI= npm run build:webpack
+pipelines:
+  custom:
+    test-mum:
+      - step:
+          <<: *set-environment-variables
+          deployment: test
+      - step: *sonarqube-analysis
+      - step: *test
+      - step: *build
