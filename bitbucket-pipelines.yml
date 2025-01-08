@@ -7,6 +7,15 @@ definitions:
           - printenv | grep -e "LSQ_" | xargs echo export > env.sh
         artifacts:
           - env.sh
+    - step: &test
+        name: "Run Unit Tests"
+        image: node:22.7.0
+        script:
+          - source env.sh
+          - npm i
+          - npm run test
+        artifacts:
+          - coverage/**
     - step: &sonarqube-analysis
         name: "SonarQube Analysis"
         script:
@@ -15,13 +24,6 @@ definitions:
             variables:
               SONAR_HOST_URL: ${LSQ_SONARQUBE_HOST}
               SONAR_TOKEN: ${LSQ_SONARQUBE_TOKEN}
-    - step: &test
-        name: "Run Unit Tests"
-        image: node:22.7.0
-        script:
-          - source env.sh
-          - npm i
-          - npm run test
     - step: &build
         name: Build
         image: node:22.7.0
@@ -36,6 +38,6 @@ pipelines:
       - step:
           <<: *set-environment-variables
           deployment: test
-      - step: *sonarqube-analysis
       - step: *test
+      - step: *sonarqube-analysis
       - step: *build
