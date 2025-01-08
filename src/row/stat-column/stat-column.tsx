@@ -279,9 +279,9 @@ const StatCard: FC<STAT_CARD_DATA_TYPE> = ({
                   {helpText && (
                     <span title={helpText} className="ml-2">
                       <DynamicIconComponent
-                        iconName="Help"
+                        iconName="Info"
                         iconSize={"20px"}
-                        color={"#949494"}
+                        color={"#c6c6c6"}
                       />
                     </span>
                   )}
