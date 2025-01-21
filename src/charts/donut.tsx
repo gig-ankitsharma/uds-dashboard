@@ -331,7 +331,9 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
 
             if (donutChartElement && chartSectionElemRef.current) {
               const donutElemRect = donutChartElement.getBoundingClientRect();
-              chartSectionElemRef.current.style.height = `${donutElemRect.height}px`;
+
+              // TODO: remove if centering the donut works with just CSS fix
+              // chartSectionElemRef.current.style.height = `${donutElemRect.height}px`;
             }
           },
         },
@@ -394,7 +396,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
       <section className="basic-donut chart-wrapper py-2 flex items-center">
         <ul className="flex items-center flex-grow h-full">
           <li>
-            <section className="chart relative" ref={chartSectionElemRef}>
+            <section className="chart relative flex" ref={chartSectionElemRef}>
               <ReactApexChart
                 options={chartConfigs}
                 // BUG - the slice is not visible if the ratio between the series values is large
