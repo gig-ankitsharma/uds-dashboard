@@ -6,6 +6,7 @@ import React, {
   useEffect,
   useMemo,
   useState,
+  useRef,
 } from "react";
 import ReactApexChart from "react-apexcharts";
 import { createPortal } from "react-dom";
@@ -92,6 +93,8 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
     (state: ROOT_STORE_TYPE) => state.grid.config[configKey],
   );
   const { options, data, loading, fetchDataStatus, error } = curChartDataConfig;
+
+  const chartSectionElemRef = useRef<HTMLElement>(null);
 
   const [normalizedData, setNormalizedData] = useState<
     TRANSFORMED_DONUT_COL_DATA_TYPE[]
@@ -322,7 +325,18 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
 
             setCoordinateForTooltip(x, y);
           },
+          mounted: (chart) => {
+            const donutChartElement =
+              document.querySelector(".apexcharts-canvas");
+
+            if (donutChartElement && chartSectionElemRef.current) {
+              const donutElemRect = donutChartElement.getBoundingClientRect();
+              chartSectionElemRef.current.style.height = `${donutElemRect.height}px`;
+            }
+          },
         },
+        height: 300,
+        width: 300,
       },
       stroke: {
         show: false,
@@ -336,7 +350,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
           breakpoint: 480,
           options: {
             chart: {
-              width: 200,
+              width: 300,
             },
             legend: {
               position: "bottom",
@@ -380,7 +394,7 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
       <section className="basic-donut chart-wrapper py-2 flex items-center">
         <ul className="flex items-center flex-grow h-full">
           <li>
-            <section className="chart relative">
+            <section className="chart relative" ref={chartSectionElemRef}>
               <ReactApexChart
                 options={chartConfigs}
                 // BUG - the slice is not visible if the ratio between the series values is large
@@ -389,8 +403,8 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
                 // solution - https://stackoverflow.com/questions/54670302/small-value-in-doughnut-chart-is-not-visible-chartjs/54692344#54692344
                 series={normalizedData.map((d) => d.count)}
                 type="donut"
-                height={"100%"}
-                width={"100%"}
+                height={"300px"}
+                width={"300px"}
               />
               {label && (
                 <section className="chart-label absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">

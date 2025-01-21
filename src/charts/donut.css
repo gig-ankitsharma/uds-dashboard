@@ -1,7 +1,9 @@
 .basic-donut {
   .chart {
-    min-height: 300px;
     min-width: 300px;
+    > div {
+      min-height: 300px !important;
+    }
   }
 
   .chart-details-section {
