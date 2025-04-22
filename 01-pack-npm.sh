@@ -4,8 +4,9 @@
 
 read version <<< $(node -v)
 
-if [ "$version:1:2" == "22" ]; then
+if [ "${version:1:2}" != "22" ]; then
     echo "Please switch to Node.JS 22 using \`nvm use 22\`"
+    exit 0
 fi
 
 if ! [ -d "./node_modules" ]; then
@@ -21,7 +22,7 @@ fi
 # clean up
 rm -rf dist
 
-npm run build:tsx
+# npm run build:tsx
 npm run build:webpack
 
 if ls ./dist/src/lib.* 1> /dev/null 2>&1; then
