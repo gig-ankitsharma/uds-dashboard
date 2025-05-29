@@ -199,6 +199,8 @@ export function StatCards({ configKey }: STAT_CARD_TYPE) {
   useEffect(() => {
     if (fetchDataStatus) {
       dispatch(
+        // TODO - fix the type in the reducer
+        // @ts-ignore
         fetchCol({
           configKey,
         }),

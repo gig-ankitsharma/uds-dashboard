@@ -182,6 +182,8 @@ export function HistogramChart({ configKey }: HISTOGRAM_CHART_TYPE) {
       ((config.dateOffset && isDateHistogram) || !isDateHistogram)
     ) {
       dispatch(
+        // TODO - fix the type in the reducer
+        // @ts-ignore
         fetchCol({
           configKey,
         }),

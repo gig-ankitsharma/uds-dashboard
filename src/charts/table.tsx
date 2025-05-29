@@ -146,13 +146,13 @@ const sortTableData = (
 
       if (direction === SORT_DIRECTIONS.ASC) {
         return compareValues(
-          val1 || a[sortColumn].originalVal,
-          val2 || b[sortColumn].originalVal,
+          val1 || (a[sortColumn].originalVal as string),
+          val2 || (b[sortColumn].originalVal as string),
         );
       } else {
         return compareValues(
-          val2 || b[sortColumn].originalVal,
-          val1 || a[sortColumn].originalVal,
+          val2 || (b[sortColumn].originalVal as string),
+          val1 || (a[sortColumn].originalVal as string),
         );
       }
     }
@@ -297,7 +297,7 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
             const filterMenuOptions = new Set<string>();
             for (const curTableRowData of normalizedTableData.tbody) {
               const menuKey = curTableRowData[attr];
-              if (menuKey) filterMenuOptions.add(menuKey.originalVal);
+              if (menuKey) filterMenuOptions.add(menuKey.originalVal as string);
             }
 
             const currentFilterInputs: FILTER_INPUTS_TYPE[] = [];
@@ -374,6 +374,8 @@ export function TableChart({ style, configKey }: TABLE_CHART_TYPE) {
   useEffect(() => {
     if (fetchDataStatus) {
       dispatch(
+        // TODO - fix the type in the reducer
+        // @ts-ignore
         fetchCol({
           configKey,
         }),

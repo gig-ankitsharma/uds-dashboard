@@ -162,6 +162,8 @@ function TabColumn({ tabKeys, config }: TABS_COLUMN_TYPE) {
                     }
                     onClick={() =>
                       dispatch(
+                        // TODO: fix the below error
+                        // @ts-ignore
                         switchTab({
                           activeTabKey: t.tabKey,
                           curTabKeys: tabKeys,

@@ -12,10 +12,12 @@ import LSQ_DASHBOARD_LIB, { ENV, MASTER_INPUT_BASIC_ROW_TYPE } from "../../src";
 import { useInit } from "../../src/hooks/useInit";
 import {
   errorDetailsPerLappDataMapper,
-  ProcessingDurationHistogramMapper,
+  execDurationHistogramMapper,
   requestSummaryDonutMapper,
   statCardsDynamicMapper,
   topFifteenLappExecTabularViewMapper,
+  topFifteenSourcesExecutions,
+  topFifteenUdsSourcesExecTabularViewMapper,
   topLappsExecutionMapper,
 } from "./helper";
 
@@ -28,6 +30,7 @@ enum InputDateType {
 // a date range
 export function App() {
   const mapRowErrDetailsPerLapp = () => {
+    /* Lapps Dynamic mapper callbacks <START> */
     // @ts-ignore
     inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
     // @ts-ignore
@@ -40,9 +43,19 @@ export function App() {
     // @ts-ignore
     inputConfig[3].cols[1].mappings = errorDetailsPerLappDataMapper;
     // @ts-ignore
-    inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
+    inputConfig[5].cols[0].mappings = execDurationHistogramMapper;
     // @ts-ignore
     inputConfig[6].cols[0].mappings = topLappsExecutionMapper;
+    /* Lapps Dynamic mapper callbacks <END> */
+
+    /* UDS Dynamic mapper callbacks <Start> */
+    // @ts-ignore
+    inputConfig[1].cols[0].tabs[0].mappings = topFifteenSourcesExecutions;
+    // @ts-ignore
+    inputConfig[1].cols[0].tabs[1].mappings =
+      topFifteenUdsSourcesExecTabularViewMapper;
+
+    /* UDS Dynamic mapper callbacks <Start> */
 
     if (localStorage.getItem("show-rows-only")) {
       const getRows = localStorage.getItem("show-rows-only") as string;
@@ -73,7 +86,8 @@ export function App() {
   const tokenInitValue = useRef<null | string>(null);
   const fetchTokenAndTzOffset = async () => {
     if (localStorage.getItem("use-dummy-uds-apis-token")) {
-      setTimeZoneOffset("-14:00");
+      // setTimeZoneOffset("-14:00");
+      setTimeZoneOffset("+05:30");
 
       tokenInitValue.current = localStorage.getItem("use-dummy-uds-apis-token");
 
@@ -135,11 +149,12 @@ export function App() {
 
   const [timeZoneOffset, setTimeZoneOffset] = useState("");
   const [rowData, setRowData] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
+
   const [filters, setFilters] = useState({
     dateRange: {
-      key: "RequestStartTime",
-      startDate: "2024-12-01T00:00:00.000Z",
-      endDate: "2024-12-31T00:00:00.000Z",
+      key: "@timestamp",
+      startDate: "2025-04-30T18:30:00.000Z",
+      endDate: "2025-05-29T18:29:00.000Z",
     },
     filters: [
       // {
