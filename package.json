@@ -1,17 +1,12 @@
 {
   "name": "npm-unified-ui-dashboard",
-  "private": true,
   "version": "2.0.0",
-  "type": "module",
   "files": [
     "dist"
   ],
   "main": "dist/index.js",
+  "module": "dist/index.mjs",
   "types": "dist/src/index.d.ts",
-  "exports": {
-    "import": "./dist/index.mjs",
-    "require": "./dist/index.js"
-  },
   "scripts": {
     "start:local": "vite",
     "build:vite": "tsc -b && vite build",
@@ -86,5 +81,5 @@
     "webpack-bundle-analyzer": "^4.10.2",
     "webpack-cli": "^5.1.4"
   },
-  "description": "My webpack project"
+  "description": "unified dashboard"
 }
