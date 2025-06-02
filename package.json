@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "start:local": "vite",
     "build:vite": "tsc -b && vite build",
