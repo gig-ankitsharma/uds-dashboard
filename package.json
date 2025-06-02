@@ -7,6 +7,11 @@
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
     "start:local": "vite",
     "build:vite": "tsc -b && vite build",
