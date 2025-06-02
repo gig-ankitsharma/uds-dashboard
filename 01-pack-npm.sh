@@ -26,13 +26,14 @@ npm run build:tsx
 npm run build:webpack
 
 if ls ./dist/src/lib.* 1> /dev/null 2>&1; then
-    cp -r ./dist-resources/* ./dist
-    cp ./dist-resources/.gitignore ./dist/
+    cp ./dist-resources/index.js ./dist-resources/post-build.js ./dist
+
     cd ./dist
 
     node post-build.js    
 
-    npm pack
+    # if local zip npm module is needed
+    # npm pack
 else 
     exit 0
 fi

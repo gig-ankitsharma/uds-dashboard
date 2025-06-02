@@ -1,4 +1,4 @@
-const fs = require("fs");
+import fs from "node:fs";
 
 const INDEX_FILE_NAME = "index.js";
 const INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN = "// {{vendor-file-import}}";

@@ -23,17 +23,17 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "apexcharts": "3.53.0",
+    "moment": "^2.30.1",
+    "axios": "^1.7.7",
+    "react-apexcharts": "1.4.1"
+  },
+  "peerDependencies": {
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@mui/icons-material": "^5.17.1",
     "@mui/material": "^5.17.1",
     "@reduxjs/toolkit": "^1.9.0",
-    "apexcharts": "3.53.0",
-    "axios": "^1.7.7",
-    "moment": "^2.30.1",
-    "react": "^18.3.1",
-    "react-apexcharts": "1.4.1",
-    "react-dom": "^18.3.1",
     "react-redux": "^8.0.5"
   },
   "devDependencies": {

@@ -203,6 +203,15 @@ export function App() {
     });
   };
 
+  const [navigateAway, setNavigateAway] = useState(false);
+  const simOnNav = (e: React.MouseEvent<HTMLButtonElement>) => {
+    setNavigateAway(true);
+
+    setTimeout(() => {
+      setNavigateAway(false);
+    }, 500);
+  };
+
   return (
     <section className="dummy-app">
       <header className="app-header p-6">LSQ Unified Dasboard - Demo</header>
@@ -210,43 +219,58 @@ export function App() {
         {rowData.length && (
           <>
             <section className="filters px-6">
-              <span>Range</span>
-              &nbsp; &nbsp;
-              <input
-                type="date"
-                onChange={(e) => onDateChange(e, InputDateType.START)}
-                value={filters.dateRange.startDate.split("T")[0]}
-                disabled={dashboardLoading}
-              ></input>
-              &nbsp; &nbsp;
-              <input
-                type="date"
-                onChange={(e) => onDateChange(e, InputDateType.END)}
-                value={filters.dateRange.endDate.split("T")[0]}
-                disabled={dashboardLoading}
-              ></input>
+              <ul>
+                <li>
+                  <span>Range</span>
+                  &nbsp; &nbsp;
+                  <input
+                    type="date"
+                    onChange={(e) => onDateChange(e, InputDateType.START)}
+                    value={filters.dateRange.startDate.split("T")[0]}
+                    disabled={dashboardLoading}
+                  ></input>
+                  &nbsp; &nbsp;
+                  <input
+                    type="date"
+                    onChange={(e) => onDateChange(e, InputDateType.END)}
+                    value={filters.dateRange.endDate.split("T")[0]}
+                    disabled={dashboardLoading}
+                  ></input>
+                </li>
+                <li>
+                  <button onClick={simOnNav}>Simulate navigation</button>
+                </li>
+              </ul>
             </section>
             <section className="outlet">
-              {!timeZoneOffset && "loading TZ..."}
-              {timeZoneOffset && (
-                <LSQ_DASHBOARD_LIB
-                  rowData={rowData}
-                  host="https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com"
-                  query={filters}
-                  getToken={getToken}
-                  notifyAppLoaderStatus={(loadingStatus) => {
-                    setDashboardLoading(loadingStatus);
-                  }}
-                  options={{
-                    noDataIcon: "VapingRooms",
-                    dateSettings: {
-                      dateFormat: "DD:MM:YYYY HH:mm A",
-                    },
-                  }}
-                  dateOffset={timeZoneOffset}
-                  // region={"ap-southeast-1"}
-                  // host={"some-third-party-url"}
-                ></LSQ_DASHBOARD_LIB>
+              {/* navigateAway is false meaning the user is on the dashboard page */}
+              {!navigateAway && (
+                <>
+                  {!timeZoneOffset && "loading TZ..."}
+                  {timeZoneOffset && (
+                    <LSQ_DASHBOARD_LIB
+                      rowData={rowData}
+                      host="https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com"
+                      query={filters}
+                      getToken={getToken}
+                      notifyAppLoaderStatus={(loadingStatus) => {
+                        setDashboardLoading(loadingStatus);
+                      }}
+                      options={{
+                        noDataIcon: "VapingRooms",
+                        dateSettings: {
+                          dateFormat: "DD:MM:YYYY HH:mm A",
+                        },
+                      }}
+                      dateOffset={timeZoneOffset}
+                      // region={"ap-southeast-1"}
+                      // host={"some-third-party-url"}
+                    ></LSQ_DASHBOARD_LIB>
+                  )}
+                </>
+              )}
+              {navigateAway && (
+                <section>simulating other page navigation...</section>
               )}
             </section>
           </>
