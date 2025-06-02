@@ -1,11 +1,18 @@
 {
   "name": "npm-unified-ui-dashboard",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "files": [
     "dist"
   ],
+  "main": "index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./index.js"
+    }
+  },
   "scripts": {
     "start:local": "vite",
     "build:vite": "tsc -b && vite build",
