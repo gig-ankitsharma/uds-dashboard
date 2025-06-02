@@ -2,6 +2,6 @@ import "./dist/styles.css";
 
 // {{vendor-file-import}}
 
-import lib from "./src/index.js";
+export { default } from "./src";
 
-export default lib;
+export * from "./src";
