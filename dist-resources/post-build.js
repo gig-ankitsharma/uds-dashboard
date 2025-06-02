@@ -1,10 +1,13 @@
 import fs from "node:fs";
 
-const INDEX_FILE_NAME = "index.js";
+const filesData = [
+  ["index.js", 'require("./dist/${0}");'],
+  ["index.mjs", 'import "./dist/${0}.js";'],
+];
 const INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN = "// {{vendor-file-import}}";
 
 async function begin() {
-  function updateIndexFileContent(curContent) {
+  function updateIndexFileContent(curContent, replaceText) {
     return new Promise((res, rej) => {
       fs.readdir("./dist", (err, files) => {
         if (err) {
@@ -16,7 +19,10 @@ async function begin() {
         if (venderFile) {
           const venderfileNameWithoutExtention = venderFile.replace(/.js$/, "");
 
-          const importLineText = `require("./dist/${venderfileNameWithoutExtention}");`;
+          const importLineText = replaceText.replace(
+            "${0}",
+            venderfileNameWithoutExtention,
+          );
 
           curContent = curContent.replace(
             INDEX_FILE_VENDOR_NAME_HASH_REPLACE_PATTERN,
@@ -30,28 +36,34 @@ async function begin() {
   }
 
   try {
-    const indexFileContent = await new Promise((res, rej) => {
-      fs.readFile(INDEX_FILE_NAME, "utf8", (err, data) => {
-        if (err) {
-          rej(err);
-        }
+    for (let i = 0; i < filesData.length; i++) {
+      const [fileName, replaceText] = filesData[i];
 
-        res(data);
+      const indexFileContent = await new Promise((res, rej) => {
+        fs.readFile(fileName, "utf8", (err, data) => {
+          if (err) {
+            rej(err);
+          }
+
+          res(data);
+        });
       });
-    });
 
-    const updatedIndexFileContent =
-      await updateIndexFileContent(indexFileContent);
+      const updatedIndexFileContent = await updateIndexFileContent(
+        indexFileContent,
+        replaceText,
+      );
 
-    await new Promise((res, rej) => {
-      fs.writeFile(INDEX_FILE_NAME, updatedIndexFileContent, "utf8", (err) => {
-        if (err) {
-          rej(err);
-        }
+      await new Promise((res, rej) => {
+        fs.writeFile(fileName, updatedIndexFileContent, "utf8", (err) => {
+          if (err) {
+            rej(err);
+          }
 
-        res("File has been written");
+          res("File has been written");
+        });
       });
-    });
+    }
   } catch (e) {
     console.log(e);
   }

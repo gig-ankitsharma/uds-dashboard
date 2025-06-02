@@ -7,6 +7,7 @@
     "dist"
   ],
   "main": "dist/index.js",
+  "module": "dist/index.mjs",
   "types": "dist/src/index.d.ts",
   "exports": {
     ".": {
