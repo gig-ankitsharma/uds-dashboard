@@ -1,3 +1,157 @@
+const lappsDonutRequestSummaryInput = {
+  type: "basic-donut",
+  title: "Request Summary",
+  icon: "DataUsage",
+  mappings: [
+    {
+      key: "SUCCESS",
+      value: "Success",
+      color: "#189F3F",
+    },
+    {
+      key: "ERROR",
+      value: "Error",
+      color: "#DE323B",
+    },
+    {
+      endpoint: "/v1/es/dashboard/chart",
+      aggr: {
+        field: "RequestStatus",
+      },
+      mockFilters: [
+        {
+          name: "r1",
+          id: 1,
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+      ],
+      filters: [
+        {
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+        {
+          key: "Stage",
+          value: "Closed",
+          operator: "EQUAL",
+        },
+      ],
+    },
+    {
+      endpoint: "/v1/es/dashboard/chart",
+      aggr: {
+        field: "RequestStatus",
+      },
+      mockFilters: [
+        {
+          name: "r1",
+          id: 1,
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+      ],
+      filters: [
+        {
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+        {
+          key: "Stage",
+          value: "Closed",
+          operator: "EQUAL",
+        },
+      ],
+    },
+  ],
+  options: {
+    label: "Total Requests",
+    legendSize: "med",
+  },
+  span: 2,
+};
+
+const udsDonutRequestSummaryInput = {
+  type: "basic-donut",
+  title: "Request Summary",
+  icon: "DataUsage",
+  mappings: [
+    {
+      key: "SUCCESS",
+      value: "Success",
+      color: "#189F3F",
+    },
+    {
+      key: "ERROR",
+      value: "Error",
+      color: "#DE323B",
+    },
+    {
+      key: "FAILED",
+      value: "Failed",
+      color: "#F5D351",
+    },
+    {
+      key: "SKIPPED",
+      value: "Skipped",
+      color: "#EA915F",
+    },
+    {
+      key: "PARTIAL_ERROR",
+      value: "Partial Error",
+      color: "#F87171",
+    },
+    {
+      key: "IN_PROGRESS",
+      value: "In Progress",
+      color: "#FFAD66",
+    },
+    {
+      key: "INVALID",
+      value: "Invalid",
+      color: "#A8A29F",
+    },
+  ],
+  aggr: [
+    {
+      endpoint: "/v1/es/dashboard/chart",
+      aggr: {
+        field: "RequestStatus",
+      },
+      mockFilters: [
+        {
+          name: "r1",
+          id: 1,
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+      ],
+      filters: [
+        {
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+        {
+          key: "Stage",
+          value: "Closed",
+          operator: "EQUAL",
+        },
+      ],
+    },
+  ],
+  options: {
+    label: "Total Requests",
+    legendSize: "med",
+  },
+  span: 2,
+};
+
 export const inputConfig = [
   // stat cards and request summary
   {
@@ -144,90 +298,7 @@ export const inputConfig = [
         ],
       },
       {
-        type: "basic-donut",
-        title: "Request Summary",
-        icon: "DataUsage",
-        mappings: [
-          {
-            key: "Success",
-            value: "Passed",
-            color: "#189F3F",
-          },
-          {
-            key: "Error",
-            value: "Failed",
-            color: "#DE323B",
-          },
-        ],
-        aggr: [
-          {
-            endpoint: "/v1/es/dashboard/chart",
-            aggr: {
-              field: "RequestStatus",
-            },
-            mockFilters: [
-              {
-                name: "r1",
-                id: 1,
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-            ],
-          },
-          {
-            endpoint: "/v1/es/dashboard/chart",
-            aggr: {
-              field: "RequestStatus",
-              subAgg: {
-                field: "ErrorReason",
-              },
-            },
-            mockFilters: [
-              {
-                name: "r1",
-                id: 1,
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-              {
-                key: "RequestStatus",
-                value: "Error",
-                operator: "EQUAL",
-              },
-            ],
-          },
-        ],
-        options: {
-          label: "Total Requests",
-          legendSize: "med",
-        },
-        span: 2,
+        ...udsDonutRequestSummaryInput,
       },
     ],
   },

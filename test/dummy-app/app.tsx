@@ -34,7 +34,7 @@ export function App() {
     // @ts-ignore
     inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
     // @ts-ignore
-    inputConfig[0].cols[1].mappings = requestSummaryDonutMapper;
+    // inputConfig[0].cols[1].mappings = requestSummaryDonutMapper;
     // @ts-ignore
     inputConfig[1].cols[0].tabs[0].mappings = topLappsExecutionMapper;
     // @ts-ignore
@@ -153,8 +153,8 @@ export function App() {
   const [filters, setFilters] = useState({
     dateRange: {
       key: "@timestamp",
-      startDate: "2025-04-30T18:30:00.000Z",
-      endDate: "2025-05-29T18:29:00.000Z",
+      startDate: "2025-04-29T00:00:00.000Z",
+      endDate: "2025-06-29T23:59:59.999Z",
     },
     filters: [
       // {
