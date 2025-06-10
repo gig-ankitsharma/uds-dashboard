@@ -7,7 +7,6 @@
     "jsx": "react", // Supports JSX and the output file produces React.createElement, its needed as NPM package should be plain JS for CRA
     "outDir": "./dist/src", // Output directory for compiled files
     "skipLibCheck": true, // Skips type checking for library files
-    "inlineSourceMap": true, // Enables source maps for easier debugging
     "declaration": true, // Generate type declaration files
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true

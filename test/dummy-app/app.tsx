@@ -12,10 +12,12 @@ import LSQ_DASHBOARD_LIB, { ENV, MASTER_INPUT_BASIC_ROW_TYPE } from "../../src";
 import { useInit } from "../../src/hooks/useInit";
 import {
   errorDetailsPerLappDataMapper,
-  ProcessingDurationHistogramMapper,
+  execDurationHistogramMapper,
   requestSummaryDonutMapper,
   statCardsDynamicMapper,
   topFifteenLappExecTabularViewMapper,
+  topFifteenSourcesExecutions,
+  topFifteenUdsSourcesExecTabularViewMapper,
   topLappsExecutionMapper,
 } from "./helper";
 
@@ -28,10 +30,11 @@ enum InputDateType {
 // a date range
 export function App() {
   const mapRowErrDetailsPerLapp = () => {
+    /* Lapps Dynamic mapper callbacks <START> */
     // @ts-ignore
     inputConfig[0].cols[0].mappings = statCardsDynamicMapper;
     // @ts-ignore
-    inputConfig[0].cols[1].mappings = requestSummaryDonutMapper;
+    // inputConfig[0].cols[1].mappings = requestSummaryDonutMapper;
     // @ts-ignore
     inputConfig[1].cols[0].tabs[0].mappings = topLappsExecutionMapper;
     // @ts-ignore
@@ -40,9 +43,19 @@ export function App() {
     // @ts-ignore
     inputConfig[3].cols[1].mappings = errorDetailsPerLappDataMapper;
     // @ts-ignore
-    inputConfig[5].cols[0].mappings = ProcessingDurationHistogramMapper;
+    inputConfig[5].cols[0].mappings = execDurationHistogramMapper;
     // @ts-ignore
     inputConfig[6].cols[0].mappings = topLappsExecutionMapper;
+    /* Lapps Dynamic mapper callbacks <END> */
+
+    /* UDS Dynamic mapper callbacks <Start> */
+    // @ts-ignore
+    inputConfig[1].cols[0].tabs[0].mappings = topFifteenSourcesExecutions;
+    // @ts-ignore
+    inputConfig[1].cols[0].tabs[1].mappings =
+      topFifteenUdsSourcesExecTabularViewMapper;
+
+    /* UDS Dynamic mapper callbacks <Start> */
 
     if (localStorage.getItem("show-rows-only")) {
       const getRows = localStorage.getItem("show-rows-only") as string;
@@ -73,7 +86,8 @@ export function App() {
   const tokenInitValue = useRef<null | string>(null);
   const fetchTokenAndTzOffset = async () => {
     if (localStorage.getItem("use-dummy-uds-apis-token")) {
-      setTimeZoneOffset("-14:00");
+      // setTimeZoneOffset("-14:00");
+      setTimeZoneOffset("+05:30");
 
       tokenInitValue.current = localStorage.getItem("use-dummy-uds-apis-token");
 
@@ -135,11 +149,12 @@ export function App() {
 
   const [timeZoneOffset, setTimeZoneOffset] = useState("");
   const [rowData, setRowData] = useState<MASTER_INPUT_BASIC_ROW_TYPE[]>([]);
+
   const [filters, setFilters] = useState({
     dateRange: {
-      key: "RequestStartTime",
-      startDate: "2024-12-01T00:00:00.000Z",
-      endDate: "2024-12-31T00:00:00.000Z",
+      key: "@timestamp",
+      startDate: "2025-04-29T00:00:00.000Z",
+      endDate: "2025-06-29T23:59:59.999Z",
     },
     filters: [
       // {
@@ -188,6 +203,15 @@ export function App() {
     });
   };
 
+  const [navigateAway, setNavigateAway] = useState(false);
+  const simOnNav = (e: React.MouseEvent<HTMLButtonElement>) => {
+    setNavigateAway(true);
+
+    setTimeout(() => {
+      setNavigateAway(false);
+    }, 500);
+  };
+
   return (
     <section className="dummy-app">
       <header className="app-header p-6">LSQ Unified Dasboard - Demo</header>
@@ -195,43 +219,58 @@ export function App() {
         {rowData.length && (
           <>
             <section className="filters px-6">
-              <span>Range</span>
-              &nbsp; &nbsp;
-              <input
-                type="date"
-                onChange={(e) => onDateChange(e, InputDateType.START)}
-                value={filters.dateRange.startDate.split("T")[0]}
-                disabled={dashboardLoading}
-              ></input>
-              &nbsp; &nbsp;
-              <input
-                type="date"
-                onChange={(e) => onDateChange(e, InputDateType.END)}
-                value={filters.dateRange.endDate.split("T")[0]}
-                disabled={dashboardLoading}
-              ></input>
+              <ul>
+                <li>
+                  <span>Range</span>
+                  &nbsp; &nbsp;
+                  <input
+                    type="date"
+                    onChange={(e) => onDateChange(e, InputDateType.START)}
+                    value={filters.dateRange.startDate.split("T")[0]}
+                    disabled={dashboardLoading}
+                  ></input>
+                  &nbsp; &nbsp;
+                  <input
+                    type="date"
+                    onChange={(e) => onDateChange(e, InputDateType.END)}
+                    value={filters.dateRange.endDate.split("T")[0]}
+                    disabled={dashboardLoading}
+                  ></input>
+                </li>
+                <li>
+                  <button onClick={simOnNav}>Simulate navigation</button>
+                </li>
+              </ul>
             </section>
             <section className="outlet">
-              {!timeZoneOffset && "loading TZ..."}
-              {timeZoneOffset && (
-                <LSQ_DASHBOARD_LIB
-                  rowData={rowData}
-                  host="https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com"
-                  query={filters}
-                  getToken={getToken}
-                  notifyAppLoaderStatus={(loadingStatus) => {
-                    setDashboardLoading(loadingStatus);
-                  }}
-                  options={{
-                    noDataIcon: "VapingRooms",
-                    dateSettings: {
-                      dateFormat: "DD:MM:YYYY HH:mm A",
-                    },
-                  }}
-                  dateOffset={timeZoneOffset}
-                  // region={"ap-southeast-1"}
-                  // host={"some-third-party-url"}
-                ></LSQ_DASHBOARD_LIB>
+              {/* navigateAway is false meaning the user is on the dashboard page */}
+              {!navigateAway && (
+                <>
+                  {!timeZoneOffset && "loading TZ..."}
+                  {timeZoneOffset && (
+                    <LSQ_DASHBOARD_LIB
+                      rowData={rowData}
+                      host="https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com"
+                      query={filters}
+                      getToken={getToken}
+                      notifyAppLoaderStatus={(loadingStatus) => {
+                        setDashboardLoading(loadingStatus);
+                      }}
+                      options={{
+                        noDataIcon: "VapingRooms",
+                        dateSettings: {
+                          dateFormat: "DD:MM:YYYY HH:mm A",
+                        },
+                      }}
+                      dateOffset={timeZoneOffset}
+                      // region={"ap-southeast-1"}
+                      // host={"some-third-party-url"}
+                    ></LSQ_DASHBOARD_LIB>
+                  )}
+                </>
+              )}
+              {navigateAway && (
+                <section>simulating other page navigation...</section>
               )}
             </section>
           </>

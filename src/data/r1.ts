@@ -124,6 +124,21 @@ const donutRow1Col2Data = [
   },
 ];
 
+const donutUdsCol2DataMissingColors = [
+  {
+    data: [
+      { label: "SUCCESS", value: 59 },
+      { label: "FAILED", value: 56 },
+      { label: "ERROR", value: 21 },
+      { label: "INVALID", value: 12 },
+      { label: "PARTIAL_ERROR", value: 10 },
+    ],
+    errors: {},
+    success: true,
+    status: "SUCCESS",
+  },
+];
+
 export const r1 = [
   // stat cards 1, 2, and 3
   {
@@ -145,7 +160,7 @@ export const r1 = [
   {
     aggr: [
       {
-        ...donutRow1Col2Data[0],
+        ...donutUdsCol2DataMissingColors[0],
       },
       {
         ...donutRow1Col2Data[1],

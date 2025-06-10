@@ -231,6 +231,18 @@ export const gridSlice = createSlice({
       state.rows[rowKey] = {
         colsRef: colsRef,
       };
+
+      if (state.rowkeys.length > 0) {
+        const { rowkeys } = state;
+        for (let i = 0; i < rowkeys.length; i++) {
+          const key = rowkeys[i];
+
+          if (key === rowKey) {
+            return;
+          }
+        }
+      }
+
       state.rowkeys.push(rowKey);
     },
     addCol: (
@@ -254,6 +266,17 @@ export const gridSlice = createSlice({
         state.cols[colKey].configKey = configKey;
       }
 
+      if (state.colKeys.length > 0) {
+        const { colKeys } = state;
+        for (let i = 0; i < colKeys.length; i++) {
+          const key = colKeys[i];
+
+          if (key === colKey) {
+            return;
+          }
+        }
+      }
+
       state.colKeys.push(colKey);
     },
     addTab: (
@@ -269,6 +292,18 @@ export const gridSlice = createSlice({
         config,
         configKey,
       };
+
+      if (state.tabsKeys.length > 0) {
+        const { tabsKeys } = state;
+        for (let i = 0; i < tabsKeys.length; i++) {
+          const key = tabsKeys[i];
+
+          if (key === tabKey) {
+            return;
+          }
+        }
+      }
+
       state.tabsKeys.push(tabKey);
     },
     addData: (
@@ -277,6 +312,18 @@ export const gridSlice = createSlice({
     ) => {
       const { configKey, config } = action.payload;
       state.config[configKey] = config;
+
+      if (state.configKeys.length > 0) {
+        const { configKeys } = state;
+        for (let i = 0; i < configKeys.length; i++) {
+          const key = configKeys[i];
+
+          if (key === configKey) {
+            return;
+          }
+        }
+      }
+
       state.configKeys.push(configKey);
     },
     setLoading: (

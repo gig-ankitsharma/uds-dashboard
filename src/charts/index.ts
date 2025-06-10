@@ -12,6 +12,7 @@ export type CHART_DATA_VALUE_TYPE = {
   label: string | number;
   mappedLabel?: string;
   color?: string;
+  hits?: Record<string, string | null>[];
   value: number | string | CHART_DATA_VALUE_TYPE[];
 };
 
@@ -129,6 +130,7 @@ export function convertToMutableData(rootData: CHART_DATA_VALUE_TYPE[]) {
       const cur = curData[i];
 
       const curTransData = {
+        ...cur,
         label: cur.label,
         mappedLabel: "",
         color: "",

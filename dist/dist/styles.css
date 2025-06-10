@@ -1,0 +1,1225 @@
+/*!*********************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./src/lib.css ***!
+  \*********************************************************************************************************/
+#lsq-unified-dashboard-root *,
+#lsq-unified-dashboard-root ::before,
+#lsq-unified-dashboard-root ::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+#lsq-unified-dashboard-root ::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+} /*
+! tailwindcss v3.4.14 | MIT License | https://tailwindcss.com
+*/ /*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+#lsq-unified-dashboard-root *,
+#lsq-unified-dashboard-root ::before,
+#lsq-unified-dashboard-root ::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: #e5e7eb; /* 2 */
+}
+
+#lsq-unified-dashboard-root ::before,
+#lsq-unified-dashboard-root ::after {
+  --tw-content: "";
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+html #lsq-unified-dashboard-root,
+#lsq-unified-dashboard-root :host {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */ /* 3 */
+  tab-size: 4; /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+body #lsq-unified-dashboard-root {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+#lsq-unified-dashboard-root hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+#lsq-unified-dashboard-root abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+#lsq-unified-dashboard-root h1,
+#lsq-unified-dashboard-root h2,
+#lsq-unified-dashboard-root h3,
+#lsq-unified-dashboard-root h4,
+#lsq-unified-dashboard-root h5,
+#lsq-unified-dashboard-root h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+#lsq-unified-dashboard-root a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+#lsq-unified-dashboard-root b,
+#lsq-unified-dashboard-root strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+#lsq-unified-dashboard-root code,
+#lsq-unified-dashboard-root kbd,
+#lsq-unified-dashboard-root samp,
+#lsq-unified-dashboard-root pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+#lsq-unified-dashboard-root small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+#lsq-unified-dashboard-root sub,
+#lsq-unified-dashboard-root sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+#lsq-unified-dashboard-root sub {
+  bottom: -0.25em;
+}
+
+#lsq-unified-dashboard-root sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+#lsq-unified-dashboard-root table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+#lsq-unified-dashboard-root button,
+#lsq-unified-dashboard-root input,
+#lsq-unified-dashboard-root optgroup,
+#lsq-unified-dashboard-root select,
+#lsq-unified-dashboard-root textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+#lsq-unified-dashboard-root button,
+#lsq-unified-dashboard-root select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+#lsq-unified-dashboard-root button,
+#lsq-unified-dashboard-root input:where([type="button"]),
+#lsq-unified-dashboard-root input:where([type="reset"]),
+#lsq-unified-dashboard-root input:where([type="submit"]) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+#lsq-unified-dashboard-root :-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+#lsq-unified-dashboard-root :-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+#lsq-unified-dashboard-root progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+#lsq-unified-dashboard-root ::-webkit-inner-spin-button,
+#lsq-unified-dashboard-root ::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+#lsq-unified-dashboard-root [type="search"] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+#lsq-unified-dashboard-root ::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+#lsq-unified-dashboard-root ::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+#lsq-unified-dashboard-root summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+#lsq-unified-dashboard-root blockquote,
+#lsq-unified-dashboard-root dl,
+#lsq-unified-dashboard-root dd,
+#lsq-unified-dashboard-root h1,
+#lsq-unified-dashboard-root h2,
+#lsq-unified-dashboard-root h3,
+#lsq-unified-dashboard-root h4,
+#lsq-unified-dashboard-root h5,
+#lsq-unified-dashboard-root h6,
+#lsq-unified-dashboard-root hr,
+#lsq-unified-dashboard-root figure,
+#lsq-unified-dashboard-root p,
+#lsq-unified-dashboard-root pre {
+  margin: 0;
+}
+
+#lsq-unified-dashboard-root fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+#lsq-unified-dashboard-root legend {
+  padding: 0;
+}
+
+#lsq-unified-dashboard-root ol,
+#lsq-unified-dashboard-root ul,
+#lsq-unified-dashboard-root menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+#lsq-unified-dashboard-root dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+#lsq-unified-dashboard-root textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+#lsq-unified-dashboard-root input::placeholder,
+#lsq-unified-dashboard-root textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+#lsq-unified-dashboard-root button,
+#lsq-unified-dashboard-root [role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+#lsq-unified-dashboard-root :disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+#lsq-unified-dashboard-root img,
+#lsq-unified-dashboard-root svg,
+#lsq-unified-dashboard-root video,
+#lsq-unified-dashboard-root canvas,
+#lsq-unified-dashboard-root audio,
+#lsq-unified-dashboard-root iframe,
+#lsq-unified-dashboard-root embed,
+#lsq-unified-dashboard-root object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+#lsq-unified-dashboard-root img,
+#lsq-unified-dashboard-root video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+#lsq-unified-dashboard-root [hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+#lsq-unified-dashboard-root .container {
+  width: 100%;
+}
+@media (min-width: 640px) {
+  .container {
+    max-width: 640px;
+  }
+}
+@media (min-width: 768px) {
+  .container {
+    max-width: 768px;
+  }
+}
+@media (min-width: 1024px) {
+  .container {
+    max-width: 1024px;
+  }
+}
+@media (min-width: 1280px) {
+  .container {
+    max-width: 1280px;
+  }
+}
+@media (min-width: 1536px) {
+  .container {
+    max-width: 1536px;
+  }
+}
+#lsq-unified-dashboard-root .visible {
+  visibility: visible;
+}
+#lsq-unified-dashboard-root .static {
+  position: static;
+}
+#lsq-unified-dashboard-root .fixed {
+  position: fixed;
+}
+#lsq-unified-dashboard-root .absolute {
+  position: absolute;
+}
+#lsq-unified-dashboard-root .relative {
+  position: relative;
+}
+#lsq-unified-dashboard-root .sticky {
+  position: sticky;
+}
+#lsq-unified-dashboard-root .left-1\/2 {
+  left: 50%;
+}
+#lsq-unified-dashboard-root .right-0 {
+  right: 0px;
+}
+#lsq-unified-dashboard-root .right-2 {
+  right: 0.5rem;
+}
+#lsq-unified-dashboard-root .top-0 {
+  top: 0px;
+}
+#lsq-unified-dashboard-root .top-1\/2 {
+  top: 50%;
+}
+#lsq-unified-dashboard-root .z-10 {
+  z-index: 10;
+}
+#lsq-unified-dashboard-root .z-50 {
+  z-index: 50;
+}
+#lsq-unified-dashboard-root .my-4 {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+#lsq-unified-dashboard-root .ml-10 {
+  margin-left: 2.5rem;
+}
+#lsq-unified-dashboard-root .ml-2 {
+  margin-left: 0.5rem;
+}
+#lsq-unified-dashboard-root .ml-3 {
+  margin-left: 0.75rem;
+}
+#lsq-unified-dashboard-root .mr-3 {
+  margin-right: 0.75rem;
+}
+#lsq-unified-dashboard-root .mt-2 {
+  margin-top: 0.5rem;
+}
+#lsq-unified-dashboard-root .mt-5 {
+  margin-top: 1.25rem;
+}
+#lsq-unified-dashboard-root .block {
+  display: block;
+}
+#lsq-unified-dashboard-root .flex {
+  display: flex;
+}
+#lsq-unified-dashboard-root .table {
+  display: table;
+}
+#lsq-unified-dashboard-root .grid {
+  display: grid;
+}
+#lsq-unified-dashboard-root .size-14 {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+#lsq-unified-dashboard-root .size-9 {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+#lsq-unified-dashboard-root .h-\[10\%\] {
+  height: 10%;
+}
+#lsq-unified-dashboard-root .h-\[90\%\] {
+  height: 90%;
+}
+#lsq-unified-dashboard-root .h-full {
+  height: 100%;
+}
+#lsq-unified-dashboard-root .w-1\/4 {
+  width: 25%;
+}
+#lsq-unified-dashboard-root .w-3\/4 {
+  width: 75%;
+}
+#lsq-unified-dashboard-root .w-4 {
+  width: 1rem;
+}
+#lsq-unified-dashboard-root .w-40 {
+  width: 10rem;
+}
+#lsq-unified-dashboard-root .w-60 {
+  width: 15rem;
+}
+#lsq-unified-dashboard-root .w-full {
+  width: 100%;
+}
+#lsq-unified-dashboard-root .min-w-full {
+  min-width: 100%;
+}
+#lsq-unified-dashboard-root .flex-grow {
+  flex-grow: 1;
+}
+#lsq-unified-dashboard-root .table-auto {
+  table-layout: auto;
+}
+#lsq-unified-dashboard-root .origin-top-right {
+  transform-origin: top right;
+}
+#lsq-unified-dashboard-root .-translate-x-1\/2 {
+  --tw-translate-x: -50%;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y))
+    rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y))
+    scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+#lsq-unified-dashboard-root .-translate-y-1\/2 {
+  --tw-translate-y: -50%;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y))
+    rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y))
+    scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+#lsq-unified-dashboard-root .transform {
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y))
+    rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y))
+    scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+#lsq-unified-dashboard-root .animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+#lsq-unified-dashboard-root .flex-col {
+  flex-direction: column;
+}
+#lsq-unified-dashboard-root .flex-wrap {
+  flex-wrap: wrap;
+}
+#lsq-unified-dashboard-root .items-center {
+  align-items: center;
+}
+#lsq-unified-dashboard-root .justify-end {
+  justify-content: flex-end;
+}
+#lsq-unified-dashboard-root .justify-center {
+  justify-content: center;
+}
+#lsq-unified-dashboard-root .justify-between {
+  justify-content: space-between;
+}
+#lsq-unified-dashboard-root .gap-2 {
+  gap: 0.5rem;
+}
+#lsq-unified-dashboard-root .gap-4 {
+  gap: 1rem;
+}
+#lsq-unified-dashboard-root .gap-6 {
+  gap: 1.5rem;
+}
+#lsq-unified-dashboard-root .overflow-x-auto {
+  overflow-x: auto;
+}
+#lsq-unified-dashboard-root .truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#lsq-unified-dashboard-root .whitespace-nowrap {
+  white-space: nowrap;
+}
+#lsq-unified-dashboard-root .text-nowrap {
+  text-wrap: nowrap;
+}
+#lsq-unified-dashboard-root .rounded-full {
+  border-radius: 9999px;
+}
+#lsq-unified-dashboard-root .rounded-lg {
+  border-radius: 0.5rem;
+}
+#lsq-unified-dashboard-root .border {
+  border-width: 1px;
+}
+#lsq-unified-dashboard-root .border-b {
+  border-bottom-width: 1px;
+}
+#lsq-unified-dashboard-root .border-none {
+  border-style: none;
+}
+#lsq-unified-dashboard-root .border-gray-100 {
+  --tw-border-opacity: 1;
+  border-color: rgb(243 244 246 / var(--tw-border-opacity));
+}
+#lsq-unified-dashboard-root .border-gray-300 {
+  --tw-border-opacity: 1;
+  border-color: rgb(209 213 219 / var(--tw-border-opacity));
+}
+#lsq-unified-dashboard-root .border-sky-400 {
+  --tw-border-opacity: 1;
+  border-color: rgb(56 189 248 / var(--tw-border-opacity));
+}
+#lsq-unified-dashboard-root .bg-gray-100 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(243 244 246 / var(--tw-bg-opacity));
+}
+#lsq-unified-dashboard-root .bg-gray-200 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(229 231 235 / var(--tw-bg-opacity));
+}
+#lsq-unified-dashboard-root .bg-gray-300 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(209 213 219 / var(--tw-bg-opacity));
+}
+#lsq-unified-dashboard-root .bg-sky-100 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(224 242 254 / var(--tw-bg-opacity));
+}
+#lsq-unified-dashboard-root .bg-slate-500 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(100 116 139 / var(--tw-bg-opacity));
+}
+#lsq-unified-dashboard-root .bg-white {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity));
+}
+#lsq-unified-dashboard-root .bg-none {
+  background-image: none;
+}
+#lsq-unified-dashboard-root .p-10 {
+  padding: 2.5rem;
+}
+#lsq-unified-dashboard-root .p-2 {
+  padding: 0.5rem;
+}
+#lsq-unified-dashboard-root .p-4 {
+  padding: 1rem;
+}
+#lsq-unified-dashboard-root .p-5 {
+  padding: 1.25rem;
+}
+#lsq-unified-dashboard-root .px-2 {
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+#lsq-unified-dashboard-root .px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+#lsq-unified-dashboard-root .px-6 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+#lsq-unified-dashboard-root .py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+#lsq-unified-dashboard-root .py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+#lsq-unified-dashboard-root .py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+#lsq-unified-dashboard-root .py-8 {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+#lsq-unified-dashboard-root .pb-4 {
+  padding-bottom: 1rem;
+}
+#lsq-unified-dashboard-root .pl-2 {
+  padding-left: 0.5rem;
+}
+#lsq-unified-dashboard-root .pr-10 {
+  padding-right: 2.5rem;
+}
+#lsq-unified-dashboard-root .pr-2 {
+  padding-right: 0.5rem;
+}
+#lsq-unified-dashboard-root .pt-2 {
+  padding-top: 0.5rem;
+}
+#lsq-unified-dashboard-root .pt-4 {
+  padding-top: 1rem;
+}
+#lsq-unified-dashboard-root .text-left {
+  text-align: left;
+}
+#lsq-unified-dashboard-root .text-center {
+  text-align: center;
+}
+#lsq-unified-dashboard-root .text-right {
+  text-align: right;
+}
+#lsq-unified-dashboard-root .text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+#lsq-unified-dashboard-root .text-3xl {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+#lsq-unified-dashboard-root .text-base {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+#lsq-unified-dashboard-root .text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+#lsq-unified-dashboard-root .text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+#lsq-unified-dashboard-root .font-bold {
+  font-weight: 700;
+}
+#lsq-unified-dashboard-root .font-light {
+  font-weight: 300;
+}
+#lsq-unified-dashboard-root .font-medium {
+  font-weight: 500;
+}
+#lsq-unified-dashboard-root .leading-normal {
+  line-height: 1.5;
+}
+#lsq-unified-dashboard-root .text-gray-400 {
+  --tw-text-opacity: 1;
+  color: rgb(156 163 175 / var(--tw-text-opacity));
+}
+#lsq-unified-dashboard-root .text-gray-600 {
+  --tw-text-opacity: 1;
+  color: rgb(75 85 99 / var(--tw-text-opacity));
+}
+#lsq-unified-dashboard-root .text-gray-700 {
+  --tw-text-opacity: 1;
+  color: rgb(55 65 81 / var(--tw-text-opacity));
+}
+#lsq-unified-dashboard-root .text-sky-500 {
+  --tw-text-opacity: 1;
+  color: rgb(14 165 233 / var(--tw-text-opacity));
+}
+#lsq-unified-dashboard-root .text-white {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity));
+}
+#lsq-unified-dashboard-root .opacity-0 {
+  opacity: 0;
+}
+#lsq-unified-dashboard-root .shadow-lg {
+  --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color),
+    0 4px 6px -4px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+#lsq-unified-dashboard-root .shadow-md {
+  --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color),
+    0 2px 4px -2px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+#lsq-unified-dashboard-root .shadow-sm {
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+#lsq-unified-dashboard-root .ring-1 {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0
+    var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0
+    calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow),
+    var(--tw-shadow, 0 0 #0000);
+}
+#lsq-unified-dashboard-root .ring-black {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(0 0 0 / var(--tw-ring-opacity));
+}
+#lsq-unified-dashboard-root .ring-opacity-5 {
+  --tw-ring-opacity: 0.05;
+}
+#lsq-unified-dashboard-root .filter {
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast)
+    var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate)
+    var(--tw-sepia) var(--tw-drop-shadow);
+}
+
+:root {
+  --font-family-default: Inter, ui-sans-serif, system-ui, -apple-system,
+    Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    sans-serif, SFProLocalRange;
+  --small-device-width: 1024px;
+
+  font-family: var(--font-family-default);
+  background: #f4f6f8;
+
+  #lsq-unified-dashboard-root {
+    position: relative;
+    section.within-popup-tooltip-portal-wrapper {
+      position: fixed;
+      transform: translate(-50%, -50%);
+      section.custom-tooltip {
+        --light-light-greyish-color: #8b8b8b;
+        min-width: 200px;
+        border-radius: 4px;
+        padding: 10px;
+        filter: drop-shadow(0px 0px 1px var(--light-light-greyish-color));
+      }
+    }
+    .lid-app-laoder {
+      .emptyness-filler {
+        height: 400px;
+      }
+    }
+  }
+}
+
+#lsq-unified-dashboard-root .invisible-btn {
+  border-style: none;
+  background-image: none;
+}
+
+#lsq-unified-dashboard-root .invisible-btn:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+#lsq-unified-dashboard-root .first\:mt-0:first-child {
+  margin-top: 0px;
+}
+
+#lsq-unified-dashboard-root .last\:mb-0:last-child {
+  margin-bottom: 0px;
+}
+
+#lsq-unified-dashboard-root .hover\:border-sky-500:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(14 165 233 / var(--tw-border-opacity));
+}
+
+#lsq-unified-dashboard-root .hover\:bg-gray-100:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(243 244 246 / var(--tw-bg-opacity));
+}
+
+#lsq-unified-dashboard-root .hover\:bg-gray-50:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(249 250 251 / var(--tw-bg-opacity));
+}
+
+#lsq-unified-dashboard-root .focus\:border-blue-500:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(59 130 246 / var(--tw-border-opacity));
+}
+
+#lsq-unified-dashboard-root .focus\:border-gray-400:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(156 163 175 / var(--tw-border-opacity));
+}
+
+#lsq-unified-dashboard-root .focus\:border-sky-500:focus {
+  --tw-border-opacity: 1;
+  border-color: rgb(14 165 233 / var(--tw-border-opacity));
+}
+
+#lsq-unified-dashboard-root .focus\:outline-none:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+#lsq-unified-dashboard-root .focus\:ring-2:focus {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0
+    var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0
+    calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow),
+    var(--tw-shadow, 0 0 #0000);
+}
+
+#lsq-unified-dashboard-root .focus\:ring-blue-500:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(59 130 246 / var(--tw-ring-opacity));
+}
+
+#lsq-unified-dashboard-root .focus\:ring-gray-300:focus {
+  --tw-ring-opacity: 1;
+  --tw-ring-color: rgb(209 213 219 / var(--tw-ring-opacity));
+}
+
+/*!*************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./src/row/row.css ***!
+  \*************************************************************************************************************/
+#lsq-unified-dashboard-root .row {
+  --col-title-height: 36px;
+  margin: 25px 0;
+  .col {
+    height: 500px;
+    ul {
+      li {
+        .col-symbol {
+          background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
+        }
+      }
+    }
+    .chart-wrapper-parent {
+      height: calc(100% - var(--col-title-height));
+      .chart-wrapper {
+        height: 100%;
+      }
+    }
+  }
+
+  @media (max-width: var(--small-device-width)) {
+    /* TODO implement css for smaller screens if any */
+    /* flex-direction: column; */
+  }
+}
+
+/*!***********************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./src/row/column/column.css ***!
+  \***********************************************************************************************************************/
+#lsq-unified-dashboard-root .col-with-tabs {
+  .col-title-section {
+  }
+  .col-data-section {
+    --tabs-button-height: 53px;
+
+    height: calc(100% - var(--col-title-height));
+    .tabs-outlet {
+      height: calc(100% - var(--tabs-button-height));
+      .chart-wrapper {
+        height: 100%;
+      }
+    }
+  }
+}
+
+/*!*******************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./src/charts/charts.css ***!
+  \*******************************************************************************************************************/
+#lsq-unified-dashboard-root .chart-wrapper {
+  & > ul {
+    li.chart-details-section {
+      & > ul {
+        & > li {
+          ul.legend {
+            .color-box {
+              width: 50px;
+              height: 4px;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/*!****************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./src/charts/bar.css ***!
+  \****************************************************************************************************************/
+#lsq-unified-dashboard-root .basic-bar {
+  .chart {
+    min-height: 300px;
+  }
+}
+
+/*!******************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./src/charts/table.css ***!
+  \******************************************************************************************************************/
+#lsq-unified-dashboard-root .basic-table {
+  .table-chart {
+    table {
+      tbody {
+        td.column-name-wrapper {
+          position: relative;
+          height: 40px;
+          > span {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1em;
+            height: 40px;
+            line-height: 11px;
+
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+          }
+        }
+      }
+    }
+
+    @media (max-width: var(--small-device-width)) {
+      table {
+        display: block;
+        tr {
+          display: block;
+          margin-bottom: 1rem;
+        }
+        thead {
+          display: block;
+        }
+        tbody {
+          display: block;
+          td {
+            display: block;
+            text-align: right;
+            padding-left: 50%;
+            position: relative;
+          }
+          td::before {
+            content: attr(data-label);
+            position: absolute;
+            left: 0;
+            width: 50%;
+            padding-left: 1rem;
+            font-weight: bold;
+            text-align: left;
+          }
+        }
+      }
+    }
+  }
+}
+
+/*!******************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./src/charts/donut.css ***!
+  \******************************************************************************************************************/
+#lsq-unified-dashboard-root .basic-donut {
+  .chart {
+    min-width: 300px;
+    > div {
+      align-self: center;
+    }
+  }
+
+  .chart-details-section {
+    .grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      &.small {
+        .legend {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+
+          .color-box {
+            width: 20px;
+            height: 20px;
+          }
+        }
+      }
+
+      .legend {
+        li:nth-child(2) {
+          width: 200px;
+        }
+      }
+    }
+  }
+}
+
+/*!*********************************************************************************************************************************!*\
+  !*** css ./node_modules/css-loader/dist/cjs.js!./node_modules/postcss-loader/dist/cjs.js!./src/row/stat-column/stat-column.css ***!
+  \*********************************************************************************************************************************/
+#lsq-unified-dashboard-root .col {
+  &.stat-cards {
+    min-width: 300px;
+    .stat-card {
+      > ul {
+        height: 100%;
+        .stat-color {
+          width: 5px;
+          height: 100%;
+        }
+      }
+    }
+  }
+}

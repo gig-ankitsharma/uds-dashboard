@@ -1,3 +1,157 @@
+const lappsDonutRequestSummaryInput = {
+  type: "basic-donut",
+  title: "Request Summary",
+  icon: "DataUsage",
+  mappings: [
+    {
+      key: "SUCCESS",
+      value: "Success",
+      color: "#189F3F",
+    },
+    {
+      key: "ERROR",
+      value: "Error",
+      color: "#DE323B",
+    },
+    {
+      endpoint: "/v1/es/dashboard/chart",
+      aggr: {
+        field: "RequestStatus",
+      },
+      mockFilters: [
+        {
+          name: "r1",
+          id: 1,
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+      ],
+      filters: [
+        {
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+        {
+          key: "Stage",
+          value: "Closed",
+          operator: "EQUAL",
+        },
+      ],
+    },
+    {
+      endpoint: "/v1/es/dashboard/chart",
+      aggr: {
+        field: "RequestStatus",
+      },
+      mockFilters: [
+        {
+          name: "r1",
+          id: 1,
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+      ],
+      filters: [
+        {
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+        {
+          key: "Stage",
+          value: "Closed",
+          operator: "EQUAL",
+        },
+      ],
+    },
+  ],
+  options: {
+    label: "Total Requests",
+    legendSize: "med",
+  },
+  span: 2,
+};
+
+const udsDonutRequestSummaryInput = {
+  type: "basic-donut",
+  title: "Request Summary",
+  icon: "DataUsage",
+  mappings: [
+    {
+      key: "SUCCESS",
+      value: "Success",
+      color: "#189F3F",
+    },
+    {
+      key: "ERROR",
+      value: "Error",
+      color: "#DE323B",
+    },
+    {
+      key: "FAILED",
+      value: "Failed",
+      color: "#F5D351",
+    },
+    {
+      key: "SKIPPED",
+      value: "Skipped",
+      color: "#EA915F",
+    },
+    {
+      key: "PARTIAL_ERROR",
+      value: "Partial Error",
+      color: "#F87171",
+    },
+    {
+      key: "IN_PROGRESS",
+      value: "In Progress",
+      color: "#FFAD66",
+    },
+    {
+      key: "INVALID",
+      value: "Invalid",
+      color: "#A8A29F",
+    },
+  ],
+  aggr: [
+    {
+      endpoint: "/v1/es/dashboard/chart",
+      aggr: {
+        field: "RequestStatus",
+      },
+      mockFilters: [
+        {
+          name: "r1",
+          id: 1,
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+      ],
+      filters: [
+        {
+          key: "Client",
+          value: "System",
+          operator: "EQUAL",
+        },
+        {
+          key: "Stage",
+          value: "Closed",
+          operator: "EQUAL",
+        },
+      ],
+    },
+  ],
+  options: {
+    label: "Total Requests",
+    legendSize: "med",
+  },
+  span: 2,
+};
+
 export const inputConfig = [
   // stat cards and request summary
   {
@@ -144,90 +298,7 @@ export const inputConfig = [
         ],
       },
       {
-        type: "basic-donut",
-        title: "Request Summary",
-        icon: "DataUsage",
-        mappings: [
-          {
-            key: "Success",
-            value: "Passed",
-            color: "#189F3F",
-          },
-          {
-            key: "Error",
-            value: "Failed",
-            color: "#DE323B",
-          },
-        ],
-        aggr: [
-          {
-            endpoint: "/v1/es/dashboard/chart",
-            aggr: {
-              field: "RequestStatus",
-            },
-            mockFilters: [
-              {
-                name: "r1",
-                id: 1,
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-            ],
-          },
-          {
-            endpoint: "/v1/es/dashboard/chart",
-            aggr: {
-              field: "RequestStatus",
-              subAgg: {
-                field: "ErrorReason",
-              },
-            },
-            mockFilters: [
-              {
-                name: "r1",
-                id: 1,
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-            ],
-            filters: [
-              {
-                key: "Client",
-                value: "System",
-                operator: "EQUAL",
-              },
-              {
-                key: "Stage",
-                value: "Closed",
-                operator: "EQUAL",
-              },
-              {
-                key: "RequestStatus",
-                value: "Error",
-                operator: "EQUAL",
-              },
-            ],
-          },
-        ],
-        options: {
-          label: "Total Requests",
-          legendSize: "med",
-        },
-        span: 2,
+        ...udsDonutRequestSummaryInput,
       },
     ],
   },
@@ -327,7 +398,16 @@ export const inputConfig = [
             options: {
               filter: {
                 enable: true,
-                attr: "RequestStatus",
+                attr: "status",
+                mappings: {
+                  ERROR: "Success",
+                  PARTIAL_ERROR: "Partial Error",
+                  FAILED: "Failed",
+                  SUCCESS: "Success",
+                  INVALID: "Invalid",
+                  SKIPPED: "Skipped",
+                  IN_PROGRESS: "In Progress",
+                },
               },
               sortAttr: "value",
             },
@@ -640,38 +720,28 @@ export const inputConfig = [
         title: "Error Details Trends",
         type: "basic-histo",
         icon: "TrendingUp",
-        // mappings: [
-        //   {
-        //     key: "SystemError",
-        //     value: "System Error",
-        //     color: "#FEA4AD",
-        //   },
-        //   {
-        //     key: "CodeError",
-        //     value: "Code Error",
-        //     color: "#F5D351",
-        //   },
-        //   {
-        //     key: "MemoryError",
-        //     value: "Memory Error",
-        //     color: "#EA915F",
-        //   },
-        //   {
-        //     key: "InvalidInvocation",
-        //     value: "Invalid Invocation",
-        //     color: "#F87171",
-        //   },
-        //   {
-        //     key: "TimedOut",
-        //     value: "Timed Out",
-        //     color: "#FFAD66",
-        //   },
-        //   {
-        //     key: "InternalLambdaError",
-        //     value: "Internal Lapp Error",
-        //     color: "#A8A29F",
-        //   },
-        // ],
+        mappings: [
+          {
+            key: "ERROR",
+            value: "Error",
+            color: "#DE323B",
+          },
+          {
+            key: "FAILED",
+            value: "Failed",
+            color: "#F5D351",
+          },
+          {
+            key: "PARTIAL_ERROR",
+            value: "Partial Error",
+            color: "#F87171",
+          },
+          {
+            key: "INVALID",
+            value: "Invalid",
+            color: "#A8A29F",
+          },
+        ],
         aggr: [
           {
             endpoint: "/v1/es/dashboard/chart",
@@ -684,10 +754,8 @@ export const inputConfig = [
             },
             mockFilters: [
               {
-                name: "r4",
+                name: "r5",
                 id: 0,
-                tabId: 0,
-                isTab: true,
               },
             ],
             filters: [
@@ -722,22 +790,12 @@ export const inputConfig = [
         title: "Average Processing Duration Trend",
         type: "basic-histo",
         icon: "TrendingUp",
-        // mappings: [
-        //   {
-        //     key: "ExecutionDurationInMilliSec",
-        //     value: "Average Processing Duration",
-        //     color: "#1F70B5",
-        //   },
-        // ],
         aggr: [
           {
             endpoint: "/v1/es/dashboard/chart",
             aggr: {
               field: "RequestStartTime",
               func: "date_histogram",
-              // funcMeta: {
-              //   interval: "1h",
-              // },
               subAgg: {
                 field: "ExecutionDurationInMilliSec",
                 func: "avg",
@@ -745,10 +803,8 @@ export const inputConfig = [
             },
             mockFilters: [
               {
-                name: "r4",
+                name: "r6",
                 id: 0,
-                tabId: 0,
-                isTab: true,
               },
             ],
             filters: [

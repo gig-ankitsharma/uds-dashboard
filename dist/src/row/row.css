@@ -1,0 +1,25 @@
+.row {
+  --col-title-height: 36px;
+  margin: 25px 0;
+  .col {
+    height: 500px;
+    ul {
+      li {
+        .col-symbol {
+          background-color: rgba(1, 111, 214, 0.2); /* 20% opacity */
+        }
+      }
+    }
+    .chart-wrapper-parent {
+      height: calc(100% - var(--col-title-height));
+      .chart-wrapper {
+        height: 100%;
+      }
+    }
+  }
+
+  @media (max-width: var(--small-device-width)) {
+    /* TODO implement css for smaller screens if any */
+    /* flex-direction: column; */
+  }
+}

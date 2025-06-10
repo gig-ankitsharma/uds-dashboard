@@ -331,11 +331,11 @@ export const topFifteenLappExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER 
 
     for (let i = 0; i < tbody.length; ++i) {
       const curRow = tbody[i];
-      const funcName = curRow["FunctionName"].originalVal;
+      const funcName = curRow["FunctionName"].originalVal as string;
       const curValue =
         typeof curRow["value"].originalVal === "number"
           ? curRow["value"].originalVal
-          : parseInt(curRow["value"].originalVal);
+          : parseInt(curRow["value"].originalVal as string);
 
       if (!lappsExecutionResultMap[funcName]) {
         lappsExecutionResultMap[funcName] = 0;
@@ -389,9 +389,10 @@ export const topFifteenLappExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER 
       for (const colKey in curRow) {
         if (
           colKey === "FunctionName" &&
-          lappNames[curRow[colKey].originalVal]
+          lappNames[curRow[colKey].originalVal as string]
         ) {
-          curRow[colKey].transformedVal = lappNames[curRow[colKey].originalVal];
+          curRow[colKey].transformedVal =
+            lappNames[curRow[colKey].originalVal as string];
         }
       }
     }
@@ -447,8 +448,9 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
         if (colKey === "ErrorReason") {
           const col = curRow[colKey];
 
-          if (ErrorReasonMapper[col.originalVal]) {
-            const { text, color } = ErrorReasonMapper[col.originalVal];
+          if (ErrorReasonMapper[col.originalVal as string]) {
+            const { text, color } =
+              ErrorReasonMapper[col.originalVal as string];
             col.transformedVal = () => (
               <td className="error-reason-col">
                 <span style={{ background: color + "1A", color: color }}>
@@ -460,7 +462,7 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
             col.transformedVal = () => (
               <td className="error-reason-col">
                 <span style={{ background: "#379FE733", color: "#379FE7" }}>
-                  {col.originalVal}
+                  {col.originalVal as string}
                 </span>
               </td>
             );
@@ -476,9 +478,10 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
       for (const colKey in curRow) {
         if (
           colKey === "FunctionName" &&
-          lappNames[curRow[colKey].originalVal]
+          lappNames[curRow[colKey].originalVal as string]
         ) {
-          curRow[colKey].transformedVal = lappNames[curRow[colKey].originalVal];
+          curRow[colKey].transformedVal =
+            lappNames[curRow[colKey].originalVal as string];
         }
       }
     }
@@ -486,42 +489,30 @@ export const errorDetailsPerLappDataMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
     return curDataPerAggr;
   };
 
-export const ProcessingDurationHistogramMapper: HISTOGRAM_COL_DATA_DYNAMIC_MAPPER =
+export const execDurationHistogramMapper: HISTOGRAM_COL_DATA_DYNAMIC_MAPPER =
   async (data) => {
-    function formatMilliSeconds(milliseconds, decimals = 2, isLogs = false) {
-      if (milliseconds === 0) return "0 ms";
-      const k = 1000;
-      const dm = decimals < 0 ? 0 : decimals;
-      const sizes = ["ms", "s", "min", "hr"];
-      const i = Math.floor(Math.log(milliseconds) / Math.log(k));
-      if (isLogs) {
-        return parseFloat((milliseconds / k).toFixed(dm));
-      } else {
-        return (
-          parseFloat((milliseconds / Math.pow(k, i)).toFixed(dm)) +
-          " " +
-          sizes[i]
-        );
-      }
+    function formatMilliSeconds(milliseconds: number): number {
+      if (milliseconds === 0 || typeof milliseconds !== "number") return 0;
+
+      return parseFloat((milliseconds / 1000).toFixed(2));
     }
 
     const colappings = {
       ExecutionDurationInMilliSec: {
         key: "ExecutionDurationInMilliSec",
-        value: "Average Processing Duration",
+        value: "Average Processing Duration (in sec.)",
         color: "#1F70B5",
       },
     };
 
-    const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
-      data[0],
-      colappings,
-    );
-    for (const dataRow of transData) {
-      if (dataRow && dataRow.value !== null) {
-        dataRow.value = formatMilliSeconds(dataRow.value, 2, true);
-        dataRow.color = "#1F70B5";
-        dataRow.mappedLabel = "Average Processing Duration";
+    const transData = addColorNestedBarResData(data[0], colappings);
+    for (let i = 0; i < transData.length; ++i) {
+      const dataRow = transData[i];
+
+      if (dataRow && dataRow.value) {
+        dataRow.value = formatMilliSeconds(dataRow.value as number);
+        dataRow.color = colappings.ExecutionDurationInMilliSec.color;
+        dataRow.mappedLabel = colappings.ExecutionDurationInMilliSec.value;
       }
     }
 
@@ -579,3 +570,229 @@ async function retrieveLappByIds(lappIds: string[]) {
 
   return lappNamesMap as Record<string, string>;
 }
+
+enum colMapKeys {
+  SUCCESS = "SUCCESS",
+  ERROR = "ERROR",
+  FAILED = "FAILED",
+  SKIPPED = "SKIPPED",
+  PARTIAL_ERROR = "PARTIAL_ERROR",
+  IN_PROGRESS = "IN_PROGRESS",
+  INVALID = "INVALID",
+}
+const colappings = {
+  [colMapKeys.SUCCESS]: {
+    key: "SUCCESS",
+    value: "Success",
+    color: "#189F3F",
+  },
+  [colMapKeys.ERROR]: {
+    key: "ERROR",
+    value: "Error",
+    color: "#DE323B",
+  },
+  [colMapKeys.FAILED]: {
+    key: "FAILED",
+    value: "Failed",
+    color: "#F5D351",
+  },
+  [colMapKeys.SKIPPED]: {
+    key: "SKIPPED",
+    value: "Skipped",
+    color: "#EA915F",
+  },
+  [colMapKeys.PARTIAL_ERROR]: {
+    key: "PARTIAL_ERROR",
+    value: "Partial Error",
+    color: "#F87171",
+  },
+  [colMapKeys.IN_PROGRESS]: {
+    key: "IN_PROGRESS",
+    value: "In Progress",
+    color: "#FFAD66",
+  },
+  [colMapKeys.INVALID]: {
+    key: "INVALID",
+    value: "Invalid",
+    color: "#A8A29F",
+  },
+};
+
+export const statCardsUdsDynamicMapper: STAT_CARD_DATA_DYNAMIC_MAPPER = async (
+  res,
+) => {
+  const normalizedStatData: STAT_CARD_INPUT_DATA_TYPE = {};
+
+  normalizedStatData.totalDataSources = {
+    text: res[0]?.data[0]?.value?.toString() || "0",
+    iconName: "FormatListBulleted",
+    subText: "Total Data Sources",
+    color: "#212B36",
+    helpText:
+      "The total number of Data sources currently in the account, regardless of their status.",
+  };
+
+  return normalizedStatData;
+};
+
+export const topFifteenSourcesExecutions: BAR_COL_DATA_DYNAMIC_MAPPER = async (
+  data,
+) => {
+  const normalizedSourcesData = data[0].map((statusData) => {
+    const details = statusData.value;
+
+    if (Array.isArray(details)) {
+      for (let i = 0; i < details.length; ++i) {
+        const curDetailedHit = details[i].hits;
+        if (
+          curDetailedHit &&
+          Array.isArray(curDetailedHit) &&
+          curDetailedHit[0].aName
+        ) {
+          statusData.mappedLabel = curDetailedHit[0].aName;
+        }
+      }
+    }
+
+    return statusData;
+  });
+
+  Object.keys(colappings).forEach((key) => {
+    const labelDetails = colappings[key as colMapKeys];
+
+    for (let i = 0; i < normalizedSourcesData.length; ++i) {
+      const curSeries = normalizedSourcesData[i];
+
+      let foundStatusDetails = false;
+      if (Array.isArray(curSeries.value)) {
+        for (let j = 0; j < curSeries.value.length; j++) {
+          const curLabelData = curSeries.value[j];
+          if (curLabelData.label === key) {
+            foundStatusDetails = true;
+            break;
+          }
+        }
+
+        if (!foundStatusDetails) {
+          curSeries.value.push({
+            label: key,
+            mappedLabel: labelDetails.value,
+            value: 0,
+            color: labelDetails.color,
+          });
+        }
+      }
+    }
+  });
+
+  for (let i = 0; i < normalizedSourcesData.length; ++i) {
+    const curSeries = normalizedSourcesData[i];
+
+    if (Array.isArray(curSeries.value)) {
+      curSeries.value = curSeries.value.sort((a, b) => {
+        if (typeof a.label === "string" && typeof b.label === "string") {
+          return a.label.localeCompare(b.label);
+        }
+
+        return 0;
+      });
+    }
+  }
+
+  const transData: CHART_DATA_VALUE_TYPE[] = addColorNestedBarResData(
+    normalizedSourcesData,
+    colappings,
+  );
+
+  return transData;
+};
+
+export const topFifteenUdsSourcesExecTabularViewMapper: TABLE_COL_DATA_DYNAMIC_MAPPER =
+  async (data) => {
+    const curDataPerAggr = data[0];
+
+    enum headerMapKeysType {
+      A_ID = "aId",
+      STATUS = "status",
+      VALUE = "value",
+    }
+    const headersMappings = {
+      [headerMapKeysType.A_ID]: {
+        key: "aId",
+        value: "App Name",
+      },
+      [headerMapKeysType.STATUS]: {
+        key: "status",
+        value: "Status",
+      },
+      [headerMapKeysType.VALUE]: {
+        key: "value",
+        value: "Value",
+      },
+    };
+
+    for (let i = 0; i < curDataPerAggr.thead.length; ++i) {
+      const curMappedValue =
+        headersMappings[curDataPerAggr.thead[i].key as headerMapKeysType]
+          ?.value;
+      if (curMappedValue) {
+        curDataPerAggr.thead[i].mappedKey = curMappedValue;
+      }
+    }
+
+    const { tbody, thead } = curDataPerAggr;
+
+    let hasValueHeader = false;
+    for (let i = 0; i < thead.length; i++) {
+      if (thead[i].key === "value") {
+        hasValueHeader = true;
+      }
+    }
+
+    if (!hasValueHeader) {
+      thead.push({
+        key: "value",
+        mappedKey: "Value",
+      });
+    }
+
+    curDataPerAggr.thead = thead.filter((head) => head.key !== "hits");
+
+    for (let i = 0; i < tbody.length; ++i) {
+      const curTBodyData = tbody[i];
+      const curEssHitsData = curTBodyData.hits;
+      if (
+        curEssHitsData &&
+        curEssHitsData.originalVal &&
+        Array.isArray(curEssHitsData.originalVal)
+      ) {
+        const [{ aName }] = curEssHitsData.originalVal;
+        if (aName) {
+          curTBodyData.aId.transformedVal = aName;
+        }
+      }
+
+      if (!Object.prototype.hasOwnProperty.call(curTBodyData, "value")) {
+        curTBodyData.value = { originalVal: "0", transformedVal: "" };
+      }
+    }
+
+    const sortedTbody: TRANSFORMED_TABLE_TBODY_DATA_TYPE[] = tbody.sort(
+      (a, b) => {
+        if (
+          Object.prototype.hasOwnProperty.call(a, "value") &&
+          Object.prototype.hasOwnProperty.call(b, "value")
+        ) {
+          const aVal = parseInt(a.value.originalVal as string, 10);
+          const bVal = parseInt(b.value.originalVal as string, 10);
+          return bVal - aVal;
+        }
+
+        return 0;
+      },
+    );
+
+    curDataPerAggr.tbody = sortedTbody;
+
+    return curDataPerAggr;
+  };

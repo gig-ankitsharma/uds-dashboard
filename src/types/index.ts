@@ -55,7 +55,7 @@ export interface TRANSFORMED_TABLE_THEAD_DATA_TYPE {
 
 export interface TRANSFORMED_TABLE_TBODY_DATA_TYPE {
   [key: string]: {
-    originalVal: string;
+    originalVal: string | Record<string, string | null>[];
     transformedVal: string | (() => JSX.Element);
   };
 }

@@ -199,6 +199,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
   useEffect(() => {
     if (fetchDataStatus) {
       dispatch(
+        // @ts-ignore
         fetchCol({
           configKey,
         }),
@@ -230,15 +231,29 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
   }
 
   if (normalizedData.length) {
+    // a bar chart expects the data as
+    // [
+    //    {
+    //        label: "root label 1",
+    //        value: [{label: "l1", value: 11} , {label: "l2", value: 12}. ... and so on]
+    //    },
+    //    {
+    //        label: "root label 2",
+    //        value: [{label: "l1", value: 21} , {label: "l3", value: 23}. ... and so on]
+    //    },
+    // ]
+    // now valueLabelSet should have [l1, l2, l3]
+    // we need a set because to find all the unique labels in value attribute
+    // below loops sets the data for valueLabelSet
     const valueLabelSet = new Set<string>();
-    const xAxisLabelSet = new Set<string>();
+    const xAxisLabelSet: string[] = [];
     for (let i = 0; i < normalizedData.length; ++i) {
       const curSeries = normalizedData[i];
 
       if (curSeries.mappedLabel) {
-        xAxisLabelSet.add(curSeries.mappedLabel as string);
+        xAxisLabelSet.push(curSeries.mappedLabel as string);
       } else {
-        xAxisLabelSet.add(curSeries.label as string);
+        xAxisLabelSet.push(curSeries.label as string);
       }
 
       // captures the second level value attribute in the normalizedData
@@ -255,17 +270,38 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
       }
     }
 
+    // form data as follows in the variable `chartSeriesData`
+    // [
+    //    {label: "error", data: [11, 0, 13]},
+    //    {label: "success", data: [0, 4, 20]},
+    //    ...
+    // ]
     const chartSeriesData: ApexAxisChartSeries = [];
     for (const label of valueLabelSet) {
       const serializedData: number[] = [];
-      for (const curSeries of normalizedData) {
+
+      // step 1 - first loop over all the primary labels
+      for (let i = 0; i < normalizedData.length; ++i) {
+        const curSeries = normalizedData[i];
         if (Array.isArray(curSeries.value)) {
+          // step 2 - loop over all the secondary labels
+          // once we have the `valueLabelSet` ready we need to serialize the label values
+          // example `valueLabelSet` is have [l1, l2, l3]
+          // but we have
+          // {
+          //    label: "root label 1",
+          //    value: [{label: "l1", value: 11} , {label: "l3", value: 13}]
+          // },
+          // then the serialized data should be [11, 0, 13]
+          // i.e. for the mising values for all the labels in `valueLabelSet` add 0
           for (const curLabelData of curSeries.value) {
             if (
-              curLabelData.label === label &&
+              (curLabelData.label === label ||
+                curLabelData.mappedLabel === label) &&
               typeof curLabelData.value === "number"
             ) {
               serializedData.push(curLabelData.value);
+              break;
             }
           }
         }

@@ -245,6 +245,8 @@ export function DonutChart({ configKey }: DONUT_CHART_TYPE) {
   useEffect(() => {
     if (fetchDataStatus) {
       dispatch(
+        // TODO - fix the type in the reducer
+        // @ts-ignore
         fetchCol({
           configKey,
         }),

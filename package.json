@@ -1,10 +1,19 @@
 {
   "name": "npm-unified-ui-dashboard",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
+  "version": "2.0.0",
+  "files": [
+    "dist"
+  ],
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
-    "dev": "vite",
+    "start:local": "vite",
     "build:vite": "tsc -b && vite build",
     "build:tsx": "tsc",
     "build:webpack": "webpack",
@@ -23,19 +32,18 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "apexcharts": "3.53.0",
+    "moment": "^2.30.1",
+    "axios": "^1.7.7",
+    "react-apexcharts": "1.4.1"
+  },
+  "peerDependencies": {
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
-    "@mui/icons-material": "^6.1.3",
-    "@mui/material": "^6.1.3",
-    "@reduxjs/toolkit": "^2.3.0",
-    "apexcharts": "3.53.0",
-    "axios": "^1.7.7",
-    "moment": "^2.30.1",
-    "react": "^18.3.1",
-    "react-apexcharts": "1.4.1",
-    "react-dom": "^18.3.1",
-    "react-redux": "^9.1.2",
-    "redux-thunk": "^3.1.0"
+    "@mui/icons-material": "^5.17.1",
+    "@mui/material": "^5.17.1",
+    "@reduxjs/toolkit": "^1.9.0",
+    "react-redux": "^8.0.5"
   },
   "devDependencies": {
     "@babel/cli": "^7.25.9",
@@ -78,5 +86,5 @@
     "webpack-bundle-analyzer": "^4.10.2",
     "webpack-cli": "^5.1.4"
   },
-  "description": "My webpack project"
+  "description": "unified dashboard"
 }

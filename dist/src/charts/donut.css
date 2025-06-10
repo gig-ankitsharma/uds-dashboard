@@ -1,0 +1,32 @@
+.basic-donut {
+  .chart {
+    min-width: 300px;
+    > div {
+      align-self: center;
+    }
+  }
+
+  .chart-details-section {
+    .grid {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      &.small {
+        .legend {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+
+          .color-box {
+            width: 20px;
+            height: 20px;
+          }
+        }
+      }
+
+      .legend {
+        li:nth-child(2) {
+          width: 200px;
+        }
+      }
+    }
+  }
+}

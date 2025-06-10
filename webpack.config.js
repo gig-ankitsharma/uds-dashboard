@@ -132,7 +132,6 @@ const config = {
       ],
     }),
   ],
-  devtool: "source-map", // Enable source maps for easier debugging
 };
 
 export default () => {

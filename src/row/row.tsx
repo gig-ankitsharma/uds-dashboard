@@ -329,6 +329,8 @@ export function Rows({
   useEffect(() => {
     if (canInitDataFetch.current) {
       dispatch(
+        // TODO - fix the type in the reducer
+        // @ts-ignore
         refetchAllRows({
           query,
         }),
