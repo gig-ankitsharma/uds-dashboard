@@ -171,7 +171,8 @@ localstorage.setItem("show-rows-only", "1, 2, 3"); // to make row 1, row 2 and r
 
 the dist folder contains the build files that will be used by the parent app using the module
 
-- run the 01-pack-npm.sh to create the dist folder containing npm module installation files
+- run the `01-pack-npm.sh` to create the dist folder containing npm module installation files
+  - note while running the `01-pack-npm.sh` make sure the prettier format script is NOT running, otherwise it will reformat the files from the dist folder
 - copy all the content except "npm-unified-ui-dashboard-0.0.1.tgz" to repository - git@bitbucket.org:lsqdevplatform/npm-unified-ui-dashboard-build.git
 - then run the build pipelines of any UI repository projects using this library
 
@@ -181,6 +182,18 @@ the parent app should use node version 18 or higher
 
 ```
 npm install 'git+ssh://git@bitbucket.org/lsqdevplatform/npm-unified-ui-dashboard.git#1.0.0'
+```
+## use npm script
+```json
+// package.json
+{
+  "name": "some parent project",
+  "scripts": {
+    ...
+    "npm-unified-ui-dashboard": "ssh://git@bitbucket.org/lsqdevplatform/npm-unified-ui-dashboard#1.0.0",
+    ...
+  }
+}
 ```
 
 ## import

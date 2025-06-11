@@ -2,7 +2,6 @@ import { BundleAnalyzerPlugin } from "webpack-bundle-analyzer";
 import path from "path";
 import { fileURLToPath } from "url";
 import MiniCssExtractPlugin from "mini-css-extract-plugin";
-import CopyWebpackPlugin from "copy-webpack-plugin";
 
 // TODO: include if vendor needs to be created seperately
 // import nodeExternals from "webpack-node-externals";
@@ -115,21 +114,6 @@ const config = {
     }),
     new MiniCssExtractPlugin({
       filename: "styles.css", // Output CSS file name
-    }),
-    // since the TSX transformation will happen outside the webpack
-    // i.e. using tsc, here we are manually copying all .css to ./dist/src/**/* destination
-    new CopyWebpackPlugin({
-      patterns: [
-        {
-          from: "src/**/*.css", // Copy CSS files from `src`
-          to({ context, absoluteFilename }) {
-            // Preserve folder structure for CSS files in `./dist/src`
-            return path
-              .relative(context, absoluteFilename)
-              .replace(/^src\//, "../src/"); // ../src/ is used because the webpack output above is set to ./dist/src
-          },
-        },
-      ],
     }),
   ],
 };
