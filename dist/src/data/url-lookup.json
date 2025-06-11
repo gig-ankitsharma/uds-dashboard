@@ -1,7 +1,7 @@
 {
-  "local": "http://localhost:5000",
-  "dev": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
-  "test": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
-  "stage": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
-  "prod": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com"
+    "local": "http://localhost:5000",
+    "dev": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
+    "test": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
+    "stage": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com",
+    "prod": "https://lsq-dashboard-us11.dev.lsqmarketplaceqa.com"
 }
