@@ -45,6 +45,7 @@ export interface CHART_OPTIONS_TYPE {
     sortAttr?: string;
     isDateHistogram?: boolean;
     legendSize: LEGEND_SIZE;
+    isHorizontalBar: boolean;
   };
 }
 

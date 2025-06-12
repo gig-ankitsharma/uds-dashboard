@@ -5,7 +5,7 @@ import axios from "axios";
 import "./app.css";
 
 // import/use/create default data of the dasboard
-import { inputConfig } from "../../src/data/default-input";
+import { inputConfig } from "./default-input";
 
 // import the unified dashboard library and type in your applicaiton
 import LSQ_DASHBOARD_LIB, { ENV, MASTER_INPUT_BASIC_ROW_TYPE } from "../../src";

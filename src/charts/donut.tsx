@@ -544,12 +544,12 @@ const Portal: FC<{
             <li>
               <ul className="flex">
                 <li>
-                  <b
+                  <span
                     className="whitespace-nowrap"
                     style={{ color: data[index].color }}
                   >
                     {data[index].mappedLabel || data[index].label} :&nbsp;
-                  </b>
+                  </span>
                 </li>
                 <li className="flex-grow text-right">
                   <b>{data[index].count}</b>

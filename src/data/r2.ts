@@ -554,6 +554,181 @@ const udsSourcesEssHitsData = [
           },
         ],
       },
+      {
+        label: "29fd0cb2-001e-4724-b0c8-e459a36d50a1",
+        value: [
+          {
+            label: "SUCCESS",
+            hits: [
+              {
+                aName: "Conditional-Conn ALL providers",
+                aId: "29fd0cb2-001e-4724-b0c8-e459a36d50a1",
+              },
+            ],
+            value: 3,
+          },
+          {
+            label: "PARTIAL_ERROR",
+            hits: [
+              {
+                aName: "Conditional-Conn ALL providers",
+                aId: "29fd0cb2-001e-4724-b0c8-e459a36d50a1",
+              },
+            ],
+            value: 2,
+          },
+          {
+            label: "SKIPPED",
+            hits: [
+              {
+                aName: "Conditional-Conn ALL providers",
+                aId: "29fd0cb2-001e-4724-b0c8-e459a36d50a1",
+              },
+            ],
+            value: 1,
+          },
+        ],
+      },
+      {
+        label: "3921ad1b-6700-5c3c-9c16-c068ddcc1d10",
+        value: [
+          {
+            label: "FAILED",
+            hits: [
+              {
+                aName: "Google Play Reviews",
+                aId: "3921ad1b-6700-5c3c-9c16-c068ddcc1d10",
+              },
+            ],
+            value: 4,
+          },
+          {
+            label: "SUCCESS",
+            hits: [
+              {
+                aName: "Google Play Reviews",
+                aId: "3921ad1b-6700-5c3c-9c16-c068ddcc1d10",
+              },
+            ],
+            value: 1,
+          },
+        ],
+      },
+      {
+        label: "47f18a79-8c39-4e62-8c13-7c4436615dc1",
+        value: [
+          {
+            label: "ERROR",
+            hits: [
+              {
+                aName: "Web Bot Flows",
+                aId: "47f18a79-8c39-4e62-8c13-7c4436615dc1",
+              },
+            ],
+            value: 3,
+          },
+          {
+            label: "SUCCESS",
+            hits: [
+              {
+                aName: "Web Bot Flows",
+                aId: "47f18a79-8c39-4e62-8c13-7c4436615dc1",
+              },
+            ],
+            value: 2,
+          },
+        ],
+      },
+      {
+        label: "70b88c63-9618-4965-a25f-c0b804b57263",
+        value: [
+          {
+            label: "SUCCESS",
+            hits: [
+              {
+                aName: "BothFlowsPublic1",
+                aId: "70b88c63-9618-4965-a25f-c0b804b57263",
+              },
+            ],
+            value: 3,
+          },
+          {
+            label: "ERROR",
+            hits: [
+              {
+                aName: "BothFlowsPublic1",
+                aId: "70b88c63-9618-4965-a25f-c0b804b57263",
+              },
+            ],
+            value: 1,
+          },
+        ],
+      },
+      {
+        label: "b43883bc-622d-562b-afd7-48f4465b4afa",
+        value: [
+          {
+            label: "FAILED",
+            hits: [
+              {
+                aName: "Jira Integration Stage",
+                aId: "b43883bc-622d-562b-afd7-48f4465b4afa",
+              },
+            ],
+            value: 4,
+          },
+        ],
+      },
+    ],
+    errors: {},
+    success: true,
+    status: "SUCCESS",
+  },
+];
+
+const udsSourcesEssHitsDataLessData = [
+  {
+    data: [
+      {
+        label: "70b88c63-9618-4965-a25f-c0b804b57263",
+        value: [
+          {
+            label: "SUCCESS",
+            hits: [
+              {
+                aName: "BothFlowsPublic1",
+                aId: "70b88c63-9618-4965-a25f-c0b804b57263",
+              },
+            ],
+            value: 3,
+          },
+          {
+            label: "ERROR",
+            hits: [
+              {
+                aName: "BothFlowsPublic1",
+                aId: "70b88c63-9618-4965-a25f-c0b804b57263",
+              },
+            ],
+            value: 1,
+          },
+        ],
+      },
+      {
+        label: "b43883bc-622d-562b-afd7-48f4465b4afa",
+        value: [
+          {
+            label: "FAILED",
+            hits: [
+              {
+                aName: "Jira Integration Stage",
+                aId: "b43883bc-622d-562b-afd7-48f4465b4afa",
+              },
+            ],
+            value: 4,
+          },
+        ],
+      },
     ],
     errors: {},
     success: true,
@@ -838,7 +1013,7 @@ export const r2 = [
         aggr: [
           {
             // ...actualData_tab_1[0],
-            ...udsSourcesEssHitsData[0],
+            ...udsSourcesEssHitsDataLessData[0],
           },
         ],
       },

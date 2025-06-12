@@ -22,9 +22,6 @@ const lappsDonutRequestSummaryInput = {
         {
           name: "r1",
           id: 1,
-          key: "Client",
-          value: "System",
-          operator: "EQUAL",
         },
       ],
       filters: [
@@ -126,9 +123,6 @@ const udsDonutRequestSummaryInput = {
         {
           name: "r1",
           id: 1,
-          key: "Client",
-          value: "System",
-          operator: "EQUAL",
         },
       ],
       filters: [
@@ -357,6 +351,9 @@ export const inputConfig = [
                 ],
               },
             ],
+            options: {
+              isHorizontalBar: false,
+            },
           },
           {
             type: "basic-table",
