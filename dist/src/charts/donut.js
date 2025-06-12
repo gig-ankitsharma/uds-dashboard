@@ -344,7 +344,7 @@ const Portal = ({ normalizedData, tooltipConfig, container }) => {
                     React.createElement("li", null,
                         React.createElement("ul", { className: "flex" },
                             React.createElement("li", null,
-                                React.createElement("b", { className: "whitespace-nowrap", style: { color: data[index].color } },
+                                React.createElement("span", { className: "whitespace-nowrap", style: { color: data[index].color } },
                                     data[index].mappedLabel || data[index].label,
                                     " :\u00A0")),
                             React.createElement("li", { className: "flex-grow text-right" },
