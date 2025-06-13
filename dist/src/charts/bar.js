@@ -281,9 +281,9 @@ export function BarChart({ configKey }) {
             dataLabels: {
                 enabled: true,
                 offsetX: 0,
-                offsetY: -20,
+                offsetY: -15,
                 style: {
-                    fontSize: "12px",
+                    fontSize: "10px",
                     colors: ["#000000"],
                     fontWeight: 600,
                 },
@@ -373,11 +373,7 @@ export function BarChart({ configKey }) {
             chartOptions.fill = {
                 opacity: 1,
             };
-            chartOptions.legend = {
-                position: "bottom",
-                horizontalAlign: "center",
-                offsetX: 40,
-            };
+            chartOptions.legend = Object.assign(Object.assign({}, chartOptions.legend), { position: "bottom", horizontalAlign: "center", offsetX: 40 });
         }
         return (React.createElement("section", { className: "basic-bar chart-wrapper py-2" },
             React.createElement("ul", { className: "flex items-center h-full" },

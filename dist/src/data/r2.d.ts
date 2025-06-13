@@ -3,14 +3,21 @@ export declare const r2: {
         aggr: {
             data: {
                 label: string;
-                value: {
+                value: ({
                     label: string;
                     hits: {
                         aName: string;
                         aId: string;
                     }[];
                     value: number;
-                }[];
+                } | {
+                    label: string;
+                    hits: {
+                        aName: null;
+                        aId: string;
+                    }[];
+                    value: number;
+                })[];
             }[];
             errors: {};
             success: boolean;

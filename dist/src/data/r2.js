@@ -1003,7 +1003,7 @@ export const r2 = [
         tabs: [
             {
                 aggr: [
-                    Object.assign({}, udsSourcesEssHitsDataLessData[0]),
+                    Object.assign({}, udsSourcesEssHitsData[0]),
                 ],
             },
             {

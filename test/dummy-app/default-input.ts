@@ -352,7 +352,7 @@ export const inputConfig = [
               },
             ],
             options: {
-              isHorizontalBar: false,
+              isHorizontalBar: true,
             },
           },
           {

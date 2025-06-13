@@ -175,14 +175,14 @@ the dist folder contains the build files that will be used by the parent app usi
   - note while running the `01-pack-npm.sh` make sure the prettier format script is NOT running, otherwise it will reformat the files from the dist folder
 - make sure the dist folder is updated with latest changes, coz the parent app will utilize the files from dist folder
 - commit and push the changes all the way to brach `prod`
-- once the changes are verfied create a tag like currently the latest tag is `1.0.2` (dated june 10th 2025, idk who will update it later, coz i left 🤣), which should be also updated in `package.json`
+- once the changes are verfied create a tag like currently the latest tag is `1.0.3` (dated june 10th 2025, idk who will update it later, coz i left 🤣), which should be also updated in `package.json`
 
 # Usage
 
 the parent app should use node version 18 or higher
 
 ```
-npm install 'git+ssh://git@bitbucket.org/lsqdevplatform/npm-unified-ui-dashboard.git#1.0.0'
+npm install 'git+ssh://git@bitbucket.org/lsqdevplatform/npm-unified-ui-dashboard.git#1.0.3'
 ```
 
 ## use npm script
@@ -193,7 +193,7 @@ npm install 'git+ssh://git@bitbucket.org/lsqdevplatform/npm-unified-ui-dashboard
   "name": "some parent project",
   "scripts": {
     ...
-    "npm-unified-ui-dashboard": "ssh://git@bitbucket.org/lsqdevplatform/npm-unified-ui-dashboard#1.0.2",
+    "npm-unified-ui-dashboard": "ssh://git@bitbucket.org/lsqdevplatform/npm-unified-ui-dashboard#1.0.3",
     ...
   }
 }

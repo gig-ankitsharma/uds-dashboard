@@ -378,9 +378,9 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
       dataLabels: {
         enabled: true,
         offsetX: 0,
-        offsetY: -20,
+        offsetY: -15,
         style: {
-          fontSize: "12px",
+          fontSize: "10px",
           colors: ["#000000"],
           fontWeight: 600,
         },
@@ -476,6 +476,7 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
         opacity: 1,
       };
       chartOptions.legend = {
+        ...chartOptions.legend,
         position: "bottom",
         horizontalAlign: "center",
         offsetX: 40,
