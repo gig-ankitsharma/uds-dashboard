@@ -29,6 +29,7 @@ import {
   addColorNestedBarResData,
   CHART_DATA_VALUE_TYPE,
   convertToMutableData,
+  getColor,
 } from ".";
 import { useInit, useStateMemo } from "../hooks";
 import { useDispatch, useSelector } from "react-redux";
@@ -277,9 +278,11 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
     //    ...
     // ]
     const chartSeriesData: ApexAxisChartSeries = [];
+    const legendsColorsMap = new Map<string, string>();
+    let colorIndex = 0;
     for (const label of valueLabelSet) {
       const serializedData: number[] = [];
-
+      let labelColor = "";
       // step 1 - first loop over all the primary labels
       for (let i = 0; i < normalizedData.length; ++i) {
         const curSeries = normalizedData[i];
@@ -301,17 +304,35 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
               typeof curLabelData.value === "number"
             ) {
               serializedData.push(curLabelData.value);
+
+              if (curLabelData.color) {
+                labelColor = curLabelData.color;
+              } else {
+                labelColor = getColor(colorIndex++);
+              }
+
               break;
             }
           }
         }
       }
 
+      legendsColorsMap.set(label, labelColor);
+
       chartSeriesData.push({
         name: label,
         data: serializedData,
       });
     }
+
+    // it is expected that the values in the data are all sorted
+    // based on the `localeCompare`
+    // as chartSeriesData -> serializedData array is also sorted
+    const nomralizedLegendColors: [string, string][] = [];
+    for (const kv of legendsColorsMap) {
+      nomralizedLegendColors.push(kv);
+    }
+    nomralizedLegendColors.sort((a, b) => a[0].localeCompare(b[0]));
 
     const chartOptions: ApexCharts.ApexOptions = {
       chart: {
@@ -357,19 +378,24 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
       dataLabels: {
         enabled: true,
         offsetX: 0,
-        offsetY: 5,
+        offsetY: -15,
         style: {
-          fontSize: "12px",
-          colors: ["#fff"],
+          fontSize: "10px",
+          colors: ["#000000"],
+          fontWeight: 600,
         },
       },
       stroke: {
-        show: true,
-        width: 2,
+        width: 0,
         colors: ["#fff"],
       },
       xaxis: {
         categories: [...xAxisLabelSet],
+      },
+      legend: {
+        markers: {
+          fillColors: nomralizedLegendColors.map((c) => c[1]),
+        },
       },
       yaxis: [
         {
@@ -406,6 +432,56 @@ export function BarChart({ configKey }: BAR_CHART_PROP_TYPE) {
         },
       ],
     };
+
+    if (options?.isHorizontalBar) {
+      chartOptions.chart = {
+        ...chartOptions.chart,
+        stacked: true,
+      };
+      chartOptions.plotOptions = {
+        bar: {
+          horizontal: true,
+          dataLabels: {
+            total: {
+              enabled: true,
+              offsetX: 2,
+              offsetY: 1,
+              style: {
+                fontSize: "12px",
+                fontWeight: 600,
+              },
+            },
+          },
+        },
+      };
+      chartOptions.dataLabels = {
+        enabled: true,
+        offsetX: 0,
+        offsetY: 1,
+        style: {
+          fontSize: "11px",
+          colors: ["#fff"],
+        },
+      };
+      chartOptions.stroke = {
+        width: 0,
+        colors: ["#fff"],
+      };
+      chartOptions.yaxis = {
+        title: {
+          text: undefined,
+        },
+      };
+      chartOptions.fill = {
+        opacity: 1,
+      };
+      chartOptions.legend = {
+        ...chartOptions.legend,
+        position: "bottom",
+        horizontalAlign: "center",
+        offsetX: 40,
+      };
+    }
 
     return (
       <section className="basic-bar chart-wrapper py-2">
